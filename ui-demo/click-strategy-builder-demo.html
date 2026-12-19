@@ -217,7 +217,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
 <body>
 <div class="demo-wrap">
   <div class="demo-bar">
-    <nav id="demo-links" hidden><a class="cs-btn cs-btn--ghost" href="../site/index.html">쇼룸</a> <a class="cs-btn cs-btn--secondary" href="../site/pitch.html#2">임원 제안서</a></nav>
+    <nav id="demo-links" hidden><a class="cs-btn cs-btn--ghost" href="../site/index.html">쇼룸</a> <a class="cs-btn cs-btn--secondary" href="../site/pitch.html#2">임원 제안서</a> <a class="cs-btn cs-btn--primary" href="../ui-demo/monitor.html">운영 대시보드</a></nav>
     <span class="cs-badge cs-badge--quiet">Paper 데모</span>
     <span class="dt">클릭퀀트 (ClickQuant) · 기관 웹 시연 · 실주문 없음</span>
   </div>
@@ -1852,12 +1852,13 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       '<div class="bld-actions">' +
       '<button type="button" class="bld-btn keyb' + buttonsBlocked + '" data-act="copy" id="bldCopy">JSON 복사</button>' +
       '<button type="button" class="bld-btn blueb' + buttonsBlocked + '" data-act="download" id="bldDownload">JSON 다운로드</button>' +
+      '<button type="button" class="cs-btn cs-btn--primary" data-act="register">실행(Paper 등록)</button>' +
       '<button type="button" class="cs-btn cs-btn--secondary" data-act="validate">전략 검증</button>' +
       '<button type="button" class="cs-btn cs-btn--primary" data-act="simulate">모의 실행</button>' +
       '<button type="button" class="bld-btn" data-act="reset" id="bldReset">초기화</button></div>' +
       '<div class="bld-inline" style="margin-top:var(--sp-3)"><label for="paperScenario">합성 시세</label><select id="paperScenario" class="bld-select"><option value="trend">추세</option><option value="range">레인지</option><option value="meanrev">평균회귀</option></select></div>' +
       '<div id="paperResult" class="bld-rule" role="status" aria-live="polite">개발용 Paper 검증은 전용 시험 서버에서만 가능합니다. 현재 모의 실행 범위는 국내 코인 현물 단일 종목이며 기관 운영 연동은 준비 중입니다.</div>' +
-      '<p class="bld-note">JSON은 외부 서버로 전송되지 않습니다. 생성 시각(<code>generatedAt</code>)만 현재 시각으로 들어갑니다.</p></div>' +
+      '<p class="bld-note">Paper 등록 시 대시보드에서 직접 가동하세요. JSON은 외부 서버로 전송되지 않습니다. 생성 시각(<code>generatedAt</code>)만 현재 시각으로 들어갑니다.</p></div>' +
       '<div class="bld-nav"><button type="button" class="bld-btn" data-act="prev">← Step 5</button></div>';
   }
 
@@ -2238,6 +2239,27 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     if (reason){ setMsg(reason, 'err'); return; }
     fallbackCopy(getJsonText());
   }
+  function registerPaper(){
+    var result = document.getElementById('paperResult');
+    var reason = outputBlockReason();
+    if (reason){ result.textContent = reason; return; }
+    try {
+      var key = 'clickquant.paper.strategies.v1';
+      var configs = JSON.parse(localStorage.getItem(key) || '[]');
+      var config = buildConfig();
+      // 생성 시각만 다른 동일 설정은 중복 등록하지 않는다.
+      function signature(item){ return JSON.stringify(item, function(k,v){ return k === 'generatedAt' ? undefined : v; }); }
+      if (!configs.some(function(item){ return signature(item) === signature(config); })){
+        configs.unshift(config);
+        localStorage.setItem(key, JSON.stringify(configs));
+      }
+    } catch (error){
+      result.textContent = '등록 실패 · 브라우저 저장 공간과 사이트 데이터 허용 여부를 확인하세요.';
+      return;
+    }
+    if (window.parent === window) location.assign('../ui-demo/monitor.html');
+    else window.parent.postMessage({type:'clickquant:registered'}, location.protocol === 'file:' ? '*' : location.origin);
+  }
   function downloadJson(){
     var reason = outputBlockReason();
     if (reason){ setMsg(reason, 'err'); return; }
@@ -2339,6 +2361,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       else if (act === 'market'){ setMarket(t.getAttribute('data-market')); }
       else if (act === 'tpFix'){ tpFix(); }
       else if (act === 'copy'){ copyJson(); }
+      else if (act === 'register'){ registerPaper(); }
       else if (act === 'download'){ downloadJson(); }
       else if (act === 'validate' || act === 'simulate'){ runPaper(act); }
       else if (act === 'reset'){ resetAll(); }
