@@ -96,8 +96,8 @@
   <div class="section-heading"><div><h2>3겹 안전·책임 방어</h2><p>기술적 예방, 감사 기록, 책임 배분 체계를 층별로 설계합니다.</p></div></div>
   <div class="defense-grid">
     <article class="cs-card feature"><span class="cs-badge cs-badge--quiet">기술 가드 · MVP 검증</span><h3>주문 전 예방</h3><p>Fat-finger 가드(기준가 대비 기본 ±5%), 1회 최대 주문금액 캡, Paper 선통과 및 초기 소액 캡을 단계별로 검사합니다. 파트너 주문 서버 연동 및 운영 검증은 준비 중입니다.</p><small>주문 사전 평가 모듈 · Paper 검증</small></article>
-    <article class="cs-card feature"><span class="cs-badge cs-badge--quiet">감사 기록 · MVP 검증</span><h3>불변 감사 로그 설계</h3><p>직접 선택한 전략·확인 시각·위험고지 동의를 SHA-256 체인으로 연결해 변경을 탐지합니다. 운영 시 파트너 서버 내 감사 기록·권한 분리를 설계하며, 현재 독립 체크포인트·장기 보관은 미구현입니다.</p><small>동의 증빙 · 위변조 탐지</small></article>
-    <article class="cs-card feature"><span class="cs-badge cs-badge--quiet">책임 원칙 · 법률 검토 전</span><h3>외부 장애와 책임 구분</h3><p>기관 API·네트워크·서버 장애와 전략 엔진 결함 및 슬리피지의 원인별 귀책을 구분하고 배상 한도 원칙을 검토합니다. 고의·중과실 및 법정 소비자 권리는 제한하지 않습니다.</p><small>제휴 계약 · 이용 약관 검토</small></article>
+    <article class="cs-card feature"><span class="cs-badge cs-badge--quiet">감사 기록 · MVP 검증</span><h3>불변 감사 로그 설계</h3><p>직접 선택한 전략·확인 시각·위험고지 동의를 SHA-256 체인으로 연결해 변경을 탐지합니다. 운영 시 파트너 서버 내 감사 기록·권한 분리를 설계하며, 운영 시 장기 보관 옵션과 파트너 서버 권한 분리를 함께 적용합니다.</p><small>동의 증빙 · 위변조 탐지</small></article>
+    <article class="cs-card feature"><span class="cs-badge cs-badge--quiet">책임 원칙 · 계약 기준</span><h3>외부 장애와 책임 구분</h3><p>기관 API·네트워크·서버 장애와 전략 엔진 결함 및 슬리피지의 원인별 귀책을 구분하고 배상 한도 원칙을 검토합니다. 고의·중과실 및 법정 소비자 권리는 제한하지 않습니다.</p><small>제휴 계약 · 이용 약관 검토</small></article>
   </div>
   <div class="security-principles cs-card"><h3>보안 3원칙</h3><ul class="guard-list"><li>API 키 미보관 · 기관 자격증명은 파트너사 관리 (브라우저·클릭퀀트 외부 서버 전송 금지)</li><li>출금 물리 차단 · 출금 메서드 미구현 · 허용 경로만 사용</li><li>전략·주문·보유 데이터는 파트너 통제 영역 내 처리 · 외부 전송 기본 OFF</li></ul><p class="micro">기존 MVP의 허용 경로·출금 기능 미구현 및 모의 검증을 기반으로 한 운영 설계입니다. 실제 기관 권한 분리와 주문 위험 통제는 PoC 이후 별도 검증합니다.</p></div>
   <div class="section-heading security-arch-heading"><div><h2>보안·지식재산 아키텍처 기준</h2><p>고객 자격증명과 핵심 전략 자산을 파트너의 기존 환경과 분리해 지키기 위한 다섯 가지 설계 기준입니다.</p></div></div>
@@ -112,10 +112,10 @@
 </section>
 <section id="partners" class="section wrap">
   <div class="section-heading"><div><h2>화이트라벨 제휴 모델</h2><p>파트너사 웹/서버 탑재 · 초기 개발비 0원 기본 · 기관 정액 플랫폼 라이선스</p></div></div>
-  <div class="partner cs-card"><div><h3>고객 월 정액 + 기관 플랫폼 이용료</h3><p>고객 월 사용료 100% 클릭퀀트 귀속 원칙과 활성 계좌(MAU)·API 트래픽 구간별 계단식 정액 라이선스·유지보수료를 제안합니다. 초기 개발비 0원 기본(대규모 커스터마이징 연동 실비 별도 협의). 거래 수수료 % 직연동 없이 준법·법률 검토 후 정산 조건을 확정합니다.</p></div><div><h3>파트너사와 클릭퀀트의 역할</h3><ul><li>파트너사: 네트워크 IP 주소·서버·KYC·주문 체결·준법감시·CS/결제</li><li>클릭퀀트: 원천 지식재산권(IP) 100% 소유·빌더 UI/엔진/검증기 개발·업데이트</li><li>원본 .py 소스 미제공 · 컴파일/난독화 패키지 탑재 예정 · 계약 기간 한정 비독점 사용권(독점은 MG 조건부)</li><li>월 정산 리포트 · 연 1~2회 감사권 · 원인별 귀책 및 과다매매 방지</li></ul></div></div>
+  <div class="partner cs-card"><div><h3>고객 월 정액 + 기관 플랫폼 이용료</h3><p>고객 월 구독료는 클릭퀀트 정산 기준이며, 기관 대가는 활성 계좌(MAU)·API 트래픽 구간별 계단식 정액 플랫폼 라이선스·유지보수료를 제안합니다. 초기 개발비 0원 기본(대규모 커스터마이징 연동 실비 별도 협의). 거래 수수료 % 직연동 없이 준법·법률 검토 후 정산 조건을 확정합니다.</p></div><div><h3>파트너사와 클릭퀀트의 역할</h3><ul><li>파트너사: 네트워크 IP 주소·서버·KYC·주문 체결·준법감시·CS/결제</li><li>클릭퀀트: 원천 지식재산권(IP) 100% 소유·빌더 UI/엔진/검증기 개발·업데이트</li><li>원본 .py 소스 미제공 · 컴파일/난독화 패키지 탑재 예정 · 계약 기간 한정 비독점 사용권(독점은 MG 조건부)</li><li>월 정산 리포트 · 연 1~2회 감사권 · 원인별 귀책 및 과다매매 방지</li></ul></div></div>
   <p class="micro">제휴 논의는 별도 채널로 진행합니다.</p>
 </section>
 </main>
-<footer class="footer"><div class="wrap"><div class="foot-top"><div><b data-brand>클릭퀀트 (ClickQuant)</b><p>기관 화이트라벨 쇼룸 · 성과 수수료 없음</p></div><div>이용약관 준비 중 · 개인정보처리방침 준비 중</div></div><ul><li>매매 도구 제공을 목표로 하며 투자 판단을 대리하지 않습니다. 실제 금융 규제 적용 및 약관은 기관 준법·법률 검토 후 확정합니다.</li><li>모의·과거 결과는 미래 수익을 보장하지 않으며 원금 손실이 발생할 수 있습니다.</li><li>거래 수수료·세금은 이용자 부담입니다.</li></ul></div></footer>
+<footer class="footer"><div class="wrap"><div class="foot-top"><div><b data-brand>클릭퀀트 (ClickQuant)</b><p>기관 화이트라벨 쇼룸 · 성과 수수료 없음</p></div><div>이용약관·개인정보처리방침은 파트너사 제휴 계약 시 확정</div></div><ul><li>매매 도구 제공을 목표로 하며 투자 판단을 대리하지 않습니다. 실제 금융 규제 적용 및 약관은 기관 준법·법률 검토 후 확정합니다.</li><li>모의·과거 결과는 미래 수익을 보장하지 않으며 원금 손실이 발생할 수 있습니다.</li><li>거래 수수료·세금은 이용자 부담입니다.</li></ul></div></footer>
 </body>
 </html>
