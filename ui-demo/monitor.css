@@ -21,7 +21,7 @@ button:hover:not(:disabled),input:focus{border-color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 :disabled{opacity:.48;cursor:default}
 section,#strip,#ticker{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);min-width:0;min-height:0}
-main.wrap{display:grid;grid-template-rows:60px 48px minmax(0,1fr) 16px;gap:7px;height:calc(100dvh - 45px);min-height:710px;padding:7px 0}
+main.wrap{display:grid;grid-template-rows:60px 48px minmax(0,1fr) 16px;gap:7px;height:calc(100dvh - 45px);min-height:748px;padding:7px 0}
 #strip{padding:0 12px;gap:14px}
 #metrics{flex:1;justify-content:space-between;gap:0}
 #metrics>div{flex:auto;padding:0 16px;border-left:1px solid var(--line)}
@@ -34,8 +34,8 @@ main.wrap{display:grid;grid-template-rows:60px 48px minmax(0,1fr) 16px;gap:7px;h
 #notice:not(:empty){padding:6px;border:1px solid var(--danger)}
 #desk,.left,aside,.plots,.pair,#ticker{display:grid;gap:7px;min-width:0;min-height:0}
 #desk{grid-template-columns:48fr 28fr 24fr}
-.left{grid-template-rows:1.15fr 1fr .86fr 1.12fr;overflow:hidden}
-aside{grid-template-rows:1fr auto;overflow:hidden}
+.left{overflow:hidden}
+aside{grid-template-rows:clamp(205px,25vh,245px) auto minmax(0,1fr);overflow:hidden}
 section{display:flex;flex-direction:column;overflow:hidden}
 section>.bar{padding:6px 12px;border-bottom:1px solid var(--line);min-height:32px}
 h2{margin:0;font-size:14px;letter-spacing:-.02em}
@@ -115,7 +115,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto}
   main.wrap{height:auto;grid-template-rows:auto}
   #desk{grid-template-columns:1fr}
   aside{grid-template-columns:1fr 1fr;grid-template-rows:auto}
-  .left{grid-template-rows:195px auto auto auto}
+  #recent{grid-column:1/-1}
   .scroll{max-height:260px}
   #metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
   #strip{padding:8px}
@@ -131,7 +131,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto}
   #metrics strong{font-size:14px}
   #metrics em{font-size:11px}
   #kill{width:100%;margin-top:7px}
-  .left{grid-template-rows:175px auto auto auto}
+
   #ticker{grid-template-columns:repeat(3,1fr)}
   #ticker button{padding:5px;grid-template-columns:auto}
   #ticker b{grid-column:auto}
@@ -140,7 +140,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto}
   #days{padding-left:3px}
   #days small{display:none}
   aside{grid-template-columns:1fr}
-  #ladder{grid-template-rows:repeat(10,30px)}
+  #ladder{grid-template-rows:repeat(10,19px)}
   #tabs{display:grid;grid-template-columns:1fr 1fr}
   #tabs button{padding:9px 2px;font-size:12px}
   #pad button{min-height:38px}
@@ -171,8 +171,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto}
 @media(max-width:1199px){
   .left{display:contents}
   #chart{height:195px}
-  #speed{height:735px;grid-row:4}
-  #ledger{grid-row:5}
+  #speed{height:715px;grid-row:3}
+  #ledger{grid-row:4}
 }
 #speed{font-size:12px;gap:4px;padding:5px}
 #speed .bar{padding:0 2px;gap:3px;border:none;min-height:27px}
@@ -182,11 +182,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto}
 .triplet button{height:28px}
 #speed .sell{background:var(--danger-soft)}
 #speed .buy{background:var(--info-soft)}
-#matrix{display:grid;grid-template-columns:minmax(0,1fr) 49px;gap:4px;flex:1;min-height:0}
+#matrix{display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:5px;padding-right:3px;flex:1;min-height:0}
 #rail,#chips,#levels{display:grid;gap:2px;min-height:0}
-#rail{grid-template-rows:auto 3.7fr repeat(5,1fr);text-align:center}
-#chips{grid-template-columns:1fr 1fr}
-#rail input{padding:2px;text-align:center}
+#rail{min-width:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 3.7fr repeat(5,1fr);text-align:center}
+#chips{min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#rail input{box-sizing:border-box;max-width:100%;padding:2px;text-align:center}
 #rail [aria-pressed=true],#chips .active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
 #grid{display:grid;grid-template-rows:33px minmax(0,1fr);min-height:0;background:var(--line);gap:1px;border:1px solid var(--line)}
 #levels{grid-auto-rows:1fr;gap:1px}
@@ -216,7 +216,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto}
 #balance{grid-template-columns:1fr 1fr;padding:5px;gap:4px}
 #balance b{font-size:12px}
 .total{display:flex;justify-content:space-between;background:var(--surface-2);padding:4px;font-size:11.5px;position:sticky;bottom:0}
-#levels .line b{line-height:1;align-content:center;position:relative}
+#levels .line b{font-family:Arial,sans-serif;line-height:1;align-content:center;position:relative}
 .line b small{font-size:10px;line-height:1.05;font-weight:600}
 .line b.spot small{color:inherit}
 .line .latest:before{content:"";position:absolute;left:1px;top:2px;width:5px;height:5px;border-radius:50%;background:currentColor}
@@ -224,7 +224,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto}
 .line.target{outline:2px solid var(--accent);outline-offset:-2px;z-index:1}
 #speed .line .pending{cursor:grab;border-radius:var(--r-xs);overflow:hidden}
 @media(min-width:1200px){
-  .left{grid-template-rows:1.2fr minmax(137px,1fr) .85fr minmax(219px,1.48fr)}
+  .left{grid-template-rows:1.3fr minmax(142px,1fr) minmax(227px,1.55fr)}
   .left section>.bar{min-height:27px;padding:3px 8px}
   #strategies td{padding-block:2px}
 }
@@ -244,4 +244,53 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto}
   #ledger td button{min-height:28px;margin-right:0}
   #ledger .switch button{padding:9px 2px}
   li{grid-template-columns:61px 31px 1fr auto;gap:8px}
+}
+
+/* 데스크 전용 경계선. 공용 토큰은 다른 화면에서 그대로 유지한다. */
+body{
+  --line:color-mix(in srgb,var(--slate-600) 78%,var(--bg));
+  --line-strong:var(--slate-600);
+}
+@media(prefers-color-scheme:light){
+  body{--line:color-mix(in srgb,var(--slate-300) 75%,var(--surface));--line-strong:var(--slate-400)}
+}
+section,#strip,#ticker,dialog,[popover]{border:1.5px solid var(--line-strong)}
+th+th,td+td{border-left:1px solid var(--line)}
+#grid{border-color:var(--line-strong)}
+#levels .line:hover{outline:1px solid var(--accent);outline-offset:-1px;z-index:1}
+#openAudit{white-space:nowrap;font-size:12px}
+#auditDrawer{inset:0 0 0 auto;margin:0;width:min(540px,100%);height:100dvh;max-height:100dvh;max-width:100%;padding:12px}
+#auditDrawer .bar{position:sticky;top:0;background:var(--surface);margin:0;padding:8px;border-bottom:1px solid var(--line)}
+#audit li{padding:9px 0;overflow-wrap:anywhere}
+#depth .bar,#recent .bar{padding:3px 8px;min-height:25px}
+#depth .level{font-size:11px;line-height:12px}
+#depth .labels{padding:2px 0}
+#ladder .level{border-top:1px solid var(--line)}
+#ladder b{border-inline:1px solid var(--line)}
+#ladder .selected{outline:1px solid var(--accent);outline-offset:-1px}
+#tape td,#tape th{padding:3px 4px;font-size:11.5px}
+#rail button{white-space:nowrap;line-height:1.2}
+#speed .line button{line-height:1}
+#levels[data-rows="25"] .line b{font-size:11px}
+#levels[data-rows="25"] b small{font-size:9px;line-height:1}
+@media(min-width:1200px) and (max-height:850px){
+  header .wrap{height:38px}
+  main.wrap{height:calc(100dvh - 39px);grid-template-rows:50px 43px minmax(0,1fr) 16px;gap:4px;padding:4px 0;min-height:761px}
+  #speed{gap:2px;padding:3px 5px}
+  #speed .bar{min-height:24px}
+  #speed .triplet button{height:24px}
+  #grid{grid-template-rows:27px minmax(0,1fr)}
+  #levels[data-rows="25"] .line b{font-size:10px}
+  #levels[data-rows="25"] b small{font-size:8px}
+}
+@media(max-width:700px){
+  #paper{order:2}
+  header .wrap{gap:6px}
+  #openAudit{margin-left:auto;padding:4px}
+  #tape table{display:table}
+  #tape thead{display:table-header-group}
+  #tape tbody{display:table-row-group}
+  #tape tr{display:table-row}
+  #tape td:before{display:none}
+  #tape td:not(:first-child){text-align:right}
 }

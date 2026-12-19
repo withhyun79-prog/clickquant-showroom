@@ -50,6 +50,7 @@ async function digest(previous, entry) {
   const hash = await crypto.subtle.digest("SHA-256",bytes);
   return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,"0")).join("");
 }
+el("openAudit").onclick=()=>el("auditDrawer").showModal();
 function audit(){
   el("audit").replaceChildren(...book.log.slice().reverse().map(e=>{
     const row=node("li");
@@ -245,12 +246,14 @@ function ledger() {
     }));
     return [o.symbol,node("span",o.side,o.side==="매수"?"buy":"sell"),o.qty,money(o.price),actions];
   }));
-  if(fills)table("rows",["시각","종목","구분","수량","체결가"],
-    trades.map(o=>{
+  const tradeLabels=["시각","종목","구분","수량","체결가"];
+  const tradeRow=o=>{
       const price=node("span",money(o.fill));
       price.title=o.type+" · 체결금액 "+money(o.fill*o.qty)+"원 · 수수료 0원";
       return [o.time,o.symbol,node("span",o.side,o.side==="매수"?"buy":"sell"),o.qty,price];
-    }));
+    };
+  if(fills)table("rows",tradeLabels,trades.map(tradeRow));
+  table("tape",tradeLabels,trades.slice(0,8).map(tradeRow));
   if(balances){
     const balance=node("div");
     balance.id="balance";
@@ -433,7 +436,7 @@ function pulse(){
   el("time").textContent=clock();
   el("metrics").lastChild.lastChild.textContent=(14+Math.floor(Math.random()*9))+" ms";
   if(!settings.fixed||!volumes.size){
-    for(let i=-12;i<=12;i++){
+    for(let i=-16;i<=16;i++){
       const price=quotes[symbol]+i*tick(symbol);
       const before=volumes.get(price)??(500+Math.floor(Math.random()*3000));
       const next=Math.min(3999,Math.max(100,before+Math.floor(Math.random()*401)-200));
@@ -526,23 +529,27 @@ function enableDrop(line,price){
     }catch(error){commit(error.message,"차단");}
   };
 }
-const defaults={qty:1,confirm:false,fixed:false,rows:15,oco:true,oso:true};
+const defaults={qty:1,confirm:false,fixed:false,rows:21,oco:true,oso:true};
 const prefKey="clickquant.paper.speed.v1";
 let settings={...defaults};
 try{
   const saved=JSON.parse(localStorage.getItem(prefKey));
-  if(saved && [11,13,15,17].includes(saved.rows))Object.assign(settings,saved);
+  if(saved){
+    Object.assign(settings,saved);
+    // 이전 버전은 사용자가 선택하지 않은 15행도 자동 저장했다.
+    if(saved.layout!==2 || ![11,15,21,25].includes(saved.rows))settings.rows=defaults.rows;
+  }
 }catch{ /* Storage is optional in the local demo. */ }
 
 function applySettings(){
-  try{localStorage.setItem(prefKey,JSON.stringify(settings));}catch{}
+  try{localStorage.setItem(prefKey,JSON.stringify({...settings,layout:2}));}catch{}
   el("lock").checked=settings.fixed;
   el("mode").textContent=settings.confirm?"주문확인":"원클릭";
   el("mode").setAttribute("aria-pressed",String(!settings.confirm));
   el("oco").disabled=!settings.oco||book.stopped;
   el("oso").disabled=!settings.oso||book.stopped;
 }
-el("prefs").ontoggle=e=>{
+el("prefs").onbeforetoggle=e=>{
   if(e.newState!=="open")return;
   el("defaultQty").value=settings.qty;
   el("ask").value=Number(settings.confirm);
@@ -626,6 +633,7 @@ function drawSpeed(){
   el("free").textContent="가용 ₩"+money(available());
   el("liquidate").disabled=!book.holdings[symbol];
   el("stopBtn").disabled=book.stopped;
+  el("levels").dataset.rows=settings.rows;
   const half=(settings.rows-1)/2;
   const open=openOrders();
   el("levels").replaceChildren();
