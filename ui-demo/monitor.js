@@ -18,7 +18,7 @@ let book = {
 };
 let strategies = samples;
 let persistent = true;
-let tab = 0, symbol = "삼성전자";
+let balances=false, fills=false, symbol = "삼성전자";
 let side = "매수";
 let kind = "지정가";
 let pending = null;
@@ -158,12 +158,19 @@ function initialize() {
     if (book.orders.length) return;
   }
   log("Paper 시연 시작");
-  book.cash -= 20 * 71000 + 6 * 245000;
-  book.holdings = {삼성전자:{qty:20,cost:1420000}, 현대차:{qty:6,cost:1470000}};
+  // 모의 장 시작 전 매입분도 체결 내역과 같은 원가로 기록한다.
+  for(const [name,qty,price] of [["삼성전자",20,71000],["현대차",6,245000],["NAVER",3,182000],
+    ["기아",5,103000],["카카오",8,41800],["LG전자",4,96200]]){
+    book.cash-=qty*price;
+    book.holdings[name]={qty,cost:qty*price};
+    book.orders.unshift({time:clock(),symbol:name,side:"매수",type:"지정가",qty,price,fill:price,state:"체결"});
+  }
   order("삼성전자","매도","지정가",4,73400);
   order("NAVER","매수","지정가",3,181000);
   order("현대차","매도","지정가",1,246000);
-
+  order("기아","매수","지정가",2,101500);
+  order("삼성전자","매도","지정가",3,73800);
+  order("삼성전자","매수","지정가",5,73100);
   save();
 }
 
@@ -203,20 +210,28 @@ function ledger() {
   ].join(" ").trim();
   el("kill").lastChild.textContent = book.stopped ? "정지 잠금 해제" : "긴급 전체 정지";
   el("submit").disabled = book.stopped;
-  const items = Object.entries(book.holdings);
-
-  const positions = items.map(([symbol,p]) => {
-    const price = quotes[symbol];
-    const pnl = price * p.qty - p.cost;
-
-    return [symbol,"매수",money(p.qty),money(p.cost/p.qty),money(price),
-      node("b",signed(pnl),tone(pnl)),node("span",(pnl>0?"+":"")+(100*pnl/p.cost).toFixed(2)+"%",tone(pnl)),
-      button("청산",()=>closePosition(symbol),!sellable(symbol))];
+  const items=Object.entries(book.holdings);
+  const value=equity()-book.cash;
+  const cost=items.reduce((sum,[,p])=>sum+p.cost,0);
+  const pnl=value-cost;
+  const positions=items.map(([name,p])=>{
+    const gain=quotes[name]*p.qty-p.cost;
+    const label=node("span",name);
+    label.title="평단 "+money(p.cost/p.qty)+" · 현재가 "+money(quotes[name]);
+    return [label,p.qty,node("b",signed(gain),tone(gain)),pct(gain/p.cost),button("청산",()=>closePosition(name),!sellable(name))];
   });
-
   const open=book.orders.filter(o=>o.state==="미체결");
-  if(tab===0)table("rows",["종목","방향","보유 수량","평단","현재가","평가손익","수익률","관리"],positions);
-  if(tab===1)table("rows",["접수","종목","방향","수량","지정가","총액","관리"],open.map(o=>{
+  const trades=book.orders.filter(o=>o.fill);
+  el("orders").children[0].textContent="미체결 주문 "+open.length;
+  el("orders").children[1].textContent="체결 내역 "+trades.length;
+  if(!balances){
+    table("positions",["종목","수량","평가손익","수익률","관리"],positions);
+    const total=node("div",null,"total");
+    total.append("합계 ",node("b",signed(pnl)+"원",tone(pnl)),node("span",pct(cost?pnl/cost:0)),
+      "보유 비중 "+(equity()?100*value/equity():0).toFixed(1)+"%");
+    el("positions").append(total);
+  }
+  if(!fills)table("rows",["종목","구분","수량","지정가","관리"],open.map(o=>{
     const actions=node("div");
     actions.append(button("정정",()=>{
       modal(o.symbol+" 지정가 정정",o.side+" "+o.qty+"주 · 현재가 "+money(quotes[o.symbol])+"원 (±5%)",()=>{
@@ -228,11 +243,15 @@ function ledger() {
       o.state="취소";
       commit(o.symbol+" "+o.side+" "+o.qty+"주 취소","주문");
     }));
-    return [o.time,o.symbol,o.side,o.qty,money(o.price),money(o.price*o.qty),actions];
+    return [o.symbol,node("span",o.side,o.side==="매수"?"buy":"sell"),o.qty,money(o.price),actions];
   }));
-  if(tab===2)table("rows",["체결 시각","종목","방향","유형","수량","체결가","체결금액","수수료"],
-    book.orders.filter(o=>o.fill).map(o=>[o.time,o.symbol,o.side,o.type,o.qty,money(o.fill),money(o.fill*o.qty),"0원"]));
-  if(tab===3){
+  if(fills)table("rows",["시각","종목","구분","수량","체결가"],
+    trades.map(o=>{
+      const price=node("span",money(o.fill));
+      price.title=o.type+" · 체결금액 "+money(o.fill*o.qty)+"원 · 수수료 0원";
+      return [o.time,o.symbol,node("span",o.side,o.side==="매수"?"buy":"sell"),o.qty,price];
+    }));
+  if(balances){
     const balance=node("div");
     balance.id="balance";
     for(const [title,value] of [["예수금",book.cash],["증거금 (매수 예약)",reserved("매수")],["가용금액",available()],
@@ -242,7 +261,7 @@ function ledger() {
       block.append(node("b",money(value)+"원",title.includes("손익")?tone(value):""));
       balance.append(block);
     }
-    el("rows").replaceChildren(balance);
+    el("positions").replaceChildren(balance);
   }
 }
 const base=10000000;
@@ -289,7 +308,7 @@ function render(){
   plot();
 }
 function commitOrder(message){
-  el("tabs").children[book.orders[0].fill?2:1].click();
+  el("orders").children[book.orders[0].fill?1:0].click();
   el("rows").scrollTop=0;
   commit(message,null);
 }
@@ -367,11 +386,16 @@ el("pad").onsubmit=e=>{
   try{commitOrder(order(symbol,side,kind,el("qty").valueAsNumber,el("price").valueAsNumber));}
   catch(error){commit(error.message,"차단");}
 };
-for(const id of ["tabs","kind","side"]){
+for(const id of ["assets","orders","kind","side"]){
   const buttons=el(id).querySelectorAll("button");
   buttons.forEach((b,i)=>b.onclick=()=>{
     buttons.forEach(other=>other.setAttribute("aria-pressed",String(other===b)));
-    if(id==="tabs"){tab=i;ledger();return;}
+    if(id==="assets"||id==="orders"){
+      if(id==="assets")balances=!!i;
+      else fills=!!i;
+      ledger();
+      return;
+    }
     if(id==="kind")kind=b.textContent;
     else side=b.textContent;
     el("pad").oninput();
@@ -398,6 +422,8 @@ function selectSymbol(name){
     row.append(node("span"),node("b",money(price)),node("span"));
     el("ladder").append(row);
   }
+  centerOffset=0;
+  changes.clear();
   volumes.clear();
   drawSpeed();
   pulse();
@@ -407,7 +433,13 @@ function pulse(){
   el("time").textContent=clock();
   el("metrics").lastChild.lastChild.textContent=(14+Math.floor(Math.random()*9))+" ms";
   if(!settings.fixed||!volumes.size){
-    for(let i=-8;i<=8;i++)volumes.set(quotes[symbol]+i*tick(symbol),100+Math.floor(Math.random()*3900));
+    for(let i=-12;i<=12;i++){
+      const price=quotes[symbol]+i*tick(symbol);
+      const before=volumes.get(price)??(500+Math.floor(Math.random()*3000));
+      const next=Math.min(3999,Math.max(100,before+Math.floor(Math.random()*401)-200));
+      volumes.set(price,next);
+      changes.set(price,next-before);
+    }
   }
   paintVolumes();
 }
@@ -452,7 +484,48 @@ window.addEventListener("storage",e=>{
   }
 });
 window.addEventListener("pageshow",e=>{ if (e.persisted) refresh(); });
-const volumes=new Map();
+const volumes=new Map(),changes=new Map();
+let centerOffset=0,dragOrder=null;
+el("levels").addEventListener("wheel",e=>{
+  if(settings.fixed||!e.deltaY)return;
+  e.preventDefault();
+  centerOffset=Math.max(-4,Math.min(4,centerOffset-Math.sign(e.deltaY)));
+  drawSpeed();
+},{passive:false});
+document.addEventListener("keydown",e=>{
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||dragOrder||
+    e.target.closest("input,textarea,select,[contenteditable]")||
+    document.querySelector("dialog[open],:popover-open"))return;
+  if(e.code==="Space"){
+    e.preventDefault();
+    centerOffset=0;
+    drawSpeed();
+  }else if(e.key.toLowerCase()==="f")el("lock").click();
+  else if(e.key==="Escape"&&openOrders().length){
+    e.preventDefault();
+    const cancel=()=>cancelOrders(openOrders());
+    if(settings.confirm)modal("미체결 일괄취소",symbol+" 지정가 "+openOrders().length+"건을 취소합니다.",cancel);
+    else cancel();
+  }
+});
+function enableDrop(line,price){
+  line.ondragover=e=>{
+    if(!dragOrder)return;
+    e.preventDefault();
+    line.classList.add("target");
+  };
+  line.ondragleave=e=>{if(!line.contains(e.relatedTarget))line.classList.remove("target");};
+  line.ondrop=e=>{
+    e.preventDefault();
+    line.classList.remove("target");
+    const o=dragOrder;
+    dragOrder=null;
+    if(!o||!openOrders().includes(o)||price===o.price)return;
+    try{
+      commitOrder(order(symbol,o.side,o.type,o.qty,price,false,o));
+    }catch(error){commit(error.message,"차단");}
+  };
+}
 const defaults={qty:1,confirm:false,fixed:false,rows:15,oco:true,oso:true};
 const prefKey="clickquant.paper.speed.v1";
 let settings={...defaults};
@@ -508,6 +581,12 @@ function paintVolumes(){
     const cell=row.classList.contains("sell")?row.firstChild:row.lastChild;
     cell.replaceChildren(money(volume),bar);
   }
+  for(const badge of el("levels").querySelectorAll("[data-change]")){
+    const diff=changes.get(Number(badge.dataset.change))||0;
+    badge.className="delta "+tone(diff);
+    badge.textContent=signed(diff);
+    badge.title=diff>0?"Stack · 잔량 증가":diff<0?"Pull · 잔량 감소":"변동 없음";
+  }
   for(const cell of el("levels").querySelectorAll("[data-price]")){
     const volume=volumes.get(Number(cell.dataset.price));
     if(!volume)continue;
@@ -550,23 +629,49 @@ function drawSpeed(){
   const half=(settings.rows-1)/2;
   const open=openOrders();
   el("levels").replaceChildren();
-  for(let i=half;i>=-half;i--){
+  const position=book.holdings[symbol];
+  const last=book.orders.find(o=>o.symbol===symbol&&o.fill);
+  for(let i=half+centerOffset;i>=-half+centerOffset;i--){
     const price=quotes[symbol]+i*tick(symbol);
     const line=node("div",null,"line");
     const quote=node("b",money(price),i===0?"spot":i===half?"high":i===-half?"low":"");
     quote.title=i===0?"현재가":i===half?"모의 고가":i===-half?"모의 저가":"";
+    enableDrop(line,price);
+    if(position){
+      const gain=price*position.qty-position.cost;
+      quote.append(node("small",signed(gain),i?tone(gain):""));
+      quote.title+=" · 보유 "+position.qty+"주 전량 체결 시 예상손익";
+    }
+    if(last?.fill===price){
+      quote.classList.add("latest");
+      quote.title+=" · 최근 체결 "+last.time+" "+last.qty+"주";
+    }
     function cells(direction){
       const sell=direction==="매도";
       const orders=open.filter(o=>o.price===price&&o.side===direction);
       const n=orders.length;
-      const action=button(n?"×":"",()=>n?cancelOrders(orders):submitSpeed(direction,price),book.stopped);
+      const action=button(n?orders[0].qty:"",()=>n?cancelOrders(orders):submitSpeed(direction,price),book.stopped);
       action.className=n?"pending":sell?"sell":"buy";
       action.setAttribute("aria-label",direction+" "+price+"원 "+(n?n+"건 취소":"주문"));
+      if(n){
+        action.draggable=true;
+        action.title="클릭 시 취소 · 드래그 시 최근 주문 정정";
+        action.ondragstart=e=>{
+          dragOrder=orders[0];
+          e.dataTransfer.setData("text/plain",String(price));
+          e.dataTransfer.effectAllowed="move";
+        };
+        action.ondragend=()=>{
+          dragOrder=null;
+          document.querySelectorAll(".target").forEach(row=>row.classList.remove("target"));
+        };
+      }
       const volume=node("span");
       if(sell===(i>0)){
         volume.dataset.price=price;
         volume.className=sell?"sell":"buy";
       }
+      else volume.dataset.change=price;
       return [action,node("span",n||"",n?"positive":""),volume];
     }
     line.append(...cells("매도"),quote,...cells("매수").reverse());

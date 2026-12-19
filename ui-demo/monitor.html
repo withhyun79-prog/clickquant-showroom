@@ -39,13 +39,20 @@
         <ol class="scroll" id="audit"></ol>
       </section>
   <section id="ledger">
-    <div id="tabs" class="switch" role="group" aria-label="계좌 내역">
-      <button aria-pressed="true">오픈 포지션</button>
-      <button aria-pressed="false">미체결 주문</button>
-      <button aria-pressed="false">주문 체결 내역</button>
-      <button aria-pressed="false">잔고 · 증거금 · 실현손익</button>
+    <div class="pane">
+      <div class="switch" id="assets" role="group" aria-label="보유 자산">
+        <button aria-pressed="true">오픈 포지션</button>
+        <button aria-pressed="false">잔고·증거금·실현손익</button>
+      </div>
+      <div class="scroll" id="positions"></div>
     </div>
-    <div class="scroll" id="rows"></div>
+    <div class="pane">
+      <div class="switch" id="orders" role="group" aria-label="주문 내역">
+        <button aria-pressed="true">미체결 주문</button>
+        <button aria-pressed="false">체결 내역</button>
+      </div>
+      <div class="scroll" id="rows"></div>
+    </div>
   </section>
     </div>
     <section id="speed" aria-label="스피드 주문">
@@ -57,7 +64,7 @@
       </div>
       <div id="matrix">
         <div id="grid">
-          <div class="line columns"><span>매도<br>주문</span><span>건수</span><span>매도<br>잔량</span><span>호가</span><span>매수<br>잔량</span><span>건수</span><span>매수<br>주문</span></div>
+          <div class="line columns"><span>매도<br>주문</span><span>건수</span><span>매도<br>잔량</span><span>호가<br>예상손익</span><span>매수<br>잔량</span><span>건수</span><span>매수<br>주문</span></div>
           <div id="levels"></div>
         </div>
         <div id="rail">
@@ -111,6 +118,8 @@
 </dialog>
 <form id="prefs" popover>
   <div class="bar"><h2>스피드 주문 설정</h2><button type="button" popovertarget="prefs">닫기</button></div>
+  <p>Space 현재가 중앙 정렬 · Esc 선택 종목 미체결 취소 · F 호가고정</p>
+  <p>호가의 점은 최근 체결가, 잔량 옆 ± 숫자는 직전 대비 증감입니다. 주문 칩을 다른 호가로 끌면 정정됩니다.</p>
   <label>기본 수량<input id="defaultQty" type="number" min="1" required></label>
   <label>주문 방식<select id="ask"><option value="0">원클릭</option><option value="1">주문확인</option></select></label>
   <label>호가고정 · 잔량 갱신 정지<input type="checkbox" id="fixed"></label>
