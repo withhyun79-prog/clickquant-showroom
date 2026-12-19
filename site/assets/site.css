@@ -6,6 +6,9 @@ a:focus-visible,[tabindex]:focus-visible{outline:none;box-shadow:var(--focus-rin
 h1,h2,h3,p,figure{margin:0}
 h1,h2,h3{letter-spacing:-.02em;line-height:var(--lh-tight)}
 h1{font-size:var(--fs-display);margin:var(--sp-5) 0}
+.hero-copy h1{font-size:clamp(30px,3.9vw,46px)}
+@media(max-width:1023px){.hero-copy h1{font-size:clamp(30px,5.6vw,52px)}}
+@media(max-width:380px){.hero-copy h1{font-size:28px}}
 h2{font-size:var(--fs-h2);margin:var(--sp-2) 0}
 h3{font-size:var(--fs-h3)}
 p{color:var(--text-2)}
