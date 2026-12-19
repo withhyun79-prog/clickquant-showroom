@@ -21,9 +21,10 @@
     <button id="kill" class="stop">긴급 전체 정지</button>
   </div>
   <p id="notice" role="alert"></p>
+      <div id="ticker" aria-label="관심종목"></div>
   <div id="desk">
     <div class="left">
-      <div id="ticker" aria-label="관심종목"></div>
+
       <section id="chart">
         <div class="bar"><h2>평가자산 추이 <small>모의 장중 · 원</small></h2><span id="return"></span></div>
         <div class="plots">
@@ -37,7 +38,41 @@
       <section><div class="bar"><h2>감사 로그 <small>SHA-256 · 앞 8자리</small></h2><span id="integrity"></span></div>
         <ol class="scroll" id="audit"></ol>
       </section>
+  <section id="ledger">
+    <div id="tabs" class="switch" role="group" aria-label="계좌 내역">
+      <button aria-pressed="true">오픈 포지션</button>
+      <button aria-pressed="false">미체결 주문</button>
+      <button aria-pressed="false">주문 체결 내역</button>
+      <button aria-pressed="false">잔고 · 증거금 · 실현손익</button>
     </div>
+    <div class="scroll" id="rows"></div>
+  </section>
+    </div>
+    <section id="speed" aria-label="스피드 주문">
+      <div class="bar"><h2 id="speedName"></h2><b>스피드 주문 · Paper</b><button popovertarget="prefs" aria-label="설정">⚙ 설정</button></div>
+      <div class="triplet">
+        <button class="sell" data-market="매도">시장가 매도</button>
+        <label><input type="checkbox" id="lock">호가고정</label>
+        <button class="buy" data-market="매수">시장가 매수</button>
+      </div>
+      <div id="matrix">
+        <div id="grid">
+          <div class="line columns"><span>매도<br>주문</span><span>건수</span><span>매도<br>잔량</span><span>호가</span><span>매수<br>잔량</span><span>건수</span><span>매수<br>주문</span></div>
+          <div id="levels"></div>
+        </div>
+        <div id="rail">
+          <label>수량<input type="number" id="units" value="1" min="1"></label>
+          <div id="chips"></div>
+          <button id="mode"></button>
+          <button id="stopBtn">STOP</button>
+          <button id="liquidate">전량<br>청산</button>
+          <button id="oco">OCO</button><button id="oso">OSO</button>
+        </div>
+      </div>
+      <div class="bar"><label>STOP Ticks <input type="number" min="1" max="50" value="3" id="ticks"></label><button popovertarget="history" id="historyBtn">STOP 내역</button><span id="free"></span></div>
+      <div class="triplet" id="cancel"><button class="sell">매도 취소</button><button>일괄취소</button><button class="buy">매수 취소</button></div>
+      <output id="feedback" aria-live="polite">주문 칸 클릭 · 같은 칸 재클릭 시 대기 취소</output>
+    </section>
     <aside>
       <section id="depth">
         <div class="bar"><h2 id="instrument"></h2><span id="quote"></span></div>
@@ -63,15 +98,6 @@
       </section>
     </aside>
   </div>
-  <section id="ledger">
-    <div id="tabs" class="switch" role="group" aria-label="계좌 내역">
-      <button aria-pressed="true">오픈 포지션</button>
-      <button aria-pressed="false">미체결 주문</button>
-      <button aria-pressed="false">주문 체결 내역</button>
-      <button aria-pressed="false">잔고 · 증거금 · 실현손익</button>
-    </div>
-    <div class="scroll" id="rows"></div>
-  </section>
   <footer>화이트방식 · 실계좌 미연동 · 실주문 없음 · 고정 시세와 가상 잔량 · 전량 체결 가정 · 수수료·세금 0원 · 한 시연 세션을 하루로 계산</footer>
 </main>
 <dialog id="modal" aria-labelledby="question">
@@ -83,5 +109,20 @@
     <div class="bar"><button type="button" id="dismiss">닫기</button><button id="approve" class="cs-btn cs-btn--primary">확인</button></div>
   </form>
 </dialog>
+<form id="prefs" popover>
+  <div class="bar"><h2>스피드 주문 설정</h2><button type="button" popovertarget="prefs">닫기</button></div>
+  <label>기본 수량<input id="defaultQty" type="number" min="1" required></label>
+  <label>주문 방식<select id="ask"><option value="0">원클릭</option><option value="1">주문확인</option></select></label>
+  <label>호가고정 · 잔량 갱신 정지<input type="checkbox" id="fixed"></label>
+  <label>표시 호가 행 수<select id="count"><option>11</option><option>13</option><option>15</option><option>17</option></select></label>
+  <label>OCO 시연 허용<input type="checkbox" id="allowOco"></label>
+  <label>OSO 시연 허용<input type="checkbox" id="allowOso"></label>
+  <button>적용</button>
+</form>
+<div popover id="history">
+  <div class="bar"><h2>STOP 내역 · Paper</h2><button popovertarget="history">닫기</button></div>
+  <p>고정 시세 시연용입니다. 발동 시 현재 시장가로 주문합니다.</p>
+  <div id="stops"></div>
+</div>
 </body>
 </html>
