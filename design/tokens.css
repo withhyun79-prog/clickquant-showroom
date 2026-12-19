@@ -1,0 +1,193 @@
+/* ============================================================================
+   Click Strategy Builder SaaS — 디자인 토큰 (단일 소스 / SINGLE SOURCE OF TRUTH)
+   ----------------------------------------------------------------------------
+   · 이 파일 하나가 **전용 홈페이지(site/)와 클릭 전략 빌더 UI(ui-demo/, site 내장 데모)**
+     양쪽의 색감·타이포·간격·버튼·배지를 모두 결정한다.
+   · 값 변경은 **이 파일에서만** 한다. 다른 CSS/HTML에 hex 색상값을 새로 쓰지 않는다.
+   · 사용법
+       - 홈페이지:  <link rel="stylesheet" href="../design/tokens.css">  (배포 시 인라인 허용)
+       - 빌더 데모: 위와 동일하게 link, 또는 빌드 스크립트가 이 파일을 <style>에 인라인.
+       - 외부 폰트 CDN 금지. 폰트는 시스템 스택만 사용한다.
+   · 팔레트: 딥네이비(ground) + 에메랄드(accent) 클린 테크 SaaS, 다크 기본 + 라이트 지원.
+   ========================================================================== */
+
+:root {
+  /* ── 원시 색상 (primitive) ───────────────────────────────────────────── */
+  --navy-1000: #04080F;
+  --navy-950:  #070E1C;
+  --navy-900:  #0A1424;
+  --navy-850:  #0D1A2E;
+  --navy-800:  #112240;
+  --navy-750:  #16294A;
+  --navy-700:  #1E3557;
+  --navy-600:  #2A4469;
+
+  --slate-100: #EAF1F9;
+  --slate-200: #C9D6E8;
+  --slate-300: #A9BAD0;
+  --slate-400: #8FA3BF;
+  --slate-500: #6E829F;
+  --slate-600: #556A88;
+
+  --emerald-700: #065F46;
+  --emerald-600: #047857;
+  --emerald-500: #059669;
+  --emerald-400: #10B981;
+  --emerald-300: #34D399;
+  --emerald-200: #6EE7B7;
+
+  --amber-400: #F5B54A;
+  --red-400:   #FB7185;
+  --sky-400:   #60A5FA;
+
+  /* ── 시맨틱 (컴포넌트는 이 계층만 쓴다) ──────────────────────────────── */
+  --bg:          var(--navy-950);
+  --bg-elev:     var(--navy-900);
+  --surface:     var(--navy-850);
+  --surface-2:   var(--navy-800);
+  --surface-3:   var(--navy-750);
+  --line:        rgba(201, 214, 232, 0.14);
+  --line-strong: var(--navy-700);
+  --line-accent: rgba(16, 185, 129, 0.38);
+
+  --text:        var(--slate-100);
+  --text-2:      var(--slate-200);
+  --quiet:       var(--slate-400);
+  --faint:       var(--slate-500);
+
+  --accent:      var(--emerald-400);
+  --accent-ink:  #04140F;
+  --accent-hover:var(--emerald-300);
+  --accent-press:var(--emerald-500);
+  --accent-soft: rgba(16, 185, 129, 0.14);
+  --accent-soft-2: rgba(16, 185, 129, 0.07);
+  --link:        var(--emerald-200);
+
+  --warn:        var(--amber-400);
+  --warn-soft:   rgba(245, 181, 74, 0.14);
+  --danger:      var(--red-400);
+  --danger-soft: rgba(251, 113, 133, 0.14);
+  --info:        var(--sky-400);
+  --info-soft:   rgba(96, 165, 250, 0.14);
+
+  /* ── 타이포 ──────────────────────────────────────────────────────────── */
+  --font-ui: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+             "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --font-num: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: var(--font-ui);
+
+  --fs-display: clamp(32px, 5.6vw, 60px);
+  --fs-h1:      clamp(26px, 4vw, 40px);
+  --fs-h2:      clamp(21px, 3vw, 30px);
+  --fs-h3:      18px;
+  --fs-body:    15.5px;
+  --fs-small:   13.5px;
+  --fs-micro:   11.5px;
+
+  --lh-tight: 1.16;
+  --lh-snug:  1.35;
+  --lh-body:  1.62;
+
+  /* ── 간격·반경·그림자·모션 ───────────────────────────────────────────── */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px;
+
+  --r-xs: 6px;  --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px; --r-pill: 999px;
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset,
+                 0 12px 32px rgba(3, 8, 18, 0.45);
+  --shadow-pop:  0 18px 48px rgba(3, 8, 18, 0.55);
+  --focus-ring:  0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* ── 레이아웃 ────────────────────────────────────────────────────────── */
+  --wrap: 1180px;
+  --wrap-narrow: 880px;
+  --nav-h: 64px;
+
+  /* ── 컴포넌트 규격 (값을 바꾸지 말고 이 규격을 따른다) ───────────────── */
+  --btn-h: 48px;        /* 보조 40px */
+  --btn-h-lg: 56px;
+  --btn-px: 20px;
+  --badge-h: 26px;
+
+  color-scheme: dark;
+}
+
+/* ── 라이트 모드: 시맨틱만 재매핑한다 (primitive·규격은 그대로) ─────────── */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg:          #F4F7FB;
+    --bg-elev:     #FFFFFF;
+    --surface:     #FFFFFF;
+    --surface-2:   #EDF2F9;
+    --surface-3:   #E3EAF4;
+    --line:        #DDE5F0;
+    --line-strong: #C6D3E4;
+    --line-accent: rgba(4, 120, 87, 0.30);
+
+    --text:        #08111F;
+    --text-2:      #263A55;
+    --quiet:       #4E5F79;
+    --faint:       #6C7C95;
+
+    --accent:      var(--emerald-600);
+    --accent-ink:  #FFFFFF;
+    --accent-hover:var(--emerald-500);
+    --accent-press:var(--emerald-700);
+    --accent-soft: rgba(4, 120, 87, 0.10);
+    --accent-soft-2: rgba(4, 120, 87, 0.05);
+    --link:        var(--emerald-700);
+
+    --warn:        #8A5A00;
+    --warn-soft:   rgba(180, 116, 0, 0.12);
+    --danger:      #B42342;
+    --danger-soft: rgba(180, 35, 66, 0.10);
+    --info:        #1D5FB8;
+    --info-soft:   rgba(29, 95, 184, 0.10);
+
+    --shadow-card: 0 1px 2px rgba(8, 17, 31, 0.06), 0 10px 28px rgba(8, 17, 31, 0.08);
+    --shadow-pop:  0 16px 40px rgba(8, 17, 31, 0.14);
+    --focus-ring:  0 0 0 2px #FFFFFF, 0 0 0 4px var(--accent);
+
+    color-scheme: light;
+  }
+}
+
+/* ── 고정 유틸리티 (양쪽 산출물이 동일 클래스명을 쓴다) ─────────────────── */
+.cs-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: var(--btn-h); padding: 0 var(--btn-px);
+  border-radius: var(--r-sm); border: 1px solid transparent;
+  font-family: var(--font-ui); font-size: var(--fs-body); font-weight: 700;
+  line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),
+              color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.cs-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.cs-btn--primary { background: var(--accent); color: var(--accent-ink); }
+.cs-btn--primary:hover { background: var(--accent-hover); }
+.cs-btn--primary:active { background: var(--accent-press); transform: translateY(1px); }
+.cs-btn--secondary { background: transparent; color: var(--text); border-color: var(--line-strong); }
+.cs-btn--secondary:hover { border-color: var(--accent); color: var(--accent); }
+.cs-btn--ghost { background: var(--surface-2); color: var(--text-2); }
+.cs-btn--lg { height: var(--btn-h-lg); font-size: 16px; padding: 0 26px; }
+
+.cs-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: var(--badge-h); padding: 0 10px;
+  border-radius: var(--r-pill); background: var(--accent-soft); color: var(--accent);
+  font-size: var(--fs-micro); font-weight: 800; letter-spacing: 0.02em; white-space: nowrap;
+}
+.cs-badge--quiet { background: var(--surface-2); color: var(--quiet); }
+.cs-badge--warn  { background: var(--warn-soft); color: var(--warn); }
+
+.cs-card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-card);
+}
+
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }

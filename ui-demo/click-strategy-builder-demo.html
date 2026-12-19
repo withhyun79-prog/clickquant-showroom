@@ -1,0 +1,2547 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>클릭퀀트 (ClickQuant) — 전략 빌더 데모</title>
+<link rel="stylesheet" href="../design/tokens.css">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:var(--font-ui);
+  font-size:var(--fs-body);line-height:var(--lh-body);font-variant-numeric:tabular-nums;
+  word-break:keep-all;overflow-wrap:break-word;
+  -webkit-tap-highlight-color:transparent;overflow-x:clip;
+  padding-bottom:calc(30px + env(safe-area-inset-bottom));
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+.demo-wrap{max-width:1000px;margin:0 auto;padding:18px 14px 0;min-width:0}
+.demo-bar{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;margin-bottom:10px}
+.demo-ver{font-family:var(--font-num);font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:var(--r-sm);background:var(--accent-soft);color:var(--accent)}
+.demo-bar .dt{font-size:12px;color:var(--quiet)}
+.demo-foot{margin:18px 2px 0;text-align:center;font-size:11.5px;line-height:1.55;color:var(--quiet)}
+code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);color:var(--text);border-radius:var(--r-xs);padding:1px 4px;word-break:break-all}
+@media (prefers-reduced-motion: reduce){*{transition:none !important}}
+
+/* ── 🧩 클릭 전략 빌더 ── */
+.bld{min-width:0}
+.bld-head{background:var(--surface);border-radius:var(--r-lg);padding:16px 18px 18px}
+.bld-kicker{font-family:var(--font-ui);font-weight:700;letter-spacing:.1em;font-size:11.5px;color:var(--quiet);text-transform:uppercase}
+.bld-head h2{margin:6px 0 0;font-size:clamp(21px,5.4vw,27px);font-weight:800;letter-spacing:-.025em;line-height:1.18;text-wrap:balance}
+.bld-sub{margin:8px 0 0;font-size:13.5px;line-height:1.65;color:var(--quiet)}
+.bld-sub b{color:var(--text);font-weight:700}
+.bld-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.bld-badge{display:inline-flex;align-items:center;min-height:var(--badge-h);padding:0 10px;border-radius:var(--r-pill);background:var(--surface-2);color:var(--quiet);font-size:11.5px;font-weight:800;white-space:nowrap}
+.bld-badge.okb{background:var(--accent-soft);color:var(--accent)}
+.bld-badge.warnb{background:var(--danger-soft);color:var(--danger)}
+.bld-badge.amberb{background:var(--warn-soft);color:var(--warn)}
+
+.bld-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
+@media (min-width:780px){.bld-steps{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.bld-stepbtn{display:flex;align-items:center;gap:7px;min-height:50px;padding:6px 8px;border-radius:var(--r-md);background:var(--surface);color:var(--quiet);
+  font-size:11.5px;font-weight:800;line-height:1.25;text-align:left;min-width:0;transition:transform 120ms ease-out,background-color 150ms ease-out,color 150ms ease-out,opacity 150ms ease-out}
+.bld-stepbtn:active{transform:scale(.97)}
+.bld-stepbtn .n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:var(--r-pill);background:var(--surface-2);color:var(--quiet);font-family:var(--font-num);font-size:11px;font-weight:700}
+.bld-stepbtn .t{min-width:0;overflow-wrap:anywhere}
+.bld-stepbtn.done{background:var(--accent-soft);color:var(--accent)}
+.bld-stepbtn.done .n{background:var(--accent);color:var(--accent-ink)}
+.bld-stepbtn.current{background:var(--accent);color:var(--accent-ink)}
+.bld-stepbtn.current .n{background:var(--accent-ink);color:var(--accent)}
+.bld-stepbtn.locked{opacity:.48}
+.bld-stepbtn:disabled{cursor:not-allowed}
+
+.bld-panel{background:var(--surface);border-radius:var(--r-lg);padding:16px 16px 18px;margin-top:12px;min-width:0}
+.bld-stephead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.bld-stephead h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.3;text-wrap:balance}
+.bld-stephead .n{font-family:var(--font-num);font-size:12px;font-weight:700;color:var(--accent);margin-right:6px}
+.bld-stephead .meta{margin-left:auto;font-size:12px;color:var(--quiet);font-weight:700}
+.bld-lead{margin:6px 0 12px;font-size:13px;line-height:1.6;color:var(--quiet)}
+.bld-lead b{color:var(--text);font-weight:700}
+.bld-section{border-top:1px solid var(--surface-2);margin-top:14px;padding-top:14px}
+.bld-section:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.bld-section h4{margin:0 0 4px;font-size:15px;font-weight:800;letter-spacing:-.01em;line-height:1.35}
+.bld-section .sdesc{margin:0 0 9px;font-size:12.5px;line-height:1.55;color:var(--quiet)}
+.bld-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:640px){.bld-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.bld-grid.one{grid-template-columns:minmax(0,1fr)}
+.bld-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:900px){.bld-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.bld-opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:84px;padding:11px 12px;border-radius:var(--r-md);background:var(--surface-2);
+  border:1.5px solid transparent;text-align:left;min-width:0;transition:transform 120ms ease-out,border-color 140ms ease-out,background-color 140ms ease-out}
+.bld-opt:active{transform:scale(.98)}
+.bld-opt .ico{font-size:17px;line-height:1.2}
+.bld-opt b{display:block;font-size:13.5px;font-weight:800;line-height:1.35}
+.bld-opt small{display:block;font-size:11.5px;line-height:1.45;color:var(--quiet);font-weight:500}
+.bld-opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.bld-opt[aria-pressed="true"] small{color:var(--text)}
+.bld-opt .pick{margin-top:auto;font-size:10.5px;font-weight:800;color:var(--accent);letter-spacing:.02em}
+.bld-opt[aria-pressed="true"] .pick::after{content:" ✓"}
+
+.bld-prow{display:flex;align-items:flex-start;gap:11px;min-height:52px;margin-top:7px;padding:10px 11px 11px;border-radius:var(--r-md);background:var(--surface-2);cursor:pointer;transition:transform 110ms ease-out}
+.bld-prow:active{transform:scale(.995)}
+.bld-prow input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.bld-box{position:relative;flex:none;width:23px;height:23px;margin-top:1px;border-radius:var(--r-sm);border:1.5px solid var(--quiet);background:transparent;transition:background-color 130ms ease-out,border-color 130ms ease-out}
+.bld-prow input:checked + .bld-box,.bld-check input:checked + .bld-box{background:var(--accent);border-color:var(--accent)}
+.bld-prow input:checked + .bld-box::after,.bld-check input:checked + .bld-box::after{content:"";position:absolute;left:7.5px;top:3.5px;width:6px;height:11px;border-right:2.5px solid var(--accent-ink);border-bottom:2.5px solid var(--accent-ink);transform:rotate(45deg)}
+.bld-prow input:focus-visible + .bld-box,.bld-check input:focus-visible + .bld-box{outline:2px solid var(--accent);outline-offset:2px}
+.bld-prow .tx,.bld-check .tx{min-width:0;flex:1 1 auto}
+.bld-prow .tx b,.bld-check .tx b{display:block;font-size:13.5px;font-weight:800;line-height:1.4}
+.bld-prow .tx small,.bld-check .tx small{display:block;margin-top:2px;font-size:12px;line-height:1.5;color:var(--quiet)}
+.bld-prow .tag{flex:none;align-self:flex-start;margin-top:1px;padding:2px 8px;border-radius:var(--r-pill);font-size:10.5px;font-weight:800;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.bld-prow.off{opacity:.62}
+
+.bld-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media (min-width:760px){.bld-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bld-field{background:var(--surface-2);border-radius:var(--r-md);padding:10px 12px 11px;min-width:0}
+.bld-field.disabled{opacity:.52}
+.bld-field .fh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bld-field .fh label{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;line-height:1.35}
+.bld-field .fh .unit{font-size:12px;color:var(--quiet);font-weight:700}
+.bld-field input[type=number],.bld-field select,.bld-select{width:112px;min-height:44px;padding:7px 10px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-family:var(--font-num);font-weight:700;text-align:right}
+.bld-field select{width:auto;min-width:110px;text-align:left;font-family:var(--font-ui)}
+.bld-select{width:auto;min-width:130px;text-align:left;font-family:var(--font-ui)}
+.bld-field input:disabled,.bld-field select:disabled{opacity:.5}
+.bld-field input:focus-visible,.bld-field select:focus-visible,.bld-select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bld-field input.over{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
+.bld-hint{margin-top:5px;font-size:11.5px;line-height:1.45;color:var(--quiet)}
+.bld-hint b{color:var(--text);font-weight:700}
+.bld-preview{margin-top:4px;font-size:12px;line-height:1.5;color:var(--text);font-weight:600}
+.bld-preview.warn,.bld-hint.warn{color:var(--warn)}
+.bld-preview.err,.bld-hint.err{color:var(--danger)}
+
+.bld-rule{margin-top:11px;padding:11px 13px;border-radius:var(--r-md);background:var(--accent-soft);font-size:13px;line-height:1.65}
+.bld-rule .ct,.bld-issues .ct,.bld-sum .ct{display:block;font-size:11.5px;font-weight:800;letter-spacing:.02em;color:var(--accent);margin-bottom:3px}
+.bld-rule b{font-weight:800}
+.bld-issues{margin-top:10px;padding:11px 13px;border-radius:var(--r-md);background:var(--danger-soft);font-size:12.5px;line-height:1.6;color:var(--text)}
+.bld-issues .ct{color:var(--danger)}
+.bld-issues ul{margin:0;padding:0 0 0 17px}
+.bld-issues li + li{margin-top:3px}
+.bld-issues.ok{background:var(--accent-soft)}
+.bld-issues.ok .ct{color:var(--accent)}
+.bld-warnbox{margin-top:8px;padding:10px 13px;border-radius:var(--r-md);background:var(--warn-soft);font-size:12.5px;line-height:1.55;color:var(--text)}
+.bld-warnbox .ct{display:block;font-size:11.5px;font-weight:800;color:var(--warn);margin-bottom:2px}
+
+.bld-seg{display:flex;flex-wrap:wrap;gap:7px}
+.bld-seg button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 13px;border-radius:var(--r-pill);background:var(--surface-2);color:var(--quiet);font-size:12.5px;font-weight:800;transition:transform 110ms ease-out,background-color 140ms ease-out,color 140ms ease-out}
+.bld-seg button:active{transform:scale(.97)}
+.bld-seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+
+.bld-filter{border-radius:var(--r-md);background:var(--surface-2);padding:10px 11px 11px;margin-top:7px}
+.bld-filter .ftop{display:flex;align-items:flex-start;gap:10px}
+.bld-filter .ftop label{display:flex;align-items:flex-start;gap:10px;flex:1 1 auto;min-width:0;cursor:pointer}
+.bld-filter .ftop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.bld-filter .ftop input:checked + .bld-box{background:var(--accent);border-color:var(--accent)}
+.bld-filter .ftop input:checked + .bld-box::after{content:"";position:absolute;left:7.5px;top:3.5px;width:6px;height:11px;border-right:2.5px solid var(--accent-ink);border-bottom:2.5px solid var(--accent-ink);transform:rotate(45deg)}
+.bld-filter .ftop input:focus-visible + .bld-box{outline:2px solid var(--accent);outline-offset:2px}
+.bld-filter .ftop .tx b{display:block;font-size:13.5px;font-weight:800;line-height:1.35}
+.bld-filter .ftop .tx small{display:block;margin-top:2px;font-size:12px;line-height:1.5;color:var(--quiet)}
+.bld-filter .fbody{margin-top:8px}
+.bld-filter .fparams{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+@media (min-width:680px){.bld-filter .fparams{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bld-filter .fparams .bld-field{background:var(--surface)}
+.bld-fpreview{margin-top:7px;font-size:12px;line-height:1.5;color:var(--text);font-weight:600}
+.bld-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.bld-chip{position:relative;display:inline-flex}
+.bld-chip input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.bld-chip span{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px;border-radius:var(--r-sm);background:var(--surface);border:1.5px solid var(--line);font-size:12.5px;font-weight:800;color:var(--quiet);cursor:pointer}
+.bld-chip input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.bld-chip input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+
+.bld-check{display:flex;align-items:flex-start;gap:11px;min-height:56px;margin-top:8px;padding:11px 12px 12px;border-radius:var(--r-md);background:var(--surface-2);cursor:pointer}
+.bld-check input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.bld-check.confirm{background:var(--warn-soft);outline:1.5px solid var(--warn);outline-offset:-1.5px}
+.bld-check.confirm.on{background:var(--accent-soft);outline-color:var(--accent)}
+
+.bld-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.bld-nav .spacer{flex:1 1 auto}
+.bld-btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--btn-h);padding:0 var(--btn-px);border-radius:var(--r-sm);background:var(--surface-2);color:var(--text);font-size:13px;font-weight:800;transition:transform 110ms ease-out,opacity 130ms ease-out}
+.bld-btn:active{transform:scale(.97)}
+.bld-btn.keyb{background:var(--accent);color:var(--accent-ink)}
+.bld-btn.blueb{background:var(--accent-soft);color:var(--accent)}
+.bld-btn.small{min-height:40px;padding:0 13px;font-size:12px}
+.bld-btn.is-blocked{opacity:.55}
+.bld-btn:disabled{opacity:.4;cursor:not-allowed}
+
+.bld-tp-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:7px}
+@media (min-width:680px){.bld-tp-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.bld-tp-card{background:var(--surface);border-radius:var(--r-md);padding:10px 11px}
+.bld-tp-card .tt{display:flex;align-items:center;gap:7px;margin-bottom:6px;font-size:12.5px;font-weight:800}
+.bld-tp-card .tt .lv{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:var(--r-pill);background:var(--accent-soft);color:var(--accent);font-family:var(--font-num);font-size:11px}
+.bld-tp-card .bld-field{background:var(--surface-2);padding:8px 9px}
+.bld-tp-card .bld-field + .bld-field{margin-top:6px}
+.bld-tp-card .bld-field input{width:96px}
+
+.bld-sum{background:var(--surface-2);border-radius:var(--r-md);padding:12px 13px 13px}
+.bld-sum ul{margin:0;padding:0;list-style:none}
+.bld-sum li{position:relative;padding-left:13px;font-size:12.5px;line-height:1.6}
+.bld-sum li + li{margin-top:5px}
+.bld-sum li::before{content:"";position:absolute;left:1px;top:.65em;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.bld-sum li b{font-weight:800}
+.bld-sum li span{display:block;color:var(--text)}
+.bld-json{width:100%;max-height:390px;overflow:auto;margin:8px 0 0;padding:12px 13px;border-radius:var(--r-md);background:var(--bg-elev);color:var(--text);font-family:var(--font-num);font-size:11.5px;line-height:1.55;white-space:pre;word-break:normal;tab-size:2;-webkit-user-select:text;user-select:text}
+.bld-json.empty{color:var(--quiet);background:var(--surface-2);font-family:var(--font-ui);font-size:12.5px;white-space:normal}
+.bld-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.bld-msg{min-height:22px;margin:9px 4px 0;font-size:12.5px;font-weight:700;line-height:1.5;color:var(--accent)}
+.bld-msg.err{color:var(--danger)}
+.bld-msg.ok{color:var(--accent)}
+.bld-empty{padding:16px 12px;border-radius:var(--r-md);background:var(--surface-2);font-size:13px;line-height:1.6;color:var(--quiet);text-align:center}
+.bld-subhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 2px}
+.bld-subhead h5{margin:0;font-size:13.5px;font-weight:800}
+.bld-subhead .meta{margin-left:auto;font-size:11.5px;color:var(--quiet);font-weight:700}
+.bld-inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bld-note{margin:6px 0 0;font-size:12px;line-height:1.55;color:var(--quiet)}
+.bld-note b{color:var(--text);font-weight:700}
+.bld-fee{margin-top:7px;padding:9px 11px;border-radius:var(--r-sm);background:var(--accent-soft);font-size:12px;line-height:1.55}
+.bld-fee b{font-weight:800}
+.bld-fee.warn{background:var(--warn-soft)}
+.bld-mini{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:var(--r-pill);font-size:11px;font-weight:800;background:var(--surface-2);color:var(--quiet);white-space:nowrap}
+.bld-mini.ok{background:var(--accent-soft);color:var(--accent)}
+.bld-mini.bad{background:var(--danger-soft);color:var(--danger)}
+.bld-mini.amber{background:var(--warn-soft);color:var(--warn)}
+.bld-hidden{display:none !important}
+
+
+.paper-table{width:100%;border-collapse:collapse;margin-top:var(--sp-3);font-size:var(--fs-small)}
+.paper-table th,.paper-table td{padding:var(--sp-2);border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
+.paper-table th{width:42%;color:var(--text-2)}
+.paper-chart{display:block;width:100%;color:var(--accent);background:var(--surface);border-radius:var(--r-sm)}
+.bld-head,.bld-panel{border:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="demo-wrap">
+  <div class="demo-bar">
+    <nav id="demo-links" hidden><a class="cs-btn cs-btn--ghost" href="../site/index.html">쇼룸</a> <a class="cs-btn cs-btn--secondary" href="../site/pitch.html#2">임원 제안서</a></nav>
+    <span class="cs-badge cs-badge--quiet">Paper 데모</span>
+    <span class="dt">클릭퀀트 (ClickQuant) · 기관 웹 시연 · 실주문 없음</span>
+  </div>
+  <div class="bld" id="bldApp">
+  <div class="bld-head cs-card">
+    <h2>클릭 6단계 전략 빌더</h2>
+    <p class="bld-sub">앞 단계에서 고른 전략 유형에 따라 다음 단계에서 고를 수 있는 <b>지표·파라미터가 자동으로 바뀝니다</b>. 6단계에서는 <b>증권사 5곳 + 국내 코인 거래소 3사 = 8곳 통합 선택기</b>로 상품·허용 방향·주문 방식·종목 예시를 연결 준비용 명세에 맞춰 자동 필터링하고, 자금관리·리스크·시간청산·트레일링·분할매수·분할청산을 설정한 뒤 <b>완성된 JSON</b>을 복사하거나 내려받습니다.</p>
+    <div class="bld-badges">
+      <span class="bld-badge okb">증권사 5곳 · 코인 3사 통합 선택</span>
+      <span class="bld-badge warnb">코인 3사 KRW 현물 롱 전용 · 공매도/레버리지 자동 차단</span>
+      <span class="bld-badge">상품별 허용 방향·주문 방식 자동 가드</span>
+      <span class="bld-badge">모의 결과 · 투자 책임은 이용자 본인</span>
+      <span class="bld-badge">설정 자동 저장</span>
+    </div>
+  </div>
+  <div class="bld-steps" id="bldSteps" role="navigation" aria-label="전략 빌더 6단계"></div>
+  <div class="bld-panel cs-card" id="bldPanel"></div>
+  <div class="bld-msg" id="bldMsg" role="status" aria-live="polite"></div>
+</div>
+
+  <p class="demo-foot">현재는 별도 설치 없는 독립 웹 시연이며 파트너사 운영 서버·인증·주문과 연결되지 않았습니다. 외부 스크립트·폰트·네트워크를 쓰지 않으며, 설정은 이 브라우저의 로컬 저장소에만 저장됩니다(브라우저가 저장을 막으면 이 창에서만 유지됩니다).<br>모의 결과이며 투자 판단과 책임은 이용자 본인에게 있습니다.</p>
+</div>
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     공통 · 저장소
+     ============================================================ */
+  var LS = 'cs_bld_v1_';
+  var VER = 'v_20261219_builder';
+  var usedKeys = {};
+  var memory = Object.create(null);
+  function lsGet(k){ if (Object.prototype.hasOwnProperty.call(memory,k)) return memory[k]; try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function lsSet(k, v){ memory[k] = String(v); try { localStorage.setItem(k, String(v)); } catch(e){} }
+  function lsDel(k){ memory[k] = null; try { localStorage.removeItem(k); } catch(e){} }
+  function sk(k){ usedKeys[LS + k] = 1; return LS + k; }
+  function g(k, d){ var v = lsGet(sk(k)); return (v === null || v === undefined || v === '') ? d : v; }
+  function s(k, v){ lsSet(sk(k), v); }
+  function d(k){ lsDel(sk(k)); }
+  function gb(k, d){ return g(k, d ? '1' : '0') === '1'; }
+  function gnum(k, d){ var v = parseFloat(g(k, d)); return isFinite(v) ? v : d; }
+
+  function esc(x){
+    return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function num(x){
+    if (typeof x === 'number') return isFinite(x) ? x : 0;
+    var v = parseFloat(String(x).replace(/,/g, '').trim());
+    return isFinite(v) ? v : 0;
+  }
+  function fmt(x){
+    var v = Math.round(Math.abs(num(x)));
+    var str = String(v), out = '';
+    while (str.length > 3){ out = ',' + str.slice(-3) + out; str = str.slice(0, -3); }
+    return (num(x) < 0 ? '-' : '') + str + out;
+  }
+  function fnum(x){
+    var v = num(x);
+    if (Math.abs(v - Math.round(v)) < 1e-9) return fmt(v);
+    return String(Math.round(v * 10000) / 10000);
+  }
+  function won(x){ return fmt(Math.round(num(x))) + '원'; }
+  function roundStep(v, step){
+    if (!isFinite(v) || !step || step <= 0) return v;
+    var r = Math.round(v / step) * step;
+    return Math.round(r * 1000000) / 1000000;
+  }
+  function clampField(f, raw, dflt){
+    var v = num(raw);
+    if (raw === '' || raw === null || raw === undefined || !isFinite(v)) v = (dflt === undefined ? f.def : dflt);
+    if (v < f.min) v = f.min;
+    if (v > f.max) v = f.max;
+    if (f.int) v = Math.round(v);
+    else if (f.step) v = roundStep(v, f.step);
+    return v;
+  }
+  function isNumIn(f, v){
+    if (typeof v !== 'number' || !isFinite(v)) return false;
+    return v >= f.min - 1e-9 && v <= f.max + 1e-9;
+  }
+  function setMsg(text, type){
+    var el = document.getElementById('bldMsg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'bld-msg' + (type ? ' ' + type : '');
+  }
+
+  /* ============================================================
+     전략 유형 · 지표 정의 (Step 1 → Step 2 자동 필터)
+     ============================================================ */
+  var TYPES = [
+    { id: 'trend',    ico: '📈', label: '추세추종', desc: '이미 오르는 흐름을 확인한 뒤 올라타는 전략' },
+    { id: 'breakout', ico: '🚀', label: '돌파', desc: '박스·전고점을 뚫는 순간 진입하는 전략' },
+    { id: 'range',    ico: '↔️', label: '레인지(박스권)', desc: '박스 안의 오르내림을 반복 매매하는 전략' },
+    { id: 'meanrev',  ico: '🧲', label: '평균회귀(Mean Reversion)', desc: '평균에서 과하게 벗어난 가격의 되돌림을 노리는 전략' },
+    { id: 'dca',      ico: '📆', label: '적립·분할(DCA·리밸런싱)', desc: '시간·하락 폭·변동성에 따라 나눠 사고 비중을 맞추는 전략' }
+  ];
+  function typeObj(id){ for (var i = 0; i < TYPES.length; i++) if (TYPES[i].id === id) return TYPES[i]; return null; }
+  function typeLabel(id){ var t = typeObj(id); return t ? t.label : ''; }
+
+  var P = function(k, label, def, min, max, step, rec, unit, desc, rule, extra){
+    var o = { k: k, label: label, def: def, min: min, max: max, step: step, min_: min, max_: max, rec: rec || [min, max], unit: unit || '', desc: desc || '', rule: rule, defaultOn: true, type: 'number' };
+    if (extra) for (var x in extra) if (Object.prototype.hasOwnProperty.call(extra, x)) o[x] = extra[x];
+    return o;
+  };
+  var S = function(k, label, def, options, desc, rule, extra){
+    var o = { k: k, label: label, def: def, options: options, desc: desc || '', rule: rule, defaultOn: true, type: 'select', min: 0, max: 0, step: 0, rec: [0, 0], unit: '' };
+    if (extra) for (var x in extra) if (Object.prototype.hasOwnProperty.call(extra, x)) o[x] = extra[x];
+    return o;
+  };
+  function optLabel(p, v){
+    for (var i = 0; i < p.options.length; i++) if (p.options[i][0] === v) return p.options[i][1];
+    return p.options[0] ? p.options[0][1] : String(v);
+  }
+
+  var IND = {
+    /* ── 추세추종 5 ── */
+    ema_cross: {
+      type: 'trend', label: '이동평균선(EMA/SMA)', desc: '단기·장기 이동평균선의 배열과 교차로 추세를 확인합니다.',
+      core: ['fast', 'slow'],
+      params: [
+        P('fast', '단기 이평 기간', 20, 2, 100, 1, [5, 30], '봉', '짧은 쪽 이동평균의 봉 수', function(v){ return '단기 이동평균은 ' + v + '봉'; }),
+        P('slow', '장기 이평 기간', 60, 5, 300, 1, [20, 120], '봉', '긴 쪽 이동평균의 봉 수', function(v){ return '장기 이동평균은 ' + v + '봉'; }),
+        P('slope', '기울기 확인 봉 수', 3, 1, 20, 1, [2, 5], '봉', '단기 이평이 양의 기울기를 유지해야 하는 봉 수', function(v){ return '단기 이평 기울기는 ' + v + '봉 연속 양수'; }),
+        P('buffer', '교차 확인 여유', 0.2, 0, 5, 0.1, [0, 1], '%', '교차를 인정하는 최소 가격 여유', function(v){ return '교차 확인 여유는 ' + fnum(v) + '%'; }, { defaultOn: false })
+      ]
+    },
+    ichimoku: {
+      type: 'trend', label: '일목균형표', desc: '전환선·기준선·선행스팬 구름대로 추세와 지지대를 봅니다.',
+      core: ['tenkan', 'kijun'],
+      params: [
+        P('tenkan', '전환선 기간', 9, 3, 30, 1, [7, 12], '봉', '전환선 = 최근 N봉 고저 중간값', function(v){ return '전환선은 ' + v + '봉'; }),
+        P('kijun', '기준선 기간', 26, 10, 60, 1, [20, 30], '봉', '기준선 = 최근 N봉 고저 중간값', function(v){ return '기준선은 ' + v + '봉'; }),
+        P('spanB', '선행스팬B 기간', 52, 30, 120, 1, [40, 60], '봉', '구름대의 두 번째 경계를 만드는 기간', function(v){ return '선행스팬B는 ' + v + '봉'; }, { defaultOn: false }),
+        P('cloudFilter', '구름대 상단 여유', 0.5, 0, 5, 0.1, [0, 2], '%', '가격이 구름대 상단 위에 있어야 하는 여유', function(v){ return '구름대 상단보다 ' + fnum(v) + '% 위'; })
+      ]
+    },
+    supertrend: {
+      type: 'trend', label: '슈퍼트렌드(SuperTrend)', desc: 'ATR 배수로 만든 추세선의 상승 전환을 따라갑니다.',
+      core: ['atrPeriod', 'mult'],
+      params: [
+        P('atrPeriod', 'ATR 기간', 10, 5, 30, 1, [7, 14], '봉', '변동성(ATR)을 재는 기간', function(v){ return 'ATR 기간은 ' + v + '봉'; }),
+        P('mult', 'ATR 배수', 3, 1, 6, 0.1, [2, 3], '배', '추세선을 띄우는 ATR 배수', function(v){ return '슈퍼트렌드 배수는 ' + fnum(v) + '배'; }),
+        P('confirm', '전환 확인 봉 수', 2, 1, 10, 1, [1, 3], '봉', '상승 전환 후 유지돼야 하는 봉 수', function(v){ return '상승 전환 후 ' + v + '봉 이상 유지'; })
+      ]
+    },
+    macd: {
+      type: 'trend', label: 'MACD', desc: 'MACD선과 신호선의 교차, 0선 돌파로 추세 전환을 확인합니다.',
+      core: ['fast', 'slow'],
+      params: [
+        P('fast', '빠른 EMA', 12, 5, 30, 1, [8, 16], '봉', 'MACD 빠른 이동평균', function(v){ return '빠른 EMA는 ' + v + '봉'; }),
+        P('slow', '느린 EMA', 26, 15, 60, 1, [20, 30], '봉', 'MACD 느린 이동평균', function(v){ return '느린 EMA는 ' + v + '봉'; }),
+        P('signal', '신호선 기간', 9, 3, 20, 1, [5, 12], '봉', 'MACD의 신호선 기간', function(v){ return '신호선은 ' + v + '봉'; }),
+        P('zeroBuf', '0선 돌파 여유', 0.1, 0, 2, 0.1, [0, 0.5], '%', 'MACD선이 0선 위로 올라선 정도', function(v){ return '0선 돌파 여유는 ' + fnum(v) + '%'; }, { defaultOn: false })
+      ]
+    },
+    adx: {
+      type: 'trend', label: 'ADX 추세강도', desc: '추세의 세기(ADX)와 방향성(+DI/−DI)을 함께 봅니다.',
+      core: ['period', 'threshold'],
+      params: [
+        P('period', 'ADX 기간', 14, 5, 30, 1, [10, 20], '봉', 'ADX를 계산하는 기간', function(v){ return 'ADX 기간은 ' + v + '봉'; }),
+        P('threshold', '최소 ADX 기준', 25, 10, 50, 1, [20, 30], '', '이 값 이상일 때 추세가 있다고 판단', function(v){ return 'ADX 최소 기준은 ' + v; }),
+        P('diPeriod', '±DI 기간', 14, 5, 30, 1, [10, 20], '봉', '방향성 지표(+DI·−DI) 기간', function(v){ return '±DI 기간은 ' + v + '봉'; }, { defaultOn: false }),
+        P('slope', 'ADX 상승 확인 봉', 2, 1, 10, 1, [1, 3], '봉', 'ADX가 상승해야 하는 봉 수', function(v){ return 'ADX는 ' + v + '봉 연속 상승'; })
+      ]
+    },
+
+    /* ── 돌파 4 ── */
+    donchian: {
+      type: 'breakout', label: '돈치안 채널', desc: '최근 N봉 최고가 돌파로 진입하고 최저가 이탈로 청산합니다.',
+      core: ['entry', 'exit'],
+      params: [
+        P('entry', '진입 상단 기간', 20, 5, 100, 1, [15, 30], '봉', '최고가를 재는 기간', function(v){ return '진입 상단은 최근 ' + v + '봉 최고가'; }),
+        P('exit', '청산 하단 기간', 10, 3, 50, 1, [5, 20], '봉', '최저가를 재는 기간', function(v){ return '청산 하단은 최근 ' + v + '봉 최저가'; }),
+        P('buffer', '돌파 여유', 0.1, 0, 2, 0.1, [0, 0.5], '%', '고가를 넘어서는 정도', function(v){ return '돌파 여유는 ' + fnum(v) + '%'; })
+      ]
+    },
+    vol_break: {
+      type: 'breakout', label: '변동성 돌파(래리 윌리엄스 K)', desc: '직전 범위의 K배를 넘는 가격에 진입하는 고전 돌파 전략입니다.',
+      core: ['k', 'lookback'],
+      params: [
+        P('k', 'K 계수', 0.5, 0.1, 1, 0.05, [0.3, 0.7], '', '직전 범위에 곱하는 계수(작을수록 민감)', function(v){ return 'K 계수는 ' + fnum(v); }),
+        P('lookback', '기준 범위 봉 수', 1, 1, 10, 1, [1, 3], '봉', '고가−저가 범위를 잴 직전 봉 수', function(v){ return '직전 ' + v + '봉 범위 기준'; }),
+        P('minRange', '최소 변동폭', 0.3, 0, 5, 0.1, [0.2, 1], '%', '범위가 이보다 작으면 진입하지 않음', function(v){ return '최소 변동폭은 ' + fnum(v) + '%'; }),
+        P('maxRange', '최대 변동폭', 5, 0.5, 30, 0.1, [3, 10], '%', '범위가 너무 클 때는 진입하지 않음', function(v){ return '최대 변동폭은 ' + fnum(v) + '%'; }, { defaultOn: false })
+      ]
+    },
+    bb_squeeze: {
+      type: 'breakout', label: '볼린저 스퀴즈 돌파', desc: '밴드 폭이 수축한 뒤 상단을 뚫는 폭발 구간을 노립니다.',
+      core: ['period', 'mult', 'squeezePct'],
+      params: [
+        P('period', '볼린저 기간', 20, 10, 50, 1, [15, 25], '봉', '이동평균·표준편차 기간', function(v){ return '볼린저 기간은 ' + v + '봉'; }),
+        P('mult', '표준편차 배수', 2, 1, 3.5, 0.1, [1.8, 2.5], 'σ', '밴드 폭을 정하는 표준편차 배수', function(v){ return '밴드는 ' + fnum(v) + 'σ'; }),
+        P('squeezeWindow', '스퀴즈 비교 기간', 120, 20, 300, 1, [60, 150], '봉', '밴드 폭 백분위를 비교할 기간', function(v){ return '최근 ' + v + '봉 중 밴드 폭 순위'; }, { defaultOn: false }),
+        P('squeezePct', '스퀴즈 하위 비율', 20, 5, 50, 1, [10, 25], '%', '밴드 폭이 비교 기간의 하위 몇 %면 수축으로 볼지', function(v){ return '밴드 폭이 하위 ' + v + '%로 수축'; }),
+        P('buffer', '상단 돌파 여유', 0.2, 0, 5, 0.1, [0, 1], '%', '상단 밴드를 넘어서는 정도', function(v){ return '상단 돌파 여유는 ' + fnum(v) + '%'; }, { defaultOn: false })
+      ]
+    },
+    prev_hl: {
+      type: 'breakout', label: '전일 고/저가 돌파', desc: '전일 고가를 넘어서는 순간 진입하는 단순·직관적 돌파입니다.',
+      core: ['buffer', 'confirm'],
+      params: [
+        P('buffer', '돌파 여유', 0.1, 0, 3, 0.1, [0, 0.5], '%', '전일 고가를 넘어서는 정도', function(v){ return '전일 고가 돌파 여유는 ' + fnum(v) + '%'; }),
+        P('startHour', '유효 시작 시각', 9, 0, 23, 1, [0, 23], '시', '이 시각 이후의 돌파만 인정(0=제한 없음)', function(v){ return '유효 시작 시각은 ' + v + '시'; }, { defaultOn: false }),
+        P('confirm', '돌파 확인 봉 수', 1, 1, 10, 1, [1, 2], '봉', '돌파 가격을 유지해야 하는 봉 수', function(v){ return '돌파 확인은 ' + v + '봉'; }),
+        P('retest', '눌림목 재확인', 0, 0, 20, 1, [0, 5], '봉', '돌파 후 되돌림을 확인하는 봉 수(0=미사용)', function(v){ return '눌림목 재확인은 ' + v + '봉(0=미사용)'; }, { defaultOn: false })
+      ]
+    },
+
+    /* ── 레인지 4 ── */
+    grid: {
+      type: 'range', label: '그리드(등간격/등비)', desc: '가격이 일정 간격 움직일 때마다 나눠 사고파는 박스 전략입니다.',
+      core: ['spacing', 'levels'],
+      params: [
+        S('mode', '그리드 방식', 'equal', [['equal', '등간격'], ['geo', '등비']], '가격 간격을 일정하게 둘지, 비율로 늘릴지', function(lbl){ return '그리드 방식은 ' + lbl; }),
+        P('spacing', '그리드 간격', 2, 0.3, 10, 0.1, [1, 3], '%', '가격이 이 비율만큼 움직일 때마다 주문', function(v){ return '그리드 간격은 ' + fnum(v) + '%'; }),
+        P('levels', '그리드 레벨 수', 10, 2, 50, 1, [5, 20], '단', '박스 안에 배치할 주문 단계 수', function(v){ return '레벨은 ' + v + '단'; }),
+        P('ratio', '등비 배수', 1.1, 1.01, 1.5, 0.01, [1.05, 1.2], '배', '등비 방식에서 간격이 커지는 배수', function(v){ return '등비 배수는 ' + fnum(v) + '배'; }, { defaultOn: false }),
+        P('maxPos', '최대 투입 비중', 50, 10, 100, 5, [30, 60], '%', '이 전략에 넣을 수 있는 최대 자금 비중', function(v){ return '최대 투입 비중은 ' + v + '%'; }, { defaultOn: false })
+      ]
+    },
+    bb_touch: {
+      type: 'range', label: '볼린저 밴드 터치', desc: '밴드 하단 터치 매수, 중앙선·상단 청산으로 박스 진동을 먹습니다.',
+      core: ['period', 'mult'],
+      params: [
+        P('period', '볼린저 기간', 20, 10, 50, 1, [15, 25], '봉', '이동평균·표준편차 기간', function(v){ return '볼린저 기간은 ' + v + '봉'; }),
+        P('mult', '표준편차 배수', 2, 1, 3.5, 0.1, [1.8, 2.5], 'σ', '밴드 폭을 정하는 배수', function(v){ return '밴드는 ' + fnum(v) + 'σ'; }),
+        P('touch', '하단 터치 여유', 0.1, 0, 2, 0.1, [0, 0.5], '%', '하단 밴드에 닿았다고 볼 여유', function(v){ return '하단 터치 여유는 ' + fnum(v) + '%'; }),
+        S('exitBand', '청산 기준선', 'mid', [['mid', '중앙선'], ['upper', '상단 밴드']], '어느 선에 닿으면 청산할지', function(lbl){ return '청산 기준은 ' + lbl; })
+      ]
+    },
+    stoch: {
+      type: 'range', label: '스토캐스틱', desc: '단기 가격 위치(%K·%D)가 과매도·과매수 구간을 벗어나는 것을 봅니다.',
+      core: ['kPeriod', 'oversold', 'overbought'],
+      params: [
+        P('kPeriod', '%K 기간', 14, 5, 30, 1, [10, 18], '봉', '빠른 스토캐스틱 기간', function(v){ return '%K 기간은 ' + v + '봉'; }),
+        P('kSmooth', '%K smoothing', 3, 1, 10, 1, [2, 4], '봉', '%K를 부드럽게 만드는 봉 수', function(v){ return '%K smoothing은 ' + v + '봉'; }, { defaultOn: false }),
+        P('dPeriod', '%D 기간', 3, 1, 10, 1, [2, 4], '봉', '신호선 %D 기간', function(v){ return '%D 기간은 ' + v + '봉'; }),
+        P('oversold', '과매도 기준', 20, 5, 40, 1, [15, 30], '', '이 아래를 과매도로 판단', function(v){ return '과매도 기준은 ' + v; }),
+        P('overbought', '과매수 기준', 80, 60, 95, 1, [70, 85], '', '이 위를 과매수로 판단', function(v){ return '과매수 기준은 ' + v; })
+      ]
+    },
+    vwap_pivot: {
+      type: 'range', label: 'VWAP·피벗 밴드', desc: '거래량 가중 평균가(VWAP) 주변 밴드 이탈과 복귀를 이용합니다.',
+      core: ['band1', 'dev'],
+      params: [
+        S('anchor', '기준 기간', 'daily', [['daily', '당일'], ['weekly', '주간'], ['monthly', '월간']], 'VWAP를 다시 계산하는 주기', function(lbl){ return '기준 기간은 ' + lbl; }),
+        P('band1', '1차 밴드 폭', 1, 0.1, 10, 0.1, [0.5, 2], '%', 'VWAP 아래 첫 번째 분할 매수 밴드', function(v){ return '1차 밴드는 ' + fnum(v) + '%'; }),
+        P('band2', '2차 밴드 폭', 2, 0.2, 20, 0.1, [1.5, 4], '%', 'VWAP 아래 두 번째 분할 매수 밴드', function(v){ return '2차 밴드는 ' + fnum(v) + '%'; }, { defaultOn: false }),
+        P('dev', '이탈 확인 여유', 0.2, 0, 5, 0.1, [0, 0.5], '%', '밴드를 벗어나 있어야 하는 정도', function(v){ return '이탈 확인 여유는 ' + fnum(v) + '%'; })
+      ]
+    },
+
+    /* ── 평균회귀 4 ── */
+    rsi: {
+      type: 'meanrev', label: 'RSI 과매도/과매수', desc: 'RSI가 과매도에서 올라서면 매수, 과매수에서 내려서면 청산합니다.',
+      core: ['period', 'oversold', 'overbought'],
+      params: [
+        P('period', 'RSI 기간', 14, 2, 50, 1, [9, 21], '봉', 'RSI를 계산하는 기간', function(v){ return 'RSI 기간은 ' + v + '봉'; }),
+        P('oversold', '과매도 기준', 30, 10, 45, 1, [25, 35], '', '이 아래를 과매도로 판단', function(v){ return '과매도 기준은 ' + v; }),
+        P('overbought', '과매수 기준', 70, 55, 90, 1, [65, 75], '', '이 위를 과매수로 판단', function(v){ return '과매수 기준은 ' + v; }),
+        S('div', '다이버전스 필터', 'off', [['off', '사용 안 함'], ['on', '강세 다이버전스 확인']], '가격 저점은 낮아지는데 RSI 저점은 높아지는 신호까지 확인', function(lbl){ return '다이버전스 필터는 ' + lbl; }, { defaultOn: false }),
+        P('confirm', '반등 확인 봉 수', 1, 1, 5, 1, [1, 2], '봉', '과매도 이탈 후 반등을 확인하는 봉 수', function(v){ return '반등 확인은 ' + v + '봉'; }, { defaultOn: false })
+      ]
+    },
+    zscore: {
+      type: 'meanrev', label: 'Z-Score(표준화 괴리)', desc: '가격이 평균에서 몇 표준편차 벗어났는지를 수치로 봅니다.',
+      core: ['period', 'entry', 'exit'],
+      params: [
+        P('period', '표준화 기간', 20, 10, 100, 1, [20, 50], '봉', '평균·표준편차를 계산하는 기간', function(v){ return '표준화 기간은 ' + v + '봉'; }),
+        P('entry', '진입 Z-Score', 2, 0.5, 4, 0.1, [1.5, 2.5], '', '이 값 이하로 과하게 벗어나면 매수', function(v){ return '진입 Z-Score는 −' + fnum(v) + ' 이하'; }),
+        P('exit', '청산 Z-Score', 0, -1, 1, 0.1, [0, 0.5], '', '이 값 이상으로 평균에 돌아오면 청산', function(v){ return '청산 Z-Score는 ' + fnum(v) + ' 이상'; }),
+        P('stop', '손절 Z-Score', 3.5, 2, 6, 0.1, [3, 4], '', '이 값 이하로 더 벌어지면 손절', function(v){ return '손절 Z-Score는 −' + fnum(v); }, { defaultOn: false })
+      ]
+    },
+    bb_lower: {
+      type: 'meanrev', label: '볼린저 하단 복귀', desc: '하단 밴드 아래로 이탈한 가격이 밴드 안으로 복귀할 때 매수합니다.',
+      core: ['period', 'mult'],
+      params: [
+        P('period', '볼린저 기간', 20, 10, 50, 1, [15, 25], '봉', '이동평균·표준편차 기간', function(v){ return '볼린저 기간은 ' + v + '봉'; }),
+        P('mult', '표준편차 배수', 2, 1, 3.5, 0.1, [1.8, 2.5], 'σ', '밴드 폭을 정하는 배수', function(v){ return '밴드는 ' + fnum(v) + 'σ'; }),
+        P('confirm', '복귀 확인 봉 수', 1, 1, 5, 1, [1, 2], '봉', '밴드 안으로 돌아온 것을 확인하는 봉 수', function(v){ return '밴드 내 복귀 확인은 ' + v + '봉'; }),
+        P('reenter', '재진입 금지 봉', 5, 0, 30, 1, [0, 10], '봉', '청산 후 같은 신호 재진입을 막는 봉 수', function(v){ return '재진입 금지 ' + v + '봉'; }, { defaultOn: false })
+      ]
+    },
+    cci: {
+      type: 'meanrev', label: 'CCI', desc: '가격이 평균에서 벗어난 정도(CCI)의 과매수·과매도 이탈을 봅니다.',
+      core: ['period', 'buy', 'sell'],
+      params: [
+        P('period', 'CCI 기간', 20, 5, 50, 1, [14, 20], '봉', 'CCI를 계산하는 기간', function(v){ return 'CCI 기간은 ' + v + '봉'; }),
+        P('buy', '매수 기준', -100, -300, -50, 10, [-200, -100], '', '이 값 아래에서 위로 올라서면 매수', function(v){ return '매수 기준은 ' + v; }),
+        P('sell', '청산 기준', 100, 50, 300, 10, [100, 200], '', '이 값 위에서 아래로 내려서면 청산', function(v){ return '청산 기준은 ' + v; }),
+        P('confirm', '확인 봉 수', 1, 1, 5, 1, [1, 2], '봉', '이탈 후 확인하는 봉 수', function(v){ return '확인 봉은 ' + v + '봉'; }, { defaultOn: false })
+      ]
+    },
+
+    /* ── 적립·분할 4 ── */
+    dca_fixed: {
+      type: 'dca', label: '정액 적립(DCA)', desc: '정해진 주기마다 같은 금액을 나눠 매수합니다.',
+      core: ['amount', 'interval', 'maxRounds'],
+      params: [
+        P('amount', '회차당 매수 금액', 100000, 10000, 10000000, 10000, [50000, 300000], '원', '한 번에 적립할 금액', function(v){ return '회차당 ' + won(v) + ' 적립'; }),
+        P('interval', '적립 주기', 7, 1, 90, 1, [3, 14], '일', '며칠마다 적립할지', function(v){ return v + '일마다 적립'; }),
+        P('maxRounds', '최대 회차', 52, 1, 260, 1, [12, 104], '회', '최대 몇 번까지 적립할지', function(v){ return '최대 ' + v + '회'; }),
+        P('stopPct', '중단 손실 한도', 30, 0, 80, 1, [20, 40], '%', '누적 평가손실이 이 값에 닿으면 신규 적립 중단(0=미사용)', function(v){ return '누적 손실 ' + v + '%에서 중단'; }, { defaultOn: false })
+      ]
+    },
+    dca_dip: {
+      type: 'dca', label: '하락 분할 매수(제한형)', desc: '고점 대비 하락 폭에 따라 정해진 횟수만큼 나눠 매수합니다.',
+      core: ['drop1', 'step', 'rounds'],
+      params: [
+        P('drop1', '1차 하락 기준', 5, 1, 30, 0.5, [3, 10], '%', '고점 대비 이만큼 하락하면 1차 매수', function(v){ return '고점 대비 ' + fnum(v) + '% 하락 시 1차 매수'; }),
+        P('step', '추가 하락 간격', 3, 0.5, 20, 0.5, [2, 5], '%', '이후 이만큼 더 하락할 때마다 추가 매수', function(v){ return '이후 ' + fnum(v) + '% 추가 하락마다 추가 매수'; }),
+        P('rounds', '최대 분할 횟수', 5, 2, 15, 1, [3, 7], '회', '최대 몇 회까지 분할할지', function(v){ return '최대 ' + v + '회 분할'; }),
+        P('perRound', '회차당 비중', 20, 5, 50, 5, [10, 25], '%', '분할 예산 중 한 회차에 넣는 비중', function(v){ return '회차당 비중은 ' + v + '%'; }),
+        P('cap', '총 투입 상한', 50, 10, 100, 5, [30, 60], '%', '전체 자산 대비 이 전략에 넣는 최대 비중', function(v){ return '총 투입 상한은 ' + v + '%'; }, { defaultOn: false })
+      ]
+    },
+    rebalance: {
+      type: 'dca', label: '목표 비중 리밸런싱', desc: '목표 비중과 허용 밴드를 두고 벗어날 때만 비중을 되돌립니다.',
+      core: ['targetBtc', 'band'],
+      params: [
+        P('targetBtc', 'BTC 목표 비중', 60, 0, 100, 5, [40, 70], '%', '전체 자산 중 BTC 목표 비중', function(v){ return 'BTC 목표 비중은 ' + v + '%'; }),
+        P('band', '허용 밴드', 5, 1, 20, 1, [3, 10], '%p', '목표 비중에서 이만큼 벗어나면 리밸런싱', function(v){ return '허용 밴드는 ±' + v + '%p'; }),
+        P('interval', '점검 주기', 7, 1, 90, 1, [1, 14], '일', '며칠마다 비중을 점검할지', function(v){ return '점검 주기는 ' + v + '일'; }),
+        P('feeGuard', '최소 조정 괴리', 1.5, 0.1, 5, 0.1, [0.5, 2], '%', '거래비용을 감안해 이보다 작은 괴리는 조정하지 않음', function(v){ return '최소 조정 괴리는 ' + fnum(v) + '%'; }, { defaultOn: false })
+      ]
+    },
+    atr_dca: {
+      type: 'dca', label: 'ATR 연동 적립(변동성 가중)', desc: '평소에는 기준 금액, 변동성이 클 때는 더 많이 적립합니다.',
+      core: ['baseAmount', 'atrMult'],
+      params: [
+        P('baseAmount', '기준 적립 금액', 100000, 10000, 10000000, 10000, [50000, 300000], '원', '변동성이 보통일 때의 적립 금액', function(v){ return '기준 적립 금액은 ' + won(v); }),
+        P('atrPeriod', 'ATR 기간', 14, 5, 50, 1, [10, 21], '봉', '변동성(ATR)을 재는 기간', function(v){ return 'ATR 기간은 ' + v + '봉'; }),
+        P('atrMult', '변동성 가산 배수', 1.5, 0.5, 5, 0.1, [1, 2], '배', 'ATR이 평균보다 클 때 금액을 늘리는 배수', function(v){ return '변동성 가산 배수는 ' + fnum(v) + '배'; }),
+        P('maxAmount', '최대 회차 금액', 300000, 10000, 10000000, 10000, [100000, 500000], '원', '한 회차에 적립할 수 있는 최대 금액', function(v){ return '최대 회차 금액은 ' + won(v); })
+      ]
+    }
+  };
+  var IND_ORDER = ['ema_cross','ichimoku','supertrend','macd','adx','donchian','vol_break','bb_squeeze','prev_hl','grid','bb_touch','stoch','vwap_pivot','rsi','zscore','bb_lower','cci','dca_fixed','dca_dip','rebalance','atr_dca'];
+
+  function indsOfType(t){ return IND_ORDER.filter(function(id){ return IND[id].type === t; }); }
+  function paramOf(indId, key){
+    var ind = IND[indId]; if (!ind) return null;
+    for (var i = 0; i < ind.params.length; i++) if (ind.params[i].k === key) return ind.params[i];
+    return null;
+  }
+  function filterParamOf(f, key){
+    if (!f) return null;
+    for (var i = 0; i < f.params.length; i++) if (f.params[i].k === key) return f.params[i];
+    return null;
+  }
+  function emptyIndForType(t){ return indsOfType(t)[0] || ''; }
+
+  /* ============================================================
+     시장 필터 정의 (Step 5 + Step 6 연결)
+     ============================================================ */
+  var DAYS = ['월','화','수','목','금','토','일'];
+  var TF_OPTIONS = [['1m','1분'],['5m','5분'],['15m','15분'],['1h','1시간'],['4h','4시간'],['1d','1일']];
+  function tfLabel(tf){ for (var i = 0; i < TF_OPTIONS.length; i++) if (TF_OPTIONS[i][0] === tf) return TF_OPTIONS[i][1]; return tf; }
+  function recommendedTf(type){
+    if (type === 'trend' || type === 'breakout') return '15m';
+    if (type === 'range' || type === 'meanrev') return '1h';
+    if (type === 'dca') return '1d';
+    return '15m';
+  }
+
+  var FILTERS = [
+    {
+      id: 'volume', label: '거래량 급증 필터', desc: '거래량이 최근 평균보다 확실히 터질 때만 진입합니다.',
+      params: [
+        P('mult', '거래량 배수', 2, 1.1, 10, 0.1, [1.5, 3], '배', '직전 평균 거래량의 몇 배 이상일 때', function(v){ return '거래량이 직전 평균의 ' + fnum(v) + '배 이상'; }),
+        P('lookback', '평균 거래량 기간', 20, 5, 100, 1, [10, 30], '봉', '평균 거래량을 잴 기간', function(v){ return '평균 거래량은 직전 ' + v + '봉 기준'; })
+      ],
+      sentence: function(v){ return '진입 봉 거래량이 직전 ' + v.lookback + '봉 평균의 ' + fnum(v.mult) + '배 이상일 때만 진입'; }
+    },
+    {
+      id: 'kimchi', label: '김치 프리미엄(김프) 상한 게이트', desc: '국내 가격이 해외보다 과하게 높을 때 신규 매수를 보류합니다.',
+      params: [
+        P('max', '김프 상한', 3, 0, 10, 0.1, [2, 5], '%', '이 값을 넘으면 신규 진입 금지', function(v){ return '김프 상한은 ' + fnum(v) + '%'; }),
+        P('window', '측정 기준 시간', 5, 1, 60, 1, [1, 10], '분', '최근 몇 분 기준으로 김프를 볼지', function(v){ return '최근 ' + v + '분 기준 김프'; })
+      ],
+      sentence: function(v){ return '최근 ' + v.window + '분 기준 김프가 ' + fnum(v.max) + '%를 넘으면 신규 진입 금지'; }
+    },
+    {
+      id: 'btcRegime', label: 'BTC 추세 레짐 필터', desc: '대장주 BTC가 하락 추세면 신규 진입을 멈춥니다.',
+      params: [
+        P('ma', 'BTC 이동평균 기간', 200, 20, 300, 1, [50, 200], '일', 'BTC 1일 종가와 비교할 이동평균', function(v){ return 'BTC ' + v + '일 이동평균'; }),
+        P('confirm', '하회 확인 봉 수', 3, 1, 20, 1, [2, 5], '봉', '이동평균 아래로 연속 마감해야 하는 봉 수', function(v){ return '이동평균 아래 ' + v + '봉 연속 마감'; })
+      ],
+      sentence: function(v){ return 'BTC 1일 종가가 ' + v.ma + '일 이동평균 아래로 ' + v.confirm + '봉 연속 마감하면 신규 진입 금지'; }
+    },
+    {
+      id: 'time', label: '시간대/요일 필터', desc: '정해 둔 요일과 시간대에만 신규 진입을 허용합니다.',
+      params: [
+        P('start', '시작 시각', 9, 0, 23, 1, [0, 23], '시', '이 시각부터 진입 허용', function(v){ return '시작 시각은 ' + v + '시'; }),
+        P('end', '종료 시각', 23, 1, 24, 1, [1, 24], '시', '이 시각까지 진입 허용(시작보다 이르면 자정 넘김)', function(v){ return '종료 시각은 ' + v + '시'; })
+      ],
+      days: true,
+      sentence: function(v, days){
+        var ds = [];
+        for (var i = 0; i < DAYS.length; i++) if (days[i]) ds.push(DAYS[i]);
+        var s = v.start, e = v.end;
+        return '진입 허용: ' + (ds.length ? ds.join('·') + '요일' : '요일 미선택') + ' ' + s + ':00~' + e + ':00' + (e <= s ? ' (자정 넘김)' : '');
+      }
+    },
+    {
+      id: 'mtf', label: '멀티 타임프레임 확인', desc: '짧은 봉의 진입 신호를 긴 봉의 추세로 한 번 더 확인합니다.',
+      params: [
+        S('trendTf', '상위 봉 주기', '4h', [['5m','5분'],['15m','15분'],['1h','1시간'],['4h','4시간'],['1d','1일']], '추세를 확인할 상위 봉 주기', function(lbl){ return '상위 봉 주기는 ' + lbl; }),
+        P('ma', '상위 봉 이평 기간', 50, 10, 200, 1, [20, 100], '봉', '상위 봉에서 가격과 비교할 이동평균', function(v){ return '상위 봉 ' + v + '봉 이동평균'; }),
+        P('confirm', '상위 봉 확인 봉 수', 2, 1, 10, 1, [1, 3], '봉', '상위 봉에서 추세를 확인하는 봉 수', function(v){ return '상위 봉 ' + v + '봉 확인'; })
+      ],
+      sentence: function(v){ return '진입 봉 신호와 함께 상위 ' + tfLabel(v.trendTf) + ' 봉이 ' + v.ma + '봉 이동평균 위(' + v.confirm + '봉 확인)일 때만 진입'; }
+    },
+    {
+      id: 'spread', label: '호가 스프레드 상한 필터', desc: '호가 차이가 벌어졌거나 호가 잔량이 얇을 때 진입을 피합니다.',
+      params: [
+        P('max', '최대 스프레드', 0.3, 0.01, 2, 0.01, [0.1, 0.5], '%', '매수·매도 1호가 차이가 이 이하일 때만 주문', function(v){ return '1호가 스프레드는 ' + fnum(v) + '% 이하'; }),
+        P('depth', '최소 1호가 잔량', 100, 1, 10000, 1, [50, 300], '만 원', '1호가에 이만큼 이상 잔량이 있어야 주문', function(v){ return '1호가 잔량은 ' + v + '만 원 이상'; })
+      ],
+      sentence: function(v){ return '1호가 스프레드 ' + fnum(v.max) + '% 이하이고 1호가 잔량이 ' + v.depth + '만 원 이상일 때만 주문'; }
+    },
+    {
+      id: 'liquidity', label: '최소 24시간 거래대금 필터', desc: '거래가 너무 적은 종목은 주문 체결이 어려우니 제외합니다.',
+      params: [
+        P('min', '최소 거래대금', 100, 1, 10000, 10, [50, 500], '억 원', '24시간 거래대금이 이 이상인 종목만', function(v){ return '24시간 거래대금은 ' + v + '억 원 이상'; })
+      ],
+      sentence: function(v){ return '24시간 거래대금이 ' + v.min + '억 원 미만인 종목은 진입 제외'; }
+    },
+    {
+      id: 'atrBand', label: 'ATR 변동성 범위 필터', desc: '변동성이 너무 작거나 너무 큰 구간을 피합니다.',
+      params: [
+        P('period', 'ATR 기간', 14, 5, 50, 1, [10, 21], '봉', '변동성(ATR)을 재는 기간', function(v){ return 'ATR 기간은 ' + v + '봉'; }),
+        P('minPct', '최소 ATR', 0.3, 0.05, 5, 0.05, [0.2, 1], '%', 'ATR가 가격의 이 비율보다 작으면 진입 금지', function(v){ return '최소 ATR은 ' + fnum(v) + '%'; }),
+        P('maxPct', '최대 ATR', 5, 0.1, 20, 0.1, [3, 10], '%', 'ATR가 가격의 이 비율보다 크면 진입 금지', function(v){ return '최대 ATR은 ' + fnum(v) + '%'; })
+      ],
+      sentence: function(v){ return 'ATR(' + v.period + '봉)가 가격의 ' + fnum(v.minPct) + '~' + fnum(v.maxPct) + '% 구간일 때만 진입'; }
+    },
+    {
+      id: 'signalHold', label: '신호 유지(휩쏘 방지)', desc: '신호가 한두 봉 만에 사라지는 휩쏘를 거르기 위해 연속 유지를 요구합니다.',
+      params: [
+        P('bars', '연속 유지 봉 수', 2, 1, 10, 1, [2, 4], '봉', '신호 조건이 이만큼 연속 유지돼야 진입', function(v){ return '신호 조건이 ' + v + '봉 연속 유지'; })
+      ],
+      sentence: function(v){ return '신호 조건이 ' + v.bars + '봉 연속 유지될 때만 진입'; }
+    }
+  ];
+  function filterObj(id){ for (var i = 0; i < FILTERS.length; i++) if (FILTERS[i].id === id) return FILTERS[i]; return null; }
+
+  /* ============================================================
+     Step 6 · 자금관리·리스크·시간청산·트레일링·분할매수·분할청산
+     ============================================================ */
+  var S6F = {
+    fixedAmountKrw: { label: '고정 주문 금액', unit: '원', def: 500000, min: 10000, max: 100000000, step: 10000, rec: [100000, 5000000], rule: function(v){ return '매 진입마다 ' + won(v); } },
+    accountPct: { label: '계좌 비율', unit: '%', def: 20, min: 0.5, max: 100, step: 0.5, rec: [5, 30], rule: function(v){ return '계좌의 ' + fnum(v) + '%'; } },
+    riskPerTradePct: { label: '1회 허용 손실(계좌 대비)', unit: '%', def: 1, min: 0.1, max: 5, step: 0.1, rec: [0.5, 2], rule: function(v){ return '계좌의 ' + fnum(v) + '%를 최대 손실로 제한'; } },
+    kellyCapPct: { label: '부분 켈리 상한', unit: '%', def: 10, min: 1, max: 100, step: 1, rec: [5, 20], rule: function(v){ return '부분 켈리 상한은 ' + v + '%'; } },
+    maxWeightPerSymbolPct: { label: '종목당 최대 비중 캡', unit: '%', def: 30, min: 1, max: 100, step: 1, rec: [10, 50], rule: function(v){ return '종목당 최대 비중은 ' + v + '%'; } },
+    maxConcurrentPositions: { label: '최대 동시 보유 종목 수', unit: '개', def: 5, min: 1, max: 20, step: 1, int: true, rec: [3, 8], rule: function(v){ return '최대 동시 보유 ' + v + '종목'; } },
+    stopFixedPct: { label: '고정 % 손절 값', unit: '%', def: 3, min: 0.5, max: 20, step: 0.1, rec: [2, 7], rule: function(v){ return '진입가 대비 ' + fnum(v) + '% 하락 시 손절'; } },
+    atrPeriod: { label: 'ATR 기간', unit: '봉', def: 14, min: 5, max: 50, step: 1, int: true, rec: [10, 21], rule: function(v){ return 'ATR ' + v + '봉'; } },
+    atrMult: { label: 'ATR 배수', unit: '배', def: 2, min: 0.5, max: 5, step: 0.1, rec: [1.5, 3], rule: function(v){ return 'ATR의 ' + fnum(v) + '배 아래로 내려가면 손절'; } },
+    swingLookback: { label: '직전 스윙 저점 기간', unit: '봉', def: 10, min: 3, max: 60, step: 1, int: true, rec: [5, 20], rule: function(v){ return '직전 ' + v + '봉 스윙 저점'; } },
+    swingBufferPct: { label: '스윙 저점 아래 여유', unit: '%', def: 0.3, min: 0, max: 5, step: 0.1, rec: [0, 1], rule: function(v){ return '스윙 저점 아래 ' + fnum(v) + '% 아래로 내려가면 손절'; } },
+    dailyLossPct: { label: '일일 최대 손실 한도', unit: '%', def: 3, min: 0.5, max: 20, step: 0.5, rec: [2, 5], rule: function(v){ return '하루 손실이 ' + fnum(v) + '%에 닿으면 신규 진입 중단'; } },
+    mddPct: { label: '누적 낙폭(MDD) 자동 정지', unit: '%', def: 15, min: 3, max: 60, step: 1, rec: [10, 25], rule: function(v){ return '고점 대비 누적 낙폭이 ' + v + '%에 닿으면 자동 정지'; } },
+    cooldownLosses: { label: '연속 손절 횟수', unit: '회', def: 3, min: 1, max: 10, step: 1, int: true, rec: [2, 5], rule: function(v){ return '연속 ' + v + '회 손절 시'; } },
+    cooldownHours: { label: '정지 시간', unit: '시간', def: 12, min: 1, max: 168, step: 1, int: true, rec: [4, 24], rule: function(v){ return v + '시간 동안 신규 진입 정지'; } },
+    killTtlSec: { label: '킬스위치 확인 토큰 유효시간', unit: '초', def: 90, min: 30, max: 300, step: 10, int: true, rec: [60, 120], rule: function(v){ return '킬스위치 확인 토큰은 ' + v + '초 동안만 유효'; } },
+    maxSlippagePct: { label: '슬리피지 상한', unit: '%', def: 0.5, min: 0.05, max: 5, step: 0.05, rec: [0.2, 1], rule: function(v){ return '예상 체결가와 ' + fnum(v) + '% 이상 벌어지면 주문 거절'; } },
+    trailPct: { label: '고정 % 추적 폭', unit: '%', def: 5, min: 0.5, max: 30, step: 0.5, rec: [3, 10], rule: function(v){ return '최고가에서 ' + fnum(v) + '% 내려오면 청산'; } },
+    trailAtrPeriod: { label: '추적 ATR 기간', unit: '봉', def: 14, min: 5, max: 50, step: 1, int: true, rec: [10, 21], rule: function(v){ return '추적 ATR ' + v + '봉'; } },
+    trailAtrMult: { label: '추적 ATR 배수', unit: '배', def: 3, min: 1, max: 10, step: 0.1, rec: [2, 4], rule: function(v){ return '최고가에서 ATR의 ' + fnum(v) + '배 내려오면 청산'; } },
+    trailActivatePct: { label: '활성화 기준 수익률', unit: '%', def: 2, min: 0, max: 50, step: 0.5, rec: [1, 5], rule: function(v){ return '+' + fnum(v) + '% 수익에 도달하면 추적 시작(0=즉시)'; } },
+    breakevenAtPct: { label: '본절 이동 기준 수익률', unit: '%', def: 1.5, min: 0.1, max: 20, step: 0.1, rec: [0.5, 3], rule: function(v){ return '+' + fnum(v) + '% 도달 시 손절선을 진입가로 이동'; } },
+    scaleInEntries: { label: '총 분할 횟수', unit: '회', def: 3, min: 2, max: 10, step: 1, int: true, rec: [2, 5], rule: function(v){ return '총 ' + v + '회 분할 진입'; } },
+    scaleInIntervalPct: { label: '분할 간격', unit: '%', def: 1, min: 0.1, max: 20, step: 0.1, rec: [0.5, 3], rule: function(v){ return fnum(v) + '% 하락할 때마다 추가'; } },
+    scaleInMaxMult: { label: '회차 투입 배수 상한', unit: '배', def: 2, min: 1, max: 5, step: 0.1, rec: [1, 2], rule: function(v){ return '회차 투입은 1차의 최대 ' + fnum(v) + '배까지'; } },
+    scaleInFirstPct: { label: '1차 투입 비중', unit: '%', def: 40, min: 10, max: 100, step: 5, rec: [30, 50], rule: function(v){ return '1차에 계획 물량의 ' + v + '% 투입'; } },
+    pyrAdds: { label: '추가 매수 최대 횟수', unit: '회', def: 2, min: 1, max: 5, step: 1, int: true, rec: [1, 3], rule: function(v){ return '최대 ' + v + '회 추가 매수'; } },
+    pyrStepPct: { label: '수익 구간 간격', unit: '%', def: 1.5, min: 0.2, max: 20, step: 0.1, rec: [1, 3], rule: function(v){ return '수익률이 +' + fnum(v) + '% 오를 때마다'; } },
+    pyrSizePct: { label: '추가 매수 비중(1차 대비)', unit: '%', def: 50, min: 10, max: 100, step: 5, rec: [30, 60], rule: function(v){ return '1차 금액의 ' + v + '%를 추가'; } },
+    confirmAdds: { label: '가격 확인 추가 매수 횟수', unit: '회', def: 2, min: 1, max: 5, step: 1, int: true, rec: [1, 3], rule: function(v){ return '최대 ' + v + '회 확인 추가 매수'; } },
+    confirmPct: { label: '추가 확인 상승폭', unit: '%', def: 1, min: 0.1, max: 20, step: 0.1, rec: [0.5, 2], rule: function(v){ return '진입 후 ' + fnum(v) + '% 더 오르면 확인'; } },
+    confirmWindowBars: { label: '확인 허용 봉 수', unit: '봉', def: 5, min: 1, max: 30, step: 1, int: true, rec: [3, 10], rule: function(v){ return v + '봉 안에 확인되면 추가 매수'; } },
+    tp1Pct: { label: 'TP1 목표 수익률', unit: '%', def: 3, min: 0.5, max: 200, step: 0.5, rec: [2, 5], rule: function(v){ return '+' + fnum(v) + '%'; } },
+    tp1Size: { label: 'TP1 청산 비중', unit: '%', def: 40, min: 1, max: 100, step: 1, int: true, rec: [20, 50], rule: function(v){ return '보유의 ' + v + '% 청산'; } },
+    tp2Pct: { label: 'TP2 목표 수익률', unit: '%', def: 6, min: 1, max: 300, step: 0.5, rec: [4, 10], rule: function(v){ return '+' + fnum(v) + '%'; } },
+    tp2Size: { label: 'TP2 청산 비중', unit: '%', def: 30, min: 1, max: 100, step: 1, int: true, rec: [20, 40], rule: function(v){ return '보유의 ' + v + '% 청산'; } },
+    tp3Pct: { label: 'TP3 목표 수익률', unit: '%', def: 10, min: 1.5, max: 500, step: 0.5, rec: [8, 20], rule: function(v){ return '+' + fnum(v) + '%'; } },
+    tp3Size: { label: 'TP3 청산 비중', unit: '%', def: 30, min: 1, max: 100, step: 1, int: true, rec: [20, 40], rule: function(v){ return '보유의 ' + v + '% 청산'; } },
+    partialSignalPct: { label: '신호 부분 청산 비중', unit: '%', def: 50, min: 5, max: 95, step: 5, rec: [30, 70], rule: function(v){ return '보유의 ' + v + '% 부분 청산'; } },
+    maxHoldBars: { label: '최대 보유 봉 수', unit: '봉', def: 96, min: 1, max: 2000, step: 1, int: true, rec: [24, 200], rule: function(v){ return '보유 ' + v + '봉을 넘기면 청산'; } },
+    maxHoldHours: { label: '최대 보유 시간', unit: '시간', def: 24, min: 1, max: 720, step: 1, int: true, rec: [4, 72], rule: function(v){ return '보유 ' + v + '시간을 넘기면 청산'; } },
+    sidewaysBars: { label: '횡보 판정 기간', unit: '봉', def: 12, min: 3, max: 200, step: 1, int: true, rec: [6, 30], rule: function(v){ return '최근 ' + v + '봉 동안'; } },
+    sidewaysBandPct: { label: '횡보 수익률 밴드', unit: '±%', def: 1.5, min: 0.1, max: 20, step: 0.1, rec: [0.5, 3], rule: function(v){ return '수익률이 ±' + fnum(v) + '% 안에 머물면 청산'; } }
+  };
+  var S6B = {
+    kellyEnabled: { label: '부분 켈리 상한 사용', def: false },
+    dailyLossEnabled: { label: '일일 최대 손실 한도', def: true },
+    mddEnabled: { label: '누적 낙폭(MDD) 자동 정지', def: true },
+    cooldownEnabled: { label: '연속 손절 쿨다운', def: true },
+    killEnabled: { label: '2단 비상 정지(킬스위치)', def: true },
+    slippageEnabled: { label: '슬리피지 상한', def: true },
+    trailEnabled: { label: '트레일링 스탑 사용', def: true },
+    breakevenEnabled: { label: '본절 이동(브레이크이븐)', def: true },
+    maxHoldEnabled: { label: '최대 보유 시간 청산', def: true },
+    sidewaysEnabled: { label: '횡보 정체 탈출', def: true },
+    remainderTrailing: { label: '잔량 트레일링 연동', def: true }
+  };
+  /* ── 8곳 통합 선택기: 증권사 5곳(연결 준비용 명세) + 국내 코인 3사 ──
+     근거: work/api-quant-suite/adapters/{dbsec,kis,yuanta,kyobo_api,kyobo_openapi,kiwoom,kiwoom_ocx}.py
+       · markets / supports_short 클래스 선언, 진입·익절 시장가 구조적 차단(MARKET_FORBIDDEN_REASONS),
+         README 지원 시장 매트릭스(2026-12-18). 수수료율은 어댑터에 없어 증권사 계약 조건으로 둔다. */
+  var VENUE_ORDER = ['dbsec','kis','yuanta','kyobo','kiwoom','upbit','bithumb','coinone'];
+  var EXCHANGES = {
+    dbsec: {
+      id: 'dbsec', group: '증권사', name: 'DB증권',
+      summary: '국내주식 · 해외주식(미국) · 국내파생 · 해외파생',
+      transport: 'REST OpenAPI · adapters/dbsec.py (국내주식 CSPAT00600 · 미국주식 CAZCT00100 · 국내선물옵션 · 해외선물옵션 ph700101o)',
+      fee: '수수료: 증권사 계약 조건 확인', feeNote: '위탁·거래 수수료 및 거래세는 증권사 계약 조건에 따름(어댑터 실스펙에 수수료율 없음)',
+      note: 'REST 실경로 · 진입·익절 시장가는 어댑터가 구조적으로 차단합니다. 해외파생은 운영 전용(모의투자 미지원)이며 GTS [1761] API 시세(유료) 신청이 필요합니다.',
+      marketOrder: ['kr_stock','us_stock','kr_deriv','ov_deriv'],
+      markets: {
+        kr_stock: { label: '국내주식', dirs: ['long'], orders: ['limit_chase_1tick'],
+          symbols: [{ code: '005930', label: '005930 삼성전자' }, { code: '000660', label: '000660 SK하이닉스' }],
+          note: 'REST 실경로 CSPAT00600 · 보유 청산 매도만(공매도 미사용) · 모의투자 앱키(VTL) 지원 · 지정가만' },
+        us_stock: { label: '해외주식(미국)', dirs: ['long'], orders: ['limit_chase_1tick'],
+          symbols: [{ code: 'AAPL', label: 'AAPL 애플' }],
+          note: 'REST 실경로 CAZCT00100 · 보유 청산 매도만 · 모의투자 지원 · 지정가만(진입·익절 시장가 구조적 차단)' },
+        kr_deriv: { label: '국내파생(선물·옵션)', dirs: ['long','short'], orders: ['limit_chase_1tick'],
+          symbols: [{ code: 'mini_kospi200', label: '미니 KOSPI200 선물' }, { code: 'KOSPI200_OPT', label: 'KOSPI200 옵션(행사가·콜/풋)' }],
+          note: 'REST 실경로 · 미니 KOSPI200 승수 5만·틱 0.02 · 지수옵션 · 롱/숏 허용 · 지정가만' },
+        ov_deriv: { label: '해외파생(선물·옵션)', dirs: ['long','short'], orders: ['limit_chase_1tick'],
+          symbols: [{ code: 'MESU26', label: 'MESU26 (CME 마이크로 예시)' }],
+          note: '운영 전용(모의투자 미지원) · GTS [1761] API 시세(유료) 신청 필요 · 종목 검색 API 없어 코드 직접 지정 · 롱/숏 허용 · 지정가만' }
+      }
+    },
+    kis: {
+      id: 'kis', group: '증권사', name: '한국투자증권',
+      summary: '국내주식 · 해외주식(미국) · 국내파생 · 해외파생',
+      transport: 'REST OpenAPI · adapters/kis.py (국내·미국주식 · 국내선물옵션 TTTO… · 해외선물옵션 OTFM…)',
+      fee: '수수료: 증권사 계약 조건 확인', feeNote: '위탁·거래 수수료 및 거래세는 증권사 계약 조건에 따름(어댑터 실스펙에 수수료율 없음)',
+      note: 'REST 실경로 · 어댑터 supports_short=False 로 선언되어 숏 방향을 허용하지 않습니다. 진입·익절 시장가는 구조적으로 차단(지정가만)이며 미국주식 매수에는 시장가 주문 자체가 없습니다.',
+      marketOrder: ['kr_stock','us_stock','kr_deriv','ov_deriv'],
+      markets: {
+        kr_stock: { label: '국내주식', dirs: ['long'], orders: ['limit_chase_1tick'],
+          symbols: [{ code: '005930', label: '005930 삼성전자' }],
+          note: 'REST 실경로 · 모의투자 도메인 지원 · 보유 청산 매도만 · 지정가만' },
+        us_stock: { label: '해외주식(미국)', dirs: ['long'], orders: ['limit_chase_1tick'],
+          symbols: [{ code: 'AAPL', label: 'AAPL 애플' }],
+          note: 'REST 실경로 · 모의투자 지원 · 미국주식 매수 시장가 없음(ORD_DVSN 00 지정가·32 LOO·34 LOC) → 지정가만' },
+        kr_deriv: { label: '국내파생(선물·옵션)', dirs: ['long'], orders: ['limit_chase_1tick'],
+          symbols: [{ code: '101W09', label: '101W09 (국내선물 예시)' }, { code: 'KOSPI200_OPT', label: 'KOSPI200 옵션' }],
+          note: 'REST 실경로 TTTO… · 모의투자 VTTO 지원 · 어댑터 supports_short=False(숏 미허용) · 지정가만' },
+        ov_deriv: { label: '해외파생(선물·옵션)', dirs: ['long'], orders: ['limit_chase_1tick'],
+          symbols: [{ code: 'MESU26', label: 'MESU26 (CME 마이크로 예시)' }],
+          note: 'REST 실경로 OTFM… · 해외선물옵션은 모의투자 미지원(08 계좌 없음) · supports_short=False · 지정가만' }
+      }
+    },
+    yuanta: {
+      id: 'yuanta', group: '증권사', name: '유안타증권',
+      summary: '국내주식 · 해외주식(미국·대만) · 국내파생 · 해외파생',
+      transport: 'COM 브리지 + 모의 FEP · adapters/yuanta.py (국내주식 · 해외주식[미국·대만] · 국내선물옵션 · 해외선물옵션[CME/EUREX])',
+      fee: '수수료: 증권사 계약 조건 확인', feeNote: '위탁·거래 수수료 및 거래세는 증권사 계약 조건에 따름(어댑터 실스펙에 수수료율 없음)',
+      note: 'COM(YuantaCOM.dll) 기반 · 해외주식은 공식 Open API 지원 상품(미국·대만)이나 주식 채널 스텁(모의·프로파일) 경로라 규격 전에는 추측 전송하지 않습니다. 지정가만(시장가 2차 차단).',
+      marketOrder: ['kr_stock','us_stock','kr_deriv','ov_deriv'],
+      markets: {
+        kr_stock: { label: '국내주식', dirs: ['long'], orders: ['limit_chase_1tick'],
+          symbols: [{ code: '005930', label: '005930 삼성전자' }],
+          note: 'COM 주식 채널(모의·stock.venues.yuanta 프로파일) · 규격 미확인 시 추측 전송 금지 · 보유 청산 매도만 · 지정가만' },
+        us_stock: { label: '해외주식(미국·대만)', dirs: ['long'], orders: ['limit_chase_1tick'],
+          symbols: [{ code: 'AAPL', label: 'AAPL 애플' }],
+          note: '공식 Open API 지원 상품(미국·대만) — 주식 채널 스텁(모의·프로파일) · 해외주식 TR 규격 미확인 · 지정가만' },
+        kr_deriv: { label: '국내파생(선물·옵션)', dirs: ['long','short'], orders: ['limit_chase_1tick'],
+          symbols: [{ code: 'mini_kospi200', label: '미니 KOSPI200 선물' }, { code: 'KOSPI200_OPT', label: 'KOSPI200 옵션' }],
+          note: 'COM 브리지 + 모의 FEP(DSO…) · 실접속 미검증 · 롱/숏 허용 · 지정가만' },
+        ov_deriv: { label: '해외파생(선물·옵션)', dirs: ['long','short'], orders: ['limit_chase_1tick'],
+          symbols: [{ code: 'MESU26', label: 'MESU26 (CME 마이크로 예시)' }],
+          note: 'COM/모의 FEP(DSO810001…861001) · CME/EUREX TR · 실접속 미검증 · 롱/숏 허용 · 지정가만' }
+      }
+    },
+    kyobo: {
+      id: 'kyobo', group: '증권사', name: '교보증권',
+      summary: '국내주식 · 국내파생 · 해외파생 (해외주식 미지원)',
+      transport: 'X-MINI FEP / 일반 OpenAPI 프로파일 · adapters/kyobo_api.py · kyobo_openapi.py (해외파생은 국제선물부 프리캡 모의 경로)',
+      fee: '수수료: 증권사 계약 조건 확인', feeNote: '위탁·거래 수수료 및 거래세는 증권사 계약 조건에 따름(어댑터 실스펙에 수수료율 없음)',
+      note: 'X-MINI 주문 전문 146B(FEP 소켓) / 일반 OpenAPI 프로파일 경로. 미국주식·해외주식은 미지원(MarketNotSupported)이라 상품 목록에서 제외됩니다. 지정가만(시장가 2차 차단).',
+      marketOrder: ['kr_stock','kr_deriv','ov_deriv'],
+      markets: {
+        kr_stock: { label: '국내주식', dirs: ['long'], orders: ['limit_chase_1tick'],
+          symbols: [{ code: '005930', label: '005930 삼성전자' }],
+          note: 'X-MINI FEP / 일반 OpenAPI 프로파일 · 주식 채널 규격 미확인 → 프로파일 전까지 모의·차단 · 보유 청산 매도만 · 지정가만' },
+        kr_deriv: { label: '국내파생(선물·옵션)', dirs: ['long','short'], orders: ['limit_chase_1tick'],
+          symbols: [{ code: 'mini_kospi200', label: '미니 KOSPI200 선물' }, { code: 'KOSPI200_OPT', label: 'KOSPI200 옵션' }],
+          note: 'X-MINI 주문 전문 146B(FEP 소켓) · 일반 OpenAPI는 프로파일 필요 · 롱/숏 허용 · 지정가만' },
+        ov_deriv: { label: '해외파생(선물·옵션)', dirs: ['long','short'], orders: ['limit_chase_1tick'],
+          symbols: [{ code: 'MESU26', label: 'MESU26 (CME 마이크로 예시)' }],
+          note: '국제선물부 해외선물 API(프리캡) 모의 경로 · X-MINI 실주문은 규격 확보 전 차단 · 롱/숏 허용 · 지정가만' }
+      }
+    },
+    kiwoom: {
+      id: 'kiwoom', group: '증권사', name: '키움증권',
+      summary: '국내주식 · 해외주식(미국) · 국내파생',
+      transport: 'REST(국내·미국주식, adapters/kiwoom.py) + Windows OCX 사이드카(국내선물옵션 OpenAPI+ 8710 · 해외선물옵션 OpenAPI-W 8711, adapters/kiwoom_ocx.py)',
+      fee: '수수료: 증권사 계약 조건 확인', feeNote: '위탁·거래 수수료 및 거래세는 증권사 계약 조건에 따름(어댑터 실스펙에 수수료율 없음)',
+      note: 'REST에는 국내주식·미국주식(+ETF/ETN/ELW·금현물)만 있어, 국내파생·해외파생은 Windows 32비트 OCX 사이드카 경로입니다(지정가 전용). 토큰은 발급 IP와 요청 IP가 같아야 합니다(오류 8010).',
+      marketOrder: ['kr_stock','us_stock','kr_deriv'],
+      markets: {
+        kr_stock: { label: '국내주식', dirs: ['long'], orders: ['limit_chase_1tick'],
+          symbols: [{ code: '005930', label: '005930 삼성전자' }],
+          note: 'REST 실경로 kt10000/10001 · 모의투자(paper)는 국내 KRX만 · 초당 5회 자동 제한 · 보유 청산 매도만 · 지정가만' },
+        us_stock: { label: '해외주식(미국)', dirs: ['long'], orders: ['limit_chase_1tick'],
+          symbols: [{ code: 'AAPL', label: 'AAPL 애플' }],
+          note: 'REST 실경로 ust20000/20001 · 거래소 ND/NY/NA · 보유 청산 매도만 · 지정가만' },
+        kr_deriv: { label: '국내파생(선물·옵션)', dirs: ['long','short'], orders: ['limit_chase_1tick'],
+          symbols: [{ code: 'mini_kospi200', label: '미니 KOSPI200 선물' }, { code: 'KOSPI200_OPT', label: 'KOSPI200 옵션' }],
+          note: '국내선물옵션은 REST에 0건 → Windows 32비트 OpenAPI+ OCX 사이드카(8710) 경유 · 롱/숏 허용 · 지정가 전용' }
+      }
+    },
+    upbit: {
+      id: 'upbit', group: '코인거래소', name: '업비트',
+      summary: 'KRW 현물 BTC·ETH·SOL·XRP · 롱 전용',
+      transport: 'REST/WebSocket Open API (docs.upbit.com)',
+      fee: 'KRW 일반 수수료 0.05%', note: 'JWT(HS512)·초당 한도·5,000원 최소 주문. API 거래 수수료는 별도.', feeNote: '일반 KRW 수수료 0.05% (예약 0.139%)',
+      marketOrder: ['crypto_spot'],
+      markets: { crypto_spot: { label: '코인 현물(KRW)', dirs: ['long'], orders: ['limit_chase_1tick','market'],
+        symbols: [{ code: 'BTC', label: 'BTC' }, { code: 'ETH', label: 'ETH' }, { code: 'SOL', label: 'SOL' }, { code: 'XRP', label: 'XRP' }],
+        note: 'KRW 현물 롱 전용 · 공매도/레버리지 자동 차단 · 5,000원 최소 주문 · 지정가 우선' } }
+    },
+    bithumb: {
+      id: 'bithumb', group: '코인거래소', name: '빗썸',
+      summary: 'KRW 현물 BTC·ETH·SOL·XRP · 롱 전용',
+      transport: 'REST/WebSocket Open API (apidocs.bithumb.com)',
+      fee: '기본 0.25% · 최저 0.04% · API 거래 수수료 무료 기간', note: 'API 거래 수수료는 별도 안내 시까지 무료(일부 제외). 기본 0.25%, 최저수수료 신청 시 0.04%.', feeNote: '기본 0.25% → 최저 0.04%, API 거래 수수료 무료 기간(별도 안내 시까지)',
+      marketOrder: ['crypto_spot'],
+      markets: { crypto_spot: { label: '코인 현물(KRW)', dirs: ['long'], orders: ['limit_chase_1tick','market'],
+        symbols: [{ code: 'BTC', label: 'BTC' }, { code: 'ETH', label: 'ETH' }, { code: 'SOL', label: 'SOL' }, { code: 'XRP', label: 'XRP' }],
+        note: 'KRW 현물 롱 전용 · 공매도/레버리지 자동 차단 · 5,000원 최소 주문 · 지정가 우선' } }
+    },
+    coinone: {
+      id: 'coinone', group: '코인거래소', name: '코인원',
+      summary: 'KRW 현물 BTC·ETH·SOL·XRP · 개인용 API 0% · 롱 전용',
+      transport: 'REST V2/V2.1 + WebSocket (docs.coinone.co.kr)',
+      fee: '개인용 Open API Maker 0% / Taker 0%', note: '2026-08-21~별도 안내 시까지 개인용 API 키 주문만 무료. 거래유의·상폐 예정 종목, 외부 제휴 연동, AI 그리드는 제외. 기본 인하 요율 0.02%.', feeNote: '개인용 API Maker 0% / Taker 0% (2026-08-21~별도 안내 시까지, 일부 제외 · 기본 0.02%)',
+      marketOrder: ['crypto_spot'],
+      markets: { crypto_spot: { label: '코인 현물(KRW)', dirs: ['long'], orders: ['limit_chase_1tick','market'],
+        symbols: [{ code: 'BTC', label: 'BTC' }, { code: 'ETH', label: 'ETH' }, { code: 'SOL', label: 'SOL' }, { code: 'XRP', label: 'XRP' }],
+        note: 'KRW 현물 롱 전용 · 공매도/레버리지 자동 차단 · 개인용 API Maker/Taker 0%(조건부) · 최소 주문은 종목별 min_order_amount' } }
+    }
+  };
+  var SIGNAL_TYPES = [['rsi_overbought','RSI 과매수'],['bb_upper','볼린저 상단 터치'],['macd_dead','MACD 데드크로스'],['trend_break','추세 이탈(이평 하향 교차)']];
+
+  /* ============================================================
+     상태 접근
+     ============================================================ */
+  function getStep(){ return Math.max(1, Math.min(6, parseInt(g('step', '1'), 10) || 1)); }
+  function getMax(){ return Math.max(1, Math.min(6, parseInt(g('max', '1'), 10) || 1)); }
+  function setStep(n){ n = Math.max(1, Math.min(6, n)); s('step', n); }
+  function setMax(n){ n = Math.max(1, Math.min(6, n)); s('max', n); }
+  function curType(){ var t = g('type', ''); return typeObj(t) ? t : ''; }
+  function curInd(){ var id = g('ind', ''); return (IND[id] && IND[id].type === curType()) ? id : ''; }
+  function pIsChecked(indId, p){
+    var v = lsGet(sk('pchk_' + indId + '_' + p.k));
+    if (v === null || v === undefined || v === '') return p.defaultOn !== false;
+    return v === '1';
+  }
+  function pSetChecked(indId, p, on){ s('pchk_' + indId + '_' + p.k, on ? '1' : '0'); }
+  function pRawVal(indId, p, prefix){
+    var v = lsGet(sk(prefix + indId + '_' + p.k));
+    if (v === null || v === undefined || v === '') return p.def;
+    return p.type === 'select' ? v : parseFloat(v);
+  }
+  function pVal(indId, p, prefix){ var v = pRawVal(indId, p, prefix); return p.type === 'select' ? v : (isFinite(v) ? v : p.def); }
+  function pSetVal(indId, p, prefix, raw){ s(prefix + indId + '_' + p.k, raw); }
+  function activeParams(indId){
+    var ind = IND[indId]; if (!ind) return [];
+    return ind.params.filter(function(p){ return pIsChecked(indId, p); });
+  }
+  function activeKeys(indId){ return activeParams(indId).map(function(p){ return p.k; }); }
+  function coreKeys(indId){ return IND[indId] ? IND[indId].core.slice() : []; }
+  function paramValues(indId, prefix, keys){
+    var out = {}, ind = IND[indId]; if (!ind) return out;
+    keys.forEach(function(k){ var p = paramOf(indId, k); if (p) out[k] = pVal(indId, p, prefix); });
+    return out;
+  }
+  function paramText(p, val){
+    if (p.type === 'select'){ var lbl = optLabel(p, val); return p.rule ? p.rule(lbl) : lbl; }
+    var nv = parseFloat(val); if (!isFinite(nv)) return p.label + ' 값 없음';
+    return p.rule ? p.rule(nv) : fnum(nv) + (p.unit ? p.unit : '');
+  }
+  function ruleSentence(indId, prefix, keys){
+    var ind = IND[indId]; if (!ind) return '';
+    var vals = paramValues(indId, prefix, keys);
+    var arr = [];
+    keys.forEach(function(k){ var p = paramOf(indId, k); if (p) arr.push(paramText(p, vals[k])); });
+    if (!arr.length) return '';
+    return ind.label + ' — ' + arr.join(' · ') + ' 조건이 충족될 때 진입';
+  }
+
+  function curMode(){ var m = g('mode','single'); return ['single','and','or','score'].indexOf(m) >= 0 ? m : 'single'; }
+  function curS2Type(){ var t = g('s2type',''); return typeObj(t) ? t : ''; }
+  function curS2Ind(){ var id = g('s2ind',''); return (IND[id] && IND[id].type === curS2Type()) ? id : ''; }
+  function s2Val(indId, p){ var v = lsGet(sk('s2val_' + indId + '_' + p.k)); if (v === null || v === '' || v === undefined) return p.def; var x = parseFloat(v); return isFinite(x) ? x : p.def; }
+  function s2SetVal(indId, p, raw){ s('s2val_' + indId + '_' + p.k, raw); }
+
+  function fIsOn(id){ return g('fchk_' + id, '0') === '1'; }
+  function fSetOn(id, on){ s('fchk_' + id, on ? '1' : '0'); }
+  function fVal(f, p){
+    var v = lsGet(sk('fval_' + f.id + '_' + p.k));
+    if (v === null || v === '' || v === undefined) return p.def;
+    return p.type === 'select' ? v : parseFloat(v);
+  }
+  function fSetVal(f, p, raw){ s('fval_' + f.id + '_' + p.k, raw); }
+  function fDayOn(i){ return g('fday_' + i, i < 5 ? '1' : '0') === '1'; }
+  function fDays(){ var arr = []; for (var i = 0; i < 7; i++) arr.push(fDayOn(i)); return arr; }
+  function fValues(f){
+    var o = {};
+    f.params.forEach(function(p){ var v = fVal(f, p); o[p.k] = v; });
+    return o;
+  }
+  function fSentence(f){
+    if (!f || !f.sentence) return '';
+    var v = fValues(f);
+    if (f.days) return f.sentence(v, fDays());
+    return f.sentence(v);
+  }
+
+  function s6f(id){ var f = S6F[id]; var raw = lsGet(sk('f_' + id)); if (raw === null || raw === '') return f.def; var x = parseFloat(raw); return isFinite(x) ? x : f.def; }
+  function s6fSet(id, raw){ s('f_' + id, raw); }
+  function s6b(id){ var b = S6B[id]; var v = lsGet(sk('b_' + id)); if (v === null || v === '') return b.def; return v === '1'; }
+  function s6bSet(id, v){ s('b_' + id, v ? '1' : '0'); }
+  function s6m(id, dflt){ return g('m_' + id, dflt); }
+  function s6mSet(id, v){ s('m_' + id, v); }
+
+  function curExchange(){ var e = s6m('exchange','upbit'); return EXCHANGES[e] ? e : 'upbit'; }
+  function curVenue(){ return EXCHANGES[curExchange()]; }
+  function curMarketId(){ var v = curVenue(); var mid = s6m('market', v.marketOrder[0]); return v.marketOrder.indexOf(mid) >= 0 ? mid : v.marketOrder[0]; }
+  function curMarketSpec(){ return curVenue().markets[curMarketId()]; }
+  function curDirection(){ var d = s6m('direction','long'); return curMarketSpec().dirs.indexOf(d) >= 0 ? d : 'long'; }
+  function orderAllowed(o){ return curMarketSpec().orders.indexOf(o) >= 0; }
+  function curOrder(){ var o = s6m('orderType','limit_chase_1tick'); return orderAllowed(o) ? o : curMarketSpec().orders[0]; }
+  function orderLabel(o){ return o === 'market' ? '시장가' : '지정가 우선 1틱 추격'; }
+  function dirLabel(d){ return d === 'short' ? '숏(매도 진입·매수 청산)' : '롱(매수 진입·매도 청산)'; }
+  function isCryptoVenue(){ return curVenue().group === '코인거래소'; }
+  function curTf(){ var manual = gb('tf_manual', false); var tf = g('tf', recommendedTf(curType() || 'trend')); for (var i=0;i<TF_OPTIONS.length;i++) if (TF_OPTIONS[i][0]===tf) return tf; return recommendedTf(curType() || 'trend'); }
+  function symbolOn(sym){ return g('sym_' + sym, sym === 'BTC' ? '1' : '0') === '1'; }
+  function activeSymbolExamples(){ return curMarketSpec().symbols || []; }
+  function activeSymbolCodes(){ return activeSymbolExamples().map(function(x){ return x.code; }); }
+  function curSymbols(){ return activeSymbolCodes().filter(symbolOn); }
+  function ensureSymbols(){ var codes = activeSymbolCodes(); if (codes.length && !codes.some(symbolOn)) s('sym_' + codes[0], '1'); }
+
+  /* ============================================================
+     검증 · 오류 가드
+     ============================================================ */
+  function indicatorIssues(indId, prefix, keys){
+    var out = []; var ind = IND[indId]; if (!ind) return out;
+    var v = paramValues(indId, prefix, keys);
+    keys.forEach(function(k){
+      var p = paramOf(indId, k); if (!p) return;
+      if (p.type === 'number'){
+        if (!isNumIn(p, v[k])) out.push(ind.label + ' · ' + p.label + ': ' + p.min + '~' + p.max + p.unit + ' 범위로 입력하세요.');
+      } else {
+        var ok = false; for (var i=0;i<p.options.length;i++) if (p.options[i][0] === v[k]) ok = true;
+        if (!ok) out.push(ind.label + ' · ' + p.label + ': 허용된 선택지가 아닙니다.');
+      }
+    });
+    function has(k){ return keys.indexOf(k) >= 0; }
+    if (indId === 'ema_cross' && has('fast') && has('slow') && v.fast >= v.slow) out.push('이동평균선: 단기 이평 기간은 장기 이평 기간보다 짧아야 합니다.');
+    if (indId === 'ichimoku' && has('tenkan') && has('kijun') && v.tenkan >= v.kijun) out.push('일목균형표: 전환선 기간은 기준선 기간보다 짧아야 합니다.');
+    if (indId === 'macd' && has('fast') && has('slow') && v.fast >= v.slow) out.push('MACD: 빠른 EMA는 느린 EMA보다 짧아야 합니다.');
+    if (indId === 'donchian' && has('entry') && has('exit') && v.exit >= v.entry) out.push('돈치안 채널: 청산 하단 기간은 진입 상단 기간보다 짧아야 합니다.');
+    if (indId === 'vol_break' && has('minRange') && has('maxRange') && v.minRange >= v.maxRange) out.push('변동성 돌파: 최소 변동폭은 최대 변동폭보다 작아야 합니다.');
+    if (indId === 'rsi' && has('oversold') && has('overbought') && v.oversold >= v.overbought) out.push('RSI: 과매도 기준은 과매수 기준보다 낮아야 합니다.');
+    if (indId === 'stoch' && has('oversold') && has('overbought') && v.oversold >= v.overbought) out.push('스토캐스틱: 과매도 기준은 과매수 기준보다 낮아야 합니다.');
+    if (indId === 'cci' && has('buy') && has('sell') && v.buy >= v.sell) out.push('CCI: 매수 기준은 청산 기준보다 낮아야 합니다.');
+    if (indId === 'vwap_pivot' && has('band1') && has('band2') && v.band2 <= v.band1) out.push('VWAP·피벗 밴드: 2차 밴드 폭은 1차 밴드 폭보다 커야 합니다.');
+    if (indId === 'grid' && has('mode') && v.mode === 'geo' && !has('ratio')) out.push('그리드: 등비 방식을 고르면 Step 3에서 등비 배수를 함께 체크해야 합니다.');
+    if (indId === 'atr_dca' && has('baseAmount') && has('maxAmount') && v.maxAmount < v.baseAmount) out.push('ATR 연동 적립: 최대 회차 금액은 기준 적립 금액 이상이어야 합니다.');
+    return out;
+  }
+  function sanitizeIndicator(indId, prefix, keys){
+    var ind = IND[indId]; if (!ind) return false; var changed = false;
+    keys.forEach(function(k){
+      var p = paramOf(indId, k); if (!p || p.type === 'select') return;
+      var cur = pVal(indId, p, prefix); var cl = clampField(p, cur, p.def);
+      if (Math.abs(cl - cur) > 1e-9 || !isFinite(cur)){ pSetVal(indId, p, prefix, cl); changed = true; }
+    });
+    return changed;
+  }
+  function filterIssues(f, values){
+    var out = []; if (!f) return out;
+    f.params.forEach(function(p){
+      var v = values[p.k];
+      if (p.type === 'number'){
+        if (!isNumIn(p, v)) out.push(f.label + ' · ' + p.label + ': ' + p.min + '~' + p.max + p.unit + ' 범위로 입력하세요.');
+      } else if (!p.options.some(function(o){ return o[0] === v; })) out.push(f.label + ' · ' + p.label + ': 선택지가 올바르지 않습니다.');
+    });
+    if (f.id === 'atrBand' && values.minPct >= values.maxPct) out.push('ATR 변동성 범위 필터: 최소 ATR은 최대 ATR보다 작아야 합니다.');
+    if (f.id === 'time'){ var ds = fDays(); if (ds.indexOf(true) < 0) out.push('시간대/요일 필터: 요일을 하나 이상 선택하세요.'); }
+    return out;
+  }
+  function sanitizeFilter(f){
+    if (!f) return false; var changed = false;
+    f.params.forEach(function(p){
+      if (p.type === 'select') return;
+      var cur = fVal(f, p); var cl = clampField(p, cur, p.def);
+      if (Math.abs(cl - cur) > 1e-9 || !isFinite(cur)){ fSetVal(f, p, cl); changed = true; }
+    });
+    return changed;
+  }
+
+  function getSecondaryKeys(){ return curS2Ind() ? IND[curS2Ind()].core.slice() : []; }
+
+  function step1Issues(){ return curType() ? [] : ['Step 1에서 전략 유형을 선택하세요.']; }
+  function step2Issues(){ return curInd() ? [] : ['Step 2에서 지표를 선택하세요.']; }
+  function step3Issues(){ var ks = curInd() ? activeKeys(curInd()) : []; return ks.length ? [] : ['Step 3에서 파라미터를 하나 이상 체크하세요.']; }
+  function step4Issues(){ var id = curInd(); if (!id) return ['지표가 선택되지 않았습니다.']; return indicatorIssues(id, 'pval_', activeKeys(id)); }
+  function step5Issues(){
+    var out = []; var m = curMode();
+    if (m !== 'single'){
+      if (!curS2Type()) out.push('2차 전략 유형을 선택하세요.');
+      if (!curS2Ind()) out.push('2차 전략 지표를 선택하세요.');
+      if (curS2Ind()) out = out.concat(indicatorIssues(curS2Ind(), 's2val_', getSecondaryKeys()));
+      if (m === 'score'){
+        var wp = gnum('wprimary', 60), th = gnum('wthr', 60);
+        if (wp < 1 || wp > 99) out.push('1차 전략 가중치는 1~99% 사이여야 합니다.');
+        if (th < 1 || th > 100) out.push('진입 점수 기준은 1~100 사이여야 합니다.');
+      }
+    }
+    FILTERS.forEach(function(f){
+      if (!fIsOn(f.id)) return;
+      out = out.concat(filterIssues(f, fValues(f)));
+    });
+    return out;
+  }
+
+  function stopBlock(){
+    var m = s6m('stopMode', 'atr');
+    if (m === 'fixed_pct') return { method: 'fixed_pct', label: '고정 % 손절', percent: s6f('stopFixedPct') };
+    if (m === 'swing_low') return { method: 'swing_low', label: '직전 스윙 저점 손절', lookbackBars: s6f('swingLookback'), bufferPct: s6f('swingBufferPct') };
+    return { method: 'atr', label: 'ATR 배수 손절', atrPeriod: s6f('atrPeriod'), atrMult: s6f('atrMult') };
+  }
+  function stopSentence(){
+    var b = stopBlock();
+    if (b.method === 'fixed_pct') return b.label + ': 진입가 대비 ' + fnum(b.percent) + '% 하락 시 손절';
+    if (b.method === 'swing_low') return b.label + ': 직전 ' + b.lookbackBars + '봉 스윙 저점 아래 ' + fnum(b.bufferPct) + '% 이탈 시 손절';
+    return b.label + ': ATR(' + b.atrPeriod + '봉)의 ' + fnum(b.atrMult) + '배 아래로 내려가면 손절';
+  }
+  function trailMode(){ var m = s6m('trailMode', 'fixed_pct'); return m === 'atr' ? 'atr' : 'fixed_pct'; }
+  function scaleInMode(){ var m = s6m('scaleInMode', 'single'); return ['single','equal_interval','pyramiding','price_confirm'].indexOf(m) >= 0 ? m : 'single'; }
+  function scaleOutMode(){ var m = s6m('scaleOutMode', 'multi_tp'); return ['all_at_once','multi_tp','signal_partial'].indexOf(m) >= 0 ? m : 'multi_tp'; }
+  function maxHoldUnit(){ return s6m('maxHoldUnit', 'bars') === 'hours' ? 'hours' : 'bars'; }
+  function sizingMode(){ var m = s6m('sizingMode', 'account_pct'); return ['fixed_krw','account_pct','risk_pct'].indexOf(m) >= 0 ? m : 'account_pct'; }
+  function signalType(){ var m = s6m('signalType', 'rsi_overbought'); for (var i=0;i<SIGNAL_TYPES.length;i++) if (SIGNAL_TYPES[i][0]===m) return m; return 'rsi_overbought'; }
+  function signalTypeLabel(v){ for (var i=0;i<SIGNAL_TYPES.length;i++) if (SIGNAL_TYPES[i][0]===v) return SIGNAL_TYPES[i][1]; return v; }
+
+  function tpValues(){
+    return { p1: s6f('tp1Pct'), s1: s6f('tp1Size'), p2: s6f('tp2Pct'), s2: s6f('tp2Size'), p3: s6f('tp3Pct'), s3: s6f('tp3Size') };
+  }
+  function tpSum(){ var t = tpValues(); return t.s1 + t.s2 + t.s3; }
+  function tpSumValid(){ return Math.abs(tpSum() - 100) < 1e-9; }
+  function tpOrderValid(){ var t = tpValues(); return t.p1 < t.p2 && t.p2 < t.p3; }
+
+  function step6Issues(){
+    var out = [];
+    var v = curVenue(), m = curMarketSpec();
+    /* 기관·상품·방향·주문 방식·종목 가드 */
+    if (curSymbols().length === 0) out.push('종목 예시를 1개 이상 선택하세요.');
+    if (m.dirs.indexOf(s6m('direction','long')) < 0) out.push('허용 방향: ' + v.name + ' · ' + m.label + '은(는) ' + m.dirs.map(dirLabel).join(' / ') + ' 방향만 허용합니다.');
+    if (m.orders.indexOf(s6m('orderType','limit_chase_1tick')) < 0) out.push('허용 주문 방식: ' + v.name + ' · ' + m.label + '은(는) ' + m.orders.map(orderLabel).join(' / ') + ' 방식만 허용합니다.');
+    /* 숫자형 필드 hard 범위 */
+    var activeFields = activeS6Fields();
+    activeFields.forEach(function(id){
+      var f = S6F[id]; var v = s6f(id);
+      if (!isNumIn(f, v)) out.push(f.label + ': ' + f.min + '~' + f.max + f.unit + ' 범위로 입력하세요.');
+    });
+    /* 자금관리 교차 가드 */
+    var sm = sizingMode();
+    if (sm === 'account_pct'){
+      var ap = s6f('accountPct'), cap = s6f('maxWeightPerSymbolPct');
+      if (ap > cap) out.push('자금관리: 계좌 비율 진입(' + fnum(ap) + '%)이 종목당 최대 비중 캡(' + cap + '%)보다 큽니다.');
+      if (s6b('kellyEnabled') && ap > s6f('kellyCapPct')) out.push('자금관리: 계좌 비율 진입(' + fnum(ap) + '%)이 부분 켈리 상한(' + s6f('kellyCapPct') + '%)보다 큽니다.');
+    }
+    if (sm === 'risk_pct'){
+      /* 손절 방식은 항상 1개 선택되므로 기준 손절이 존재 */
+      if (['fixed_pct','atr','swing_low'].indexOf(s6m('stopMode','atr')) < 0) out.push('리스크관리: 손절 방식을 선택하세요.');
+    }
+    /* 분할청산 합계·순서 */
+    if (scaleOutMode() === 'multi_tp'){
+      if (!tpSumValid()) out.push('분할청산: TP 청산 비중 합계가 ' + fnum(tpSum()) + '%입니다. 합계를 100%로 맞춰 주세요.');
+      if (!tpOrderValid()) out.push('분할청산: 목표 수익률은 TP1 < TP2 < TP3 순서로 커져야 합니다.');
+    }
+    /* 분할매수 교차 가드 */
+    if (scaleInMode() === 'equal_interval'){
+      if (s6f('scaleInFirstPct') >= 100) out.push('분할매수: 1차 투입 비중이 100%면 추가 분할 매수가 불가능합니다. 95% 이하로 낮춰 주세요.');
+    }
+    /* 필터 중 Step6에 연결된 것 */
+    ['kimchi','btcRegime','time'].forEach(function(id){
+      if (fIsOn(id)) out = out.concat(filterIssues(filterObj(id), fValues(filterObj(id))));
+    });
+    return out;
+  }
+  function step6Warnings(){
+    var w = [];
+    if (sizingMode() === 'account_pct'){
+      var total = s6f('accountPct') * s6f('maxConcurrentPositions');
+      if (total > 100) w.push('계좌 비율 × 최대 동시 보유 종목 수 = ' + fnum(total) + '%로 100%를 넘습니다. 현금 비중을 남겨 두세요.');
+    }
+    if (s6b('dailyLossEnabled') && s6b('mddEnabled') && s6f('dailyLossPct') >= s6f('mddPct')){
+      w.push('일일 손실 한도(' + fnum(s6f('dailyLossPct')) + '%)가 누적 낙폭 한도(' + s6f('mddPct') + '%)보다 크거나 같습니다.');
+    }
+    if (s6b('breakevenEnabled') && s6b('trailEnabled') && s6f('breakevenAtPct') > s6f('trailActivatePct') && s6f('trailActivatePct') > 0){
+      w.push('본절 이동 기준(+' + fnum(s6f('breakevenAtPct')) + '%)이 트레일링 활성화 기준(+' + fnum(s6f('trailActivatePct')) + '%)보다 늦습니다.');
+    }
+    return w;
+  }
+
+  function activeS6Fields(){
+    var a = [];
+    var sm = sizingMode();
+    if (sm === 'fixed_krw') a.push('fixedAmountKrw');
+    if (sm === 'account_pct') a.push('accountPct');
+    if (sm === 'risk_pct') a.push('riskPerTradePct');
+    if (s6b('kellyEnabled')) a.push('kellyCapPct');
+    a.push('maxWeightPerSymbolPct','maxConcurrentPositions');
+    var st = s6m('stopMode','atr');
+    if (st === 'fixed_pct') a.push('stopFixedPct');
+    else if (st === 'swing_low') a.push('swingLookback','swingBufferPct');
+    else a.push('atrPeriod','atrMult');
+    if (s6b('dailyLossEnabled')) a.push('dailyLossPct');
+    if (s6b('mddEnabled')) a.push('mddPct');
+    if (s6b('cooldownEnabled')) a.push('cooldownLosses','cooldownHours');
+    if (s6b('killEnabled')) a.push('killTtlSec');
+    if (s6b('slippageEnabled')) a.push('maxSlippagePct');
+    if (s6b('trailEnabled')){
+      if (trailMode() === 'atr') a.push('trailAtrPeriod','trailAtrMult');
+      else a.push('trailPct');
+      a.push('trailActivatePct');
+    }
+    if (s6b('breakevenEnabled')) a.push('breakevenAtPct');
+    var si = scaleInMode();
+    if (si === 'equal_interval') a.push('scaleInEntries','scaleInIntervalPct','scaleInMaxMult','scaleInFirstPct');
+    else if (si === 'pyramiding') a.push('pyrAdds','pyrStepPct','pyrSizePct');
+    else if (si === 'price_confirm') a.push('confirmAdds','confirmPct','confirmWindowBars');
+    var so = scaleOutMode();
+    if (so === 'multi_tp') a.push('tp1Pct','tp1Size','tp2Pct','tp2Size','tp3Pct','tp3Size');
+    else if (so === 'signal_partial') a.push('partialSignalPct');
+    if (s6b('maxHoldEnabled')){ if (maxHoldUnit() === 'hours') a.push('maxHoldHours'); else a.push('maxHoldBars'); }
+    if (s6b('sidewaysEnabled')) a.push('sidewaysBars','sidewaysBandPct');
+    return a;
+  }
+  function normalizeActiveS6(){
+    var changed = false;
+    activeS6Fields().forEach(function(id){
+      var f = S6F[id]; var cur = s6f(id); var cl = clampField(f, cur, f.def);
+      if (Math.abs(cl - cur) > 1e-9 || !isFinite(cur)){ s6fSet(id, cl); changed = true; }
+    });
+    return changed;
+  }
+  function normalizeActiveParams(){
+    var changed = false;
+    if (curInd()) changed = sanitizeIndicator(curInd(), 'pval_', activeKeys(curInd())) || changed;
+    if (curMode() !== 'single' && curS2Ind()) changed = sanitizeIndicator(curS2Ind(), 's2val_', getSecondaryKeys()) || changed;
+    FILTERS.forEach(function(f){ if (fIsOn(f.id)) changed = sanitizeFilter(f) || changed; });
+    return changed;
+  }
+
+  /* ============================================================
+     JSON 빌더
+     ============================================================ */
+  function buildIndicatorBlock(indId, prefix, keys){
+    if (!indId || !IND[indId]) return null;
+    var ind = IND[indId];
+    var vals = paramValues(indId, prefix, keys);
+    var params = {};
+    keys.forEach(function(k){
+      var p = paramOf(indId, k); if (!p) return;
+      if (p.type === 'select') params[k] = vals[k];
+      else params[k] = roundStep(num(vals[k]), p.step || 1);
+    });
+    return {
+      type: ind.type,
+      typeLabel: typeLabel(ind.type),
+      indicator: indId,
+      indicatorLabel: ind.label,
+      params: params,
+      rule: ruleSentence(indId, prefix, keys)
+    };
+  }
+  function filterJson(){
+    var out = {};
+    FILTERS.forEach(function(f){
+      if (!fIsOn(f.id)){ out[f.id] = { enabled: false }; return; }
+      var vals = fValues(f);
+      var obj = { enabled: true };
+      f.params.forEach(function(p){
+        var v = vals[p.k];
+        obj[p.k] = p.type === 'select' ? v : roundStep(num(v), p.step || 1);
+      });
+      if (f.days) obj.days = DAYS.filter(function(_, i){ return fDays()[i]; });
+      obj.description = fSentence(f);
+      out[f.id] = obj;
+    });
+    return out;
+  }
+  function buildConfig(){
+    var ex = curVenue();
+    var mkt = curMarketSpec();
+    var mktId = curMarketId();
+    var dir = curDirection();
+    var crypto = ex.group === '코인거래소';
+    var side, sideLabel;
+    if (crypto){ side = 'spot_long_only'; sideLabel = '현물 롱 전용(매수·보유·청산만 사용 · 공매도/레버리지 자동 차단)'; }
+    else if (mkt.dirs.length === 1){ side = 'long_only'; sideLabel = '롱 전용(보유 청산 매도만 · 공매도 미사용)'; }
+    else { side = 'long_short'; sideLabel = dir === 'short' ? '숏(매도 진입·매수 청산)' : '롱(매수 진입·매도 청산)'; }
+    var tf = curTf();
+    var syms = curSymbols();
+    var symFallback = activeSymbolCodes().slice(0, 1);
+    var indId = curInd();
+    var keys = indId ? activeKeys(indId) : [];
+    var primary = buildIndicatorBlock(indId, 'pval_', keys);
+    var mode = curMode();
+    var combined = {
+      mode: mode,
+      modeLabel: mode === 'single' ? '단일 전략' : (mode === 'and' ? '2개 전략 결합 — AND 동시 충족' : (mode === 'or' ? '2개 전략 결합 — OR 하나만 충족' : '2개 전략 결합 — 가중 점수')),
+      secondary: null, weightPrimaryPct: null, weightSecondaryPct: null, scoreThreshold: null
+    };
+    if (mode !== 'single'){
+      combined.secondary = buildIndicatorBlock(curS2Ind(), 's2val_', getSecondaryKeys());
+      if (mode === 'score'){
+        var wp = Math.round(gnum('wprimary', 60));
+        combined.weightPrimaryPct = wp;
+        combined.weightSecondaryPct = 100 - wp;
+        combined.scoreThreshold = Math.round(gnum('wthr', 60));
+      }
+    }
+    var sm = sizingMode();
+    var capital = {
+      sizingMode: sm,
+      sizingModeLabel: sm === 'fixed_krw' ? '고정 금액(KRW)' : (sm === 'account_pct' ? '계좌 비율(%)' : '손절폭·ATR 기준 리스크 고정(%)'),
+      fixedAmountKrw: sm === 'fixed_krw' ? Math.round(s6f('fixedAmountKrw')) : null,
+      accountPct: sm === 'account_pct' ? s6f('accountPct') : null,
+      riskPerTradePct: sm === 'risk_pct' ? s6f('riskPerTradePct') : null,
+      stopDistanceBasis: sm === 'risk_pct' ? s6m('stopMode','atr') : null,
+      partialKellyCap: { enabled: s6b('kellyEnabled'), capPct: s6b('kellyEnabled') ? s6f('kellyCapPct') : null },
+      maxWeightPerSymbolPct: s6f('maxWeightPerSymbolPct'),
+      maxConcurrentPositions: Math.round(s6f('maxConcurrentPositions'))
+    };
+    var stop = stopBlock();
+    var risk = {
+      stopLoss: stop,
+      dailyMaxLossPct: s6b('dailyLossEnabled') ? s6f('dailyLossPct') : null,
+      maxDrawdownStop: { enabled: s6b('mddEnabled'), maxDrawdownPct: s6b('mddEnabled') ? s6f('mddPct') : null },
+      consecutiveLossCooldown: { enabled: s6b('cooldownEnabled'), losses: s6b('cooldownEnabled') ? Math.round(s6f('cooldownLosses')) : null, hours: s6b('cooldownEnabled') ? Math.round(s6f('cooldownHours')) : null },
+      killSwitch: { enabled: s6b('killEnabled'), stages: ['신규 주문 차단', '전량 청산'], confirmTtlSec: s6b('killEnabled') ? Math.round(s6f('killTtlSec')) : null },
+      maxSlippagePct: s6b('slippageEnabled') ? s6f('maxSlippagePct') : null
+    };
+    var te = s6b('trailEnabled');
+    var trailing = {
+      enabled: te,
+      method: te ? trailMode() : null,
+      methodLabel: te ? (trailMode() === 'atr' ? 'ATR 배수 추적' : '고정 % 추적') : null,
+      percent: (te && trailMode() === 'fixed_pct') ? s6f('trailPct') : null,
+      atrPeriod: (te && trailMode() === 'atr') ? Math.round(s6f('trailAtrPeriod')) : null,
+      atrMult: (te && trailMode() === 'atr') ? s6f('trailAtrMult') : null,
+      activateAfterProfitPct: te ? s6f('trailActivatePct') : null,
+      breakeven: { enabled: s6b('breakevenEnabled'), triggerProfitPct: s6b('breakevenEnabled') ? s6f('breakevenAtPct') : null }
+    };
+    var si = scaleInMode();
+    var scaleIn = {
+      mode: si,
+      modeLabel: si === 'single' ? '단일 진입' : (si === 'equal_interval' ? '등간격 분할' : (si === 'pyramiding' ? '피라미딩(수익 구간 추가 진입)' : '가격 확인형 분할')),
+      entries: si === 'single' ? 1 : (si === 'equal_interval' ? Math.round(s6f('scaleInEntries')) : (si === 'pyramiding' ? 1 + Math.round(s6f('pyrAdds')) : 1 + Math.round(s6f('confirmAdds')))),
+      intervalPct: si === 'equal_interval' ? s6f('scaleInIntervalPct') : null,
+      maxSizeMultiplier: si === 'equal_interval' ? s6f('scaleInMaxMult') : null,
+      firstEntryPct: si === 'equal_interval' ? s6f('scaleInFirstPct') : null,
+      additionalEntries: si === 'pyramiding' ? Math.round(s6f('pyrAdds')) : (si === 'price_confirm' ? Math.round(s6f('confirmAdds')) : null),
+      profitStepPct: si === 'pyramiding' ? s6f('pyrStepPct') : null,
+      sizePctOfFirst: si === 'pyramiding' ? s6f('pyrSizePct') : null,
+      confirmMovePct: si === 'price_confirm' ? s6f('confirmPct') : null,
+      confirmWindowBars: si === 'price_confirm' ? Math.round(s6f('confirmWindowBars')) : null
+    };
+    var so = scaleOutMode();
+    var remainder = (te && s6b('remainderTrailing') && so !== 'all_at_once');
+    var scaleOut = {
+      mode: so,
+      modeLabel: so === 'all_at_once' ? '전량 청산' : (so === 'multi_tp' ? '다단계 목표 익절' : '과매수/지표 반전 부분 청산'),
+      takeProfits: so === 'multi_tp' ? [
+        { level: 1, profitPct: s6f('tp1Pct'), sizePct: Math.round(s6f('tp1Size')) },
+        { level: 2, profitPct: s6f('tp2Pct'), sizePct: Math.round(s6f('tp2Size')) },
+        { level: 3, profitPct: s6f('tp3Pct'), sizePct: Math.round(s6f('tp3Size')) }
+      ] : [],
+      takeProfitSizeSumPct: so === 'multi_tp' ? Math.round(tpSum()) : null,
+      remainderTrailingEnabled: remainder,
+      signalPartial: so === 'signal_partial' ? {
+        signalType: signalType(),
+        signalLabel: signalTypeLabel(signalType()),
+        exitSizePct: s6f('partialSignalPct'),
+        remainderTrailingEnabled: remainder
+      } : null
+    };
+    var timeExit = {
+      maxHold: s6b('maxHoldEnabled') ? { enabled: true, unit: maxHoldUnit(), value: maxHoldUnit() === 'hours' ? Math.round(s6f('maxHoldHours')) : Math.round(s6f('maxHoldBars')) } : { enabled: false, unit: null, value: null },
+      sidewaysExit: { enabled: s6b('sidewaysEnabled'), bars: s6b('sidewaysEnabled') ? Math.round(s6f('sidewaysBars')) : null, returnBandPct: s6b('sidewaysEnabled') ? s6f('sidewaysBandPct') : null }
+    };
+    return {
+      schema: 'coin-strategy/v1',
+      version: '2026-12-19',
+      generatedAt: new Date().toISOString(),
+      side: side,
+      sideLabel: sideLabel,
+      direction: dir,
+      assetClass: ({crypto_spot:'coin_spot_krw',kr_stock:'kr_stock',us_stock:'us_stock',kr_deriv:'kr_futures_options',ov_deriv:'overseas_futures_options'})[mktId],
+      exchange: {
+        id: ex.id, name: ex.name, apiFeeNote: ex.feeNote, note: ex.note
+      },
+      symbols: syms.length ? syms : symFallback,
+      timeframe: tf,
+      timeframeLabel: tfLabel(tf),
+      strategy: primary,
+      combination: combined,
+      filters: filterJson(),
+      execution: {
+        orderType: curOrder(),
+        orderTypeLabel: orderLabel(curOrder()),
+        maxSlippagePct: s6b('slippageEnabled') ? s6f('maxSlippagePct') : null
+      },
+      capitalManagement: capital,
+      risk: risk,
+      timeExit: timeExit,
+      trailingStop: trailing,
+      scaleIn: scaleIn,
+      scaleOut: scaleOut,
+      confirmation: {
+        userConfirmed: !!confirmFlag,
+        text: '이 전략·파라미터·리스크 설정은 이용자 본인이 직접 선택·확인했으며, 모의 결과는 실거래 성과가 아님을 이해합니다.'
+      }
+    };
+  }
+
+  /* ============================================================
+     사람이 읽는 요약 문장
+     ============================================================ */
+  function sizingSentence(){
+    var sm = sizingMode();
+    var s = '';
+    if (sm === 'fixed_krw') s = '매 진입마다 ' + won(s6f('fixedAmountKrw')) + ' 고정';
+    else if (sm === 'account_pct') s = '매 진입마다 계좌의 ' + fnum(s6f('accountPct')) + '%';
+    else s = '매 진입의 최대 손실을 계좌의 ' + fnum(s6f('riskPerTradePct')) + '%로 고정(' + stopSentence() + ' 기준)';
+    if (s6b('kellyEnabled')) s += ', 부분 켈리 상한 ' + s6f('kellyCapPct') + '%';
+    s += ', 종목당 최대 비중 ' + s6f('maxWeightPerSymbolPct') + '%';
+    s += ', 최대 동시 보유 ' + Math.round(s6f('maxConcurrentPositions')) + '종목';
+    return s;
+  }
+  function trailSentence(){
+    if (!s6b('trailEnabled')) return '트레일링 스탑 사용 안 함';
+    var base = trailMode() === 'atr'
+      ? 'ATR(' + Math.round(s6f('trailAtrPeriod')) + '봉)의 ' + fnum(s6f('trailAtrMult')) + '배 추적'
+      : '고정 ' + fnum(s6f('trailPct')) + '% 추적';
+    var s = base + ', +' + fnum(s6f('trailActivatePct')) + '% 수익 도달 후 작동';
+    if (s6b('breakevenEnabled')) s += ', +' + fnum(s6f('breakevenAtPct')) + '% 도달 시 본절 이동';
+    return s;
+  }
+  function scaleInSentence(){
+    var m = scaleInMode();
+    if (m === 'single') return '단일 진입(분할 추가 매수 없음)';
+    if (m === 'equal_interval') return '등간격 분할: 총 ' + Math.round(s6f('scaleInEntries')) + '회, ' + fnum(s6f('scaleInIntervalPct')) + '% 하락마다 추가, 회차 투입 최대 ' + fnum(s6f('scaleInMaxMult')) + '배, 1차 ' + s6f('scaleInFirstPct') + '%';
+    if (m === 'pyramiding') return '피라미딩: 수익률 +' + fnum(s6f('pyrStepPct')) + '% 오를 때마다 최대 ' + Math.round(s6f('pyrAdds')) + '회 추가 매수(1차의 ' + s6f('pyrSizePct') + '%)';
+    return '가격 확인형 분할: 진입 후 ' + fnum(s6f('confirmPct')) + '% 더 오르면 최대 ' + Math.round(s6f('confirmAdds')) + '회 추가 매수(' + Math.round(s6f('confirmWindowBars')) + '봉 안)';
+  }
+  function scaleOutSentence(){
+    var m = scaleOutMode();
+    if (m === 'all_at_once') return '전량 청산(목표 익절 다단계 없음)';
+    if (m === 'multi_tp'){
+      var t = tpValues();
+      var s = '다단계 목표 익절: TP1 +' + fnum(t.p1) + '% ' + t.s1 + '% · TP2 +' + fnum(t.p2) + '% ' + t.s2 + '% · TP3 +' + fnum(t.p3) + '% ' + t.s3 + '% (합계 ' + fnum(tpSum()) + '%)';
+      if (s6b('trailEnabled') && s6b('remainderTrailing')) s += ', 잔량은 트레일링 스탑 연동';
+      return s;
+    }
+    return '신호 부분 청산: ' + signalTypeLabel(signalType()) + ' 신호 시 보유의 ' + s6f('partialSignalPct') + '% 청산' + ((s6b('trailEnabled') && s6b('remainderTrailing')) ? ', 잔량은 트레일링 스탑 연동' : '');
+  }
+  function timeExitSentence(){
+    var arr = [];
+    if (s6b('maxHoldEnabled')) arr.push('최대 보유 ' + (maxHoldUnit()==='hours' ? Math.round(s6f('maxHoldHours')) + '시간' : Math.round(s6f('maxHoldBars')) + '봉') + ' 초과 시 청산');
+    if (s6b('sidewaysEnabled')) arr.push('최근 ' + Math.round(s6f('sidewaysBars')) + '봉 수익률이 ±' + fnum(s6f('sidewaysBandPct')) + '% 안이면 횡보로 보고 청산');
+    return arr.length ? arr.join(' / ') : '시간 청산 사용 안 함';
+  }
+  function summaryHTML(){
+    var ex = curVenue();
+    var mkt = curMarketSpec();
+    var dir = curDirection();
+    var tf = curTf();
+    var syms = curSymbols();
+    var indId = curInd();
+    var items = [];
+    var sideText = ex.group === '코인거래소'
+      ? '현물 롱 전용(공매도·레버리지 자동 차단)'
+      : (mkt.dirs.length === 1 ? '롱 전용(보유 청산 매도만 · 공매도 미사용)' : dirLabel(dir) + ' · 허용 방향 ' + mkt.dirs.map(dirLabel).join(' / '));
+    items.push(['기본', ex.name + ' · ' + mkt.label + ' · ' + (syms.length ? syms.join(', ') : activeSymbolCodes().slice(0,1).join(', ')) + ' · ' + tfLabel(tf) + ' 봉 · ' + sideText]);
+    items.push(['기관·상품', ex.name + ' ' + mkt.label + ' — ' + (mkt.note || ex.feeNote)]);
+    if (indId){
+      items.push(['전략', typeLabel(curType()) + ' → ' + ruleSentence(indId, 'pval_', activeKeys(indId))]);
+    }
+    var m = curMode();
+    if (m !== 'single'){
+      var s2 = curS2Ind();
+      var c = m === 'and' ? 'AND — 두 조건이 모두 충족돼야 진입' : (m === 'or' ? 'OR — 둘 중 하나만 충족돼도 진입' : '가중 점수 — 1차 ' + Math.round(gnum('wprimary',60)) + '% + 2차 ' + (100-Math.round(gnum('wprimary',60))) + '%, 합산 ' + Math.round(gnum('wthr',60)) + '점 이상이면 진입');
+      items.push(['2차 결합', c + (s2 ? ' / 2차: ' + ruleSentence(s2, 's2val_', getSecondaryKeys()) : '')]);
+    } else {
+      items.push(['2차 결합', '단일 전략(결합 없음)']);
+    }
+    var farr = []; FILTERS.forEach(function(f){ if (fIsOn(f.id)) farr.push(fSentence(f)); });
+    items.push(['시장 필터', farr.length ? farr.join(' / ') : '추가 시장 필터 없음']);
+    items.push(['주문 실행', orderLabel(curOrder()) + (mkt.orders.indexOf('market') < 0 ? ' (시장가 구조적 차단 → 지정가만)' : '') + (s6b('slippageEnabled') ? ', 슬리피지 상한 ' + fnum(s6f('maxSlippagePct')) + '%' : '')]);
+    items.push(['① 자금관리', sizingSentence()]);
+    var riskArr = [stopSentence()];
+    if (s6b('dailyLossEnabled')) riskArr.push('일일 최대 손실 ' + fnum(s6f('dailyLossPct')) + '%');
+    if (s6b('mddEnabled')) riskArr.push('누적 낙폭 ' + s6f('mddPct') + '% 자동 정지');
+    if (s6b('cooldownEnabled')) riskArr.push('연속 ' + Math.round(s6f('cooldownLosses')) + '회 손절 시 ' + Math.round(s6f('cooldownHours')) + '시간 정지');
+    if (s6b('killEnabled')) riskArr.push('2단 킬스위치(신규 차단→전량 청산, 확인 토큰 ' + Math.round(s6f('killTtlSec')) + '초)');
+    if (fIsOn('kimchi')) riskArr.push('김프 상한 ' + fnum(fVal(filterObj('kimchi'), filterObj('kimchi').params[0])) + '%');
+    if (fIsOn('btcRegime')) riskArr.push('BTC 추세 레짐 필터');
+    items.push(['② 리스크관리', riskArr.join(' · ')]);
+    var te = [timeExitSentence()];
+    if (fIsOn('time')) te.push(fSentence(filterObj('time')));
+    items.push(['③ 시간청산', te.join(' / ')]);
+    items.push(['④ 트레일링·본절', trailSentence()]);
+    items.push(['⑤ 분할매수', scaleInSentence()]);
+    items.push(['⑥ 분할청산', scaleOutSentence()]);
+    var html = '<div class="bld-sum"><span class="ct">실시간 전략 설정 요약 — 쉬운 한국어</span><ul>';
+    items.forEach(function(it){ html += '<li><b>' + esc(it[0]) + '</b><span>' + esc(it[1]) + '</span></li>'; });
+    html += '</ul></div>';
+    return html;
+  }
+
+  /* ============================================================
+     렌더링 · 공통 조각
+     ============================================================ */
+  function fieldHTML(fid, value, opts){
+    var f = S6F[fid]; if (!f) return '';
+    opts = opts || {};
+    var attrs = 'data-s6="' + fid + '"';
+    if (opts.extraAttr) attrs += ' ' + opts.extraAttr;
+    var valStr = fnum(value);
+    return '<div class="bld-field' + (opts.disabled ? ' disabled' : '') + '">' +
+      '<div class="fh"><label>' + esc(f.label) + '</label><span class="bld-inline"><input type="number" ' + attrs + ' inputmode="decimal" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + esc(valStr) + '" aria-label="' + esc(f.label) + '"' + (opts.disabled ? ' disabled' : '') + '><span class="unit">' + esc(f.unit) + '</span></span></div>' +
+      '<div class="bld-hint">권장 <b>' + f.rec[0] + '~' + f.rec[1] + f.unit + '</b> · 기본 ' + f.def + f.unit + ' · 허용 ' + f.min + '~' + f.max + f.unit + '</div>' +
+      (opts.preview ? '<div class="bld-preview" data-s6preview="' + fid + '">' + esc(f.rule(value)) + '</div>' : '') +
+      '</div>';
+  }
+  function bldSelectHTML(id, label, options, current, attr, extraClass){
+    var h = '<div class="bld-field"><div class="fh"><label>' + esc(label) + '</label><select class="' + (extraClass || 'bld-select') + '" ' + attr + ' aria-label="' + esc(label) + '">';
+    options.forEach(function(o){ h += '<option value="' + esc(o[0]) + '"' + (o[0] === current ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; });
+    h += '</select></div></div>';
+    return h;
+  }
+  function toggleRowHTML(kind, id, label, desc, checked, extraAttrs){
+    // kind: 'param' | 'filter' | 'risk' | 'day'
+    var attr = kind === 'param' ? 'data-pchk="' + id + '"' : (kind === 'filter' ? 'data-fchk="' + id + '"' : (kind === 'risk' ? 'data-sb="' + id + '"' : 'data-fday="' + id + '"'));
+    return '<label class="bld-prow">' +
+      '<input type="checkbox" ' + attr + (checked ? ' checked' : '') + (extraAttrs ? ' ' + extraAttrs : '') + '>' +
+      '<span class="bld-box" aria-hidden="true"></span>' +
+      '<span class="tx"><b>' + esc(label) + '</b>' + (desc ? '<small>' + esc(desc) + '</small>' : '') + '</span></label>';
+  }
+  function paramFieldHTML(indId, p, prefix, extraAttr){
+    var val = pVal(indId, p, prefix);
+    var isSel = p.type === 'select';
+    var rec = isSel ? '' : p.rec[0] + '~' + p.rec[1] + p.unit;
+    var hint = isSel ? '권장: ' + optLabel(p, p.def) : '권장 <b>' + rec + '</b> · 기본 ' + p.def + p.unit + ' · 허용 ' + p.min + '~' + p.max + p.unit;
+    var attr = prefix === 's2val_' ? 'data-s2pval="' + p.k + '"' : 'data-pval="' + p.k + '"';
+    var prevAttr = prefix === 's2val_' ? 'data-s2preview="' + p.k + '"' : 'data-preview="' + p.k + '"';
+    var input;
+    if (isSel){
+      input = '<select ' + attr + ' aria-label="' + esc(p.label) + '">';
+      p.options.forEach(function(o){ input += '<option value="' + esc(o[0]) + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; });
+      input += '</select>';
+    } else {
+      input = '<input type="number" ' + attr + ' inputmode="decimal" min="' + p.min + '" max="' + p.max + '" step="' + p.step + '" value="' + esc(fnum(val)) + '" aria-label="' + esc(p.label) + '">';
+    }
+    return '<div class="bld-field" data-pfield="' + esc(p.k) + '">' +
+      '<div class="fh"><label>' + esc(p.label) + (p.unit ? ' <span class="unit">(' + esc(p.unit) + ')</span>' : '') + '</label>' + input + '</div>' +
+      '<div class="bld-hint">' + hint + (p.desc ? ' · ' + esc(p.desc) : '') + '</div>' +
+      '<div class="bld-preview" ' + prevAttr + '>' + esc(paramText(p, val)) + '</div>' +
+      '</div>';
+  }
+  function filterFieldHTML(f, p){
+    var val = fVal(f, p);
+    var isSel = p.type === 'select';
+    var hint = isSel ? '권장: ' + optLabel(p, p.def) : '권장 <b>' + p.rec[0] + '~' + p.rec[1] + p.unit + '</b> · 기본 ' + p.def + p.unit + ' · 허용 ' + p.min + '~' + p.max + p.unit;
+    var attr = 'data-fval="' + p.k + '" data-fid="' + f.id + '"';
+    var input;
+    if (isSel){
+      input = '<select ' + attr + ' aria-label="' + esc(p.label) + '">';
+      p.options.forEach(function(o){ input += '<option value="' + esc(o[0]) + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; });
+      input += '</select>';
+    } else {
+      input = '<input type="number" ' + attr + ' inputmode="decimal" min="' + p.min + '" max="' + p.max + '" step="' + p.step + '" value="' + esc(fnum(val)) + '" aria-label="' + esc(p.label) + '">';
+    }
+    return '<div class="bld-field"><div class="fh"><label>' + esc(p.label) + (p.unit ? ' <span class="unit">(' + esc(p.unit) + ')</span>' : '') + '</label>' + input + '</div>' +
+      '<div class="bld-hint">' + hint + (p.desc ? ' · ' + esc(p.desc) : '') + '</div></div>';
+  }
+  function filterControlHTML(f, compact){
+    var on = fIsOn(f.id);
+    var body = '';
+    if (on){
+      var fields = '<div class="bld-fparams">';
+      f.params.forEach(function(p){ fields += filterFieldHTML(f, p); });
+      fields += '</div>';
+      if (f.days){
+        fields += '<div class="bld-chips" role="group" aria-label="진입 허용 요일">';
+        for (var i = 0; i < DAYS.length; i++){
+          fields += '<label class="bld-chip"><input type="checkbox" data-fday="' + i + '"' + (fDayOn(i) ? ' checked' : '') + '><span>' + DAYS[i] + '</span></label>';
+        }
+        fields += '</div>';
+      }
+      fields += '<div class="bld-fpreview" data-fpreview="' + f.id + '">' + esc(fSentence(f)) + '</div>';
+      body = '<div class="fbody">' + fields + '</div>';
+    }
+    return '<div class="bld-filter" data-filter="' + f.id + '">' +
+      '<div class="ftop"><label><input type="checkbox" data-fchk="' + f.id + '"' + (on ? ' checked' : '') + '><span class="bld-box" aria-hidden="true"></span><span class="tx"><b>' + esc(f.label) + '</b><small>' + esc(f.desc) + '</small></span></label></div>' +
+      body + '</div>';
+  }
+
+  /* ── Step 1 ── */
+  function step1HTML(){
+    var cur = curType();
+    var cards = TYPES.map(function(t){
+      return '<button type="button" class="bld-opt" data-act="type" data-type="' + t.id + '" aria-pressed="' + (cur === t.id ? 'true' : 'false') + '">' +
+        '<span class="ico" aria-hidden="true">' + t.ico + '</span><b>' + esc(t.label) + '</b><small>' + esc(t.desc) + '</small><span class="pick">선택</span></button>';
+    }).join('');
+    return '<div class="bld-stephead"><h3><span class="n">STEP 1</span>전략 유형 선택</h3><span class="meta">대전제 · 다음 단계 지표가 자동으로 바뀝니다</span></div>' +
+      '<p class="bld-lead">먼저 이 전략이 무엇을 노리는지 고르세요. 고른 유형에 속한 지표만 Step 2에 나타나고, 지표별 전용 파라미터만 Step 3·4에 활성화됩니다.</p>' +
+      '<div class="bld-grid" role="group" aria-label="전략 유형">' + cards + '</div>' +
+      '<div class="bld-nav"><span class="spacer"></span><span class="bld-note">유형을 누르면 Step 2로 넘어갑니다.</span></div>';
+  }
+
+  /* ── Step 2 ── */
+  function step2HTML(){
+    var t = curType();
+    if (!t){
+      return '<div class="bld-stephead"><h3><span class="n">STEP 2</span>지표 선택</h3></div>' +
+        '<div class="bld-empty">Step 1에서 전략 유형을 먼저 선택하세요.<div class="bld-nav"><button type="button" class="bld-btn keyb" data-act="step" data-step="1">Step 1로</button></div></div>';
+    }
+    var ids = indsOfType(t);
+    var cur = curInd();
+    var cards = ids.map(function(id){
+      var ind = IND[id];
+      var pnames = ind.params.map(function(p){ return p.label; }).join(' · ');
+      return '<button type="button" class="bld-opt" data-act="ind" data-ind="' + id + '" aria-pressed="' + (cur === id ? 'true' : 'false') + '">' +
+        '<b>' + esc(ind.label) + '</b><small>' + esc(ind.desc) + '</small><small><b>파라미터:</b> ' + esc(pnames) + '</small><span class="pick">선택</span></button>';
+    }).join('');
+    var tObj = typeObj(t);
+    return '<div class="bld-stephead"><h3><span class="n">STEP 2</span>지표 선택</h3><span class="meta">' + esc(tObj.label) + ' · 지표 ' + ids.length + '개</span></div>' +
+      '<p class="bld-lead"><b>' + esc(tObj.label) + '</b> 유형에서 쓸 수 있는 지표만 표시했습니다. 다른 유형 지표가 필요하면 Step 1에서 유형을 바꾸세요.</p>' +
+      '<div class="bld-grid" role="group" aria-label="' + esc(tObj.label) + ' 지표">' + cards + '</div>' +
+      '<div class="bld-nav"><button type="button" class="bld-btn" data-act="prev">← Step 1</button><span class="spacer"></span><span class="bld-note">지표를 누르면 Step 3으로 넘어갑니다.</span></div>';
+  }
+
+  /* ── Step 3 ── */
+  function step3HTML(){
+    var id = curInd();
+    if (!id) return '<div class="bld-stephead"><h3><span class="n">STEP 3</span>파라미터 선택</h3></div><div class="bld-empty">Step 2에서 지표를 먼저 선택하세요.</div>';
+    var ind = IND[id]; var active = activeKeys(id).length;
+    var rows = ind.params.map(function(p){
+      var on = pIsChecked(id, p);
+      return '<label class="bld-prow' + (on ? '' : ' off') + '">' +
+        '<input type="checkbox" data-pchk="' + p.k + '"' + (on ? ' checked' : '') + '>' +
+        '<span class="bld-box" aria-hidden="true"></span>' +
+        '<span class="tx"><b>' + esc(p.label) + (p.unit ? ' <span class="bld-mini">' + esc(p.unit) + '</span>' : '') + '</b><small>' + esc(p.desc) + (p.type === 'number' ? ' · 기본 ' + p.def + p.unit + ' · 권장 ' + p.rec[0] + '~' + p.rec[1] + p.unit : ' · 기본: ' + optLabel(p, p.def)) + '</small></span>' +
+        (p.defaultOn === false ? '<span class="tag">선택</span>' : '<span class="tag">기본</span>') + '</label>';
+    }).join('');
+    return '<div class="bld-stephead"><h3><span class="n">STEP 3</span>' + esc(ind.label) + ' · 사용할 파라미터</h3><span class="meta" id="bldPCount">' + active + '/' + ind.params.length + ' 선택</span></div>' +
+      '<p class="bld-lead">이 지표 전용 파라미터만 표시했습니다. 체크한 항목만 Step 4에서 숫자를 입력할 수 있습니다. <b>최소 1개 이상</b> 체크하세요.</p>' +
+      '<div id="bldParamList">' + rows + '</div>' +
+      '<div class="bld-nav"><button type="button" class="bld-btn" data-act="prev">← Step 2</button><span class="spacer"></span>' +
+      '<button type="button" class="bld-btn keyb' + (active === 0 ? ' is-blocked' : '') + '" data-act="next" id="bldStep3Next">다음: 숫자 입력 →</button></div>';
+  }
+
+  /* ── Step 4 ── */
+  function step4HTML(){
+    var id = curInd();
+    if (!id) return '<div class="bld-stephead"><h3><span class="n">STEP 4</span>변수 숫자 입력</h3></div><div class="bld-empty">Step 2에서 지표를 먼저 선택하세요.</div>';
+    var ind = IND[id]; var keys = activeKeys(id);
+    if (!keys.length){
+      return '<div class="bld-stephead"><h3><span class="n">STEP 4</span>' + esc(ind.label) + ' · 변수 숫자 입력</h3></div>' +
+        '<div class="bld-empty">Step 3에서 파라미터를 하나 이상 체크하세요.<div class="bld-nav"><button type="button" class="bld-btn keyb" data-act="step" data-step="3">Step 3으로</button></div></div>';
+    }
+    var fields = '';
+    ind.params.forEach(function(p){
+      var on = pIsChecked(id, p);
+      if (on){
+        fields += paramFieldHTML(id, p, 'pval_');
+      } else {
+        fields += '<div class="bld-field disabled" aria-disabled="true"><div class="fh"><label>' + esc(p.label) + '</label><span class="bld-mini">미사용</span></div><div class="bld-hint">Step 3에서 체크하면 입력할 수 있습니다.</div></div>';
+      }
+    });
+    var issues = step4Issues();
+    return '<div class="bld-stephead"><h3><span class="n">STEP 4</span>' + esc(ind.label) + ' · 변수 숫자 입력</h3><span class="meta" id="bldPCount">' + keys.length + '개 항목 활성</span></div>' +
+      '<p class="bld-lead">Step 3에서 체크한 항목만 입력란이 활성화됩니다. 각 항목의 <b>권장 범위·기본값·최소/최대</b>를 확인하고 숫자를 직접 입력하세요. 범위를 벗어나면 자동으로 허용 범위 안으로 조정됩니다.</p>' +
+      '<div class="bld-fields" id="bldParamFields">' + fields + '</div>' +
+      '<div class="bld-rule" id="bldRulePreview"><span class="ct">실시간 한 줄 규칙 미리보기</span>' + esc(ruleSentence(id, 'pval_', keys)) + '</div>' +
+      '<div id="bldStep4Issues" class="' + (issues.length ? 'bld-issues' : 'bld-issues ok') + '">' + (issues.length ? '<span class="ct">확인이 필요합니다</span><ul>' + issues.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<span class="ct">규칙 충돌 없음 ✓</span>모든 값이 허용 범위 안에 있습니다.') + '</div>' +
+      '<div class="bld-nav"><button type="button" class="bld-btn" data-act="prev">← Step 3</button><span class="spacer"></span>' +
+      '<button type="button" class="bld-btn keyb' + (issues.length ? ' is-blocked' : '') + '" data-act="next" id="bldStep4Next">다음: 결합·필터 →</button></div>';
+  }
+
+  /* ── Step 5 ── */
+  function secondaryHTML(){
+    var mode = curMode();
+    if (mode === 'single') return '';
+    var st = curS2Type(), si = curS2Ind();
+    var tOpts = '<option value="">유형 선택</option>' + TYPES.map(function(t){ return '<option value="' + t.id + '"' + (t.id === st ? ' selected' : '') + '>' + esc(t.label) + '</option>'; }).join('');
+    var inds = st ? indsOfType(st) : [];
+    var iOpts = '<option value="">지표 선택</option>' + inds.map(function(id){ return '<option value="' + id + '"' + (id === si ? ' selected' : '') + '>' + esc(IND[id].label) + '</option>'; }).join('');
+    var coreFields = '';
+    if (si){
+      var ind = IND[si];
+      coreFields = '<div class="bld-fields">';
+      getSecondaryKeys().forEach(function(k){ var p = paramOf(si, k); if (p) coreFields += paramFieldHTML(si, p, 's2val_'); });
+      coreFields += '</div>';
+    }
+    var weightHTML = '';
+    if (mode === 'score'){
+      var wp = Math.round(gnum('wprimary', 60)), th = Math.round(gnum('wthr', 60));
+      weightHTML = '<div class="bld-fields">' +
+        '<div class="bld-field"><div class="fh"><label>1차 전략 가중치</label><span class="bld-inline"><input type="number" data-wprim inputmode="numeric" min="1" max="99" step="1" value="' + wp + '" aria-label="1차 전략 가중치"><span class="unit">%</span></span></div><div class="bld-hint">2차 전략 가중치는 자동으로 <b id="bldW2">' + (100 - wp) + '%</b>가 됩니다. 합계 100%.</div></div>' +
+        '<div class="bld-field"><div class="fh"><label>진입 점수 기준</label><span class="bld-inline"><input type="number" data-wthr inputmode="numeric" min="1" max="100" step="1" value="' + th + '" aria-label="진입 점수 기준"><span class="unit">점</span></span></div><div class="bld-hint">두 전략 점수의 가중 합이 이 점수 이상이면 진입합니다.</div></div>' +
+        '</div>';
+    }
+    var s2Rule = si ? ruleSentence(si, 's2val_', getSecondaryKeys()) : '2차 전략의 유형과 지표를 선택하세요.';
+    return '<div class="bld-section"><h4>2번째 전략 (간결 설정)</h4><p class="sdesc">유형을 고르면 그 유형의 지표만 나옵니다. 지표의 핵심 수치만 입력하면 됩니다.</p>' +
+      '<div class="bld-fields">' +
+      '<div class="bld-field"><div class="fh"><label>2차 전략 유형</label><select data-s2type aria-label="2차 전략 유형">' + tOpts + '</select></div></div>' +
+      '<div class="bld-field"><div class="fh"><label>2차 전략 지표</label><select data-s2ind aria-label="2차 전략 지표"' + (st ? '' : ' disabled') + '>' + iOpts + '</select></div></div>' +
+      '</div>' + coreFields +
+      '<div class="bld-rule" id="bldS2Rule"><span class="ct">2차 전략 규칙</span>' + esc(s2Rule) + '</div>' + weightHTML + '</div>';
+  }
+  function step5HTML(){
+    var mode = curMode();
+    var modeLabels = [['single','단일 전략'],['and','2개 결합 · AND (둘 다 충족)'],['or','2개 결합 · OR (하나만 충족)'],['score','2개 결합 · 가중 점수']];
+    var seg = modeLabels.map(function(m){ return '<button type="button" data-act="mode" data-mode="' + m[0] + '" aria-pressed="' + (mode === m[0] ? 'true' : 'false') + '">' + esc(m[1]) + '</button>'; }).join('');
+    var combines = mode === 'single' ? '<div class="bld-rule" id="bldCombinePreview"><span class="ct">결합 방식</span>단일 전략 — 1차 전략 신호만으로 진입합니다.</div>' :
+      '<div class="bld-rule" id="bldCombinePreview"><span class="ct">결합 규칙 미리보기</span>' + esc(combineSentence()) + '</div>';
+    var fhtml = FILTERS.map(function(f){ return filterControlHTML(f, false); }).join('');
+    var issues = step5Issues();
+    return '<div class="bld-stephead"><h3><span class="n">STEP 5</span>2개 전략 결합(선택) + 시장 필터</h3><span class="meta">필터는 켠 항목만 표시됩니다</span></div>' +
+      '<p class="bld-lead"><b>단일 전략</b>으로 두거나, 2번째 전략을 더해 <b>AND·OR·가중 점수</b>로 결합할 수 있습니다. 아래 시장 필터는 켠 항목만 세부 입력란이 열리고 JSON에도 포함됩니다.</p>' +
+      '<div class="bld-section"><h4>결합 모드</h4><div class="bld-seg" role="group" aria-label="전략 결합 모드">' + seg + '</div></div>' +
+      '<div id="bldSecondaryWrap">' + secondaryHTML() + '</div>' + combines +
+      '<div class="bld-section"><h4>시장 필터 · 고급 기능</h4><p class="sdesc">거래량·김프·BTC 추세·시간대·멀티 타임프레임·스프레드·유동성·변동성·신호 유지 필터를 켜고 끌 수 있습니다.</p>' + fhtml + '</div>' +
+      '<div id="bldStep5Issues" class="' + (issues.length ? 'bld-issues' : 'bld-issues ok') + '">' + (issues.length ? '<span class="ct">확인이 필요합니다</span><ul>' + issues.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<span class="ct">오류 없음 ✓</span>결합 설정과 필터 값이 올바릅니다.') + '</div>' +
+      '<div class="bld-nav"><button type="button" class="bld-btn" data-act="prev">← Step 4</button><span class="spacer"></span>' +
+      '<button type="button" class="bld-btn keyb' + (issues.length ? ' is-blocked' : '') + '" data-act="next">다음: 리스크·JSON →</button></div>';
+  }
+  function combineSentence(){
+    var m = curMode();
+    if (m === 'single') return '단일 전략 — 1차 전략 신호만으로 진입합니다.';
+    var s2 = curS2Ind();
+    var first = curInd() ? ruleSentence(curInd(), 'pval_', activeKeys(curInd())) : '1차 전략 미선택';
+    var second = s2 ? ruleSentence(s2, 's2val_', getSecondaryKeys()) : '2차 전략 미선택';
+    if (m === 'and') return 'AND — [' + first + '] 그리고 [' + second + '] 모두 충족될 때 진입';
+    if (m === 'or') return 'OR — [' + first + '] 또는 [' + second + '] 하나만 충족돼도 진입';
+    var wp = Math.round(gnum('wprimary', 60)), th = Math.round(gnum('wthr', 60));
+    return '가중 점수 — 1차 점수×' + wp + '% + 2차 점수×' + (100 - wp) + '% 합이 ' + th + '점 이상이면 진입';
+  }
+
+  /* ── Step 6 ── */
+  function radioButtonsHTML(attr, options, cur){
+    return '<div class="bld-seg" role="group">' + options.map(function(o){
+      return '<button type="button" data-act="s6radio" ' + attr + ' data-val="' + o[0] + '" aria-pressed="' + (cur === o[0] ? 'true' : 'false') + '">' + esc(o[1]) + '</button>';
+    }).join('') + '</div>';
+  }
+  function s6ToggleHTML(id, checked, desc){
+    var b = S6B[id];
+    return '<label class="bld-prow"><input type="checkbox" data-sb="' + id + '"' + (checked ? ' checked' : '') + '><span class="bld-box" aria-hidden="true"></span><span class="tx"><b>' + esc(b.label) + '</b>' + (desc ? '<small>' + esc(desc) + '</small>' : '') + '</span></label>';
+  }
+  function step6HTML(){
+    var exId = curExchange(), venue = curVenue(), mkt = curMarketSpec(), mktId = curMarketId(), dir = curDirection();
+    var syms = curSymbols();
+    var tf = curTf();
+    var order = curOrder();
+    var sm = sizingMode(), stopM = s6m('stopMode','atr'), tm = trailMode(), si = scaleInMode(), so = scaleOutMode(), hu = maxHoldUnit();
+    /* 실행 설정 — 8곳 통합 선택기: 증권사 5곳 + 코인 3사 */
+    function venueCard(k){
+      var e = EXCHANGES[k];
+      return '<button type="button" class="bld-opt" data-act="exchange" data-exchange="' + k + '" aria-pressed="' + (exId === k ? 'true' : 'false') + '">' +
+        '<b>' + esc(e.name) + '</b><small>' + esc(e.summary) + '</small><span class="pick">선택</span></button>';
+    }
+    var secIds = VENUE_ORDER.filter(function(k){ return EXCHANGES[k].group === '증권사'; });
+    var coinIds = VENUE_ORDER.filter(function(k){ return EXCHANGES[k].group === '코인거래소'; });
+    var secCards = secIds.map(venueCard).join('');
+    var coinCards = coinIds.map(venueCard).join('');
+    var mktSeg = venue.marketOrder.map(function(mid){
+      var mm = venue.markets[mid];
+      return '<button type="button" data-act="market" data-market="' + mid + '" aria-pressed="' + (mktId === mid ? 'true' : 'false') + '">' + esc(mm.label) + '</button>';
+    }).join('');
+    var dirSeg = [['long','롱(매수 진입·매도 청산)'],['short','숏(매도 진입·매수 청산)']].map(function(o){
+      if (mkt.dirs.indexOf(o[0]) < 0) return '<button type="button" disabled aria-pressed="false" title="이 상품은 허용 방향이 아닙니다">' + (o[0] === 'short' ? '숏 — 자동 차단' : '롱 — 불가') + '</button>';
+      return '<button type="button" data-act="s6radio" data-s6m="direction" data-val="' + o[0] + '" aria-pressed="' + (dir === o[0] ? 'true' : 'false') + '">' + esc(o[1]) + '</button>';
+    }).join('');
+    var orderOpts = mkt.orders.map(function(o){ return [o, orderLabel(o)]; });
+    var orderSeg = radioButtonsHTML('data-s6m="orderType"', orderOpts, order);
+    var orderGuardNote = mkt.orders.indexOf('market') < 0 ? '<div class="bld-note">진입·익절 <b>시장가 주문은 api-quant-suite 어댑터에서 구조적으로 차단</b>되어 지정가만 허용됩니다.</div>' : '';
+    var symChips = activeSymbolExamples().map(function(sym){
+      return '<label class="bld-chip"><input type="checkbox" data-sym="' + esc(sym.code) + '"' + (symbolOn(sym.code) ? ' checked' : '') + '><span>' + esc(sym.label) + '</span></label>';
+    }).join('');
+    var tfOpts = '<option value="">전략별 추천</option>' + TF_OPTIONS.map(function(o){ return '<option value="' + o[0] + '"' + (gb('tf_manual', false) && tf === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('');
+    var guardBadges = venue.group === '코인거래소'
+      ? '<div class="bld-badges" style="margin-top:8px"><span class="bld-badge okb">KRW 현물 롱 전용</span><span class="bld-badge warnb">공매도·레버리지 자동 차단</span><span class="bld-badge">허용 주문: 지정가 우선 · 시장가</span></div>'
+      : '<div class="bld-badges" style="margin-top:8px"><span class="bld-badge">허용 방향: ' + esc(mkt.dirs.map(dirLabel).join(' / ')) + '</span><span class="bld-badge amberb">허용 주문: 지정가만(시장가 구조적 차단)</span><span class="bld-badge">지원 상품 ' + venue.marketOrder.length + '종</span></div>';
+    var feeClass = exId === 'coinone' ? '' : (exId === 'bithumb' ? ' warn' : '');
+    /* 1 자금관리 */
+    var sizingFields = '';
+    if (sm === 'fixed_krw') sizingFields += fieldHTML('fixedAmountKrw', s6f('fixedAmountKrw'));
+    else if (sm === 'account_pct') sizingFields += fieldHTML('accountPct', s6f('accountPct'));
+    else {
+      sizingFields += fieldHTML('riskPerTradePct', s6f('riskPerTradePct'));
+      sizingFields += '<div class="bld-field"><div class="fh"><label>기준 손절 거리</label><span class="bld-mini">' + esc(stopBlock().label) + '</span></div><div class="bld-hint">' + esc(stopSentence()) + ' — 이 손절 거리로 주문 수량을 계산합니다.</div></div>';
+    }
+    sizingFields += fieldHTML('maxWeightPerSymbolPct', s6f('maxWeightPerSymbolPct'));
+    sizingFields += fieldHTML('maxConcurrentPositions', s6f('maxConcurrentPositions'));
+    var kelly = '<label class="bld-prow"><input type="checkbox" data-sb="kellyEnabled"' + (s6b('kellyEnabled') ? ' checked' : '') + '><span class="bld-box" aria-hidden="true"></span><span class="tx"><b>부분 켈리 상한 사용</b><small>과도한 베팅을 막기 위해 계산된 주문 비중에 상한을 씌웁니다.</small></span></label>' +
+      (s6b('kellyEnabled') ? '<div class="bld-fields" style="margin-top:7px">' + fieldHTML('kellyCapPct', s6f('kellyCapPct')) + '</div>' : '');
+    /* 2 리스크관리 */
+    var stopFields = '';
+    if (stopM === 'fixed_pct') stopFields = fieldHTML('stopFixedPct', s6f('stopFixedPct'));
+    else if (stopM === 'swing_low') stopFields = fieldHTML('swingLookback', s6f('swingLookback')) + fieldHTML('swingBufferPct', s6f('swingBufferPct'));
+    else stopFields = fieldHTML('atrPeriod', s6f('atrPeriod')) + fieldHTML('atrMult', s6f('atrMult'));
+    var riskHTML = '<div class="bld-section"><h4>② 리스크관리</h4><p class="sdesc">손절 방식은 하나만 고릅니다. 고른 방식의 입력란만 열리고, 나머지는 숨겨져 충돌하지 않습니다.</p>' +
+      '<div class="bld-subhead"><h5>손절 방식</h5></div>' + radioButtonsHTML('data-s6m="stopMode"', [['fixed_pct','고정 % 손절'],['atr','ATR 배수 손절'],['swing_low','직전 스윙 저점 손절']], stopM) +
+      '<div class="bld-fields" style="margin-top:8px">' + stopFields + '</div>' +
+      s6ToggleHTML('dailyLossEnabled', s6b('dailyLossEnabled'), '하루 손실이 한도에 닿으면 그날의 신규 진입을 멈춥니다.') +
+      (s6b('dailyLossEnabled') ? '<div class="bld-fields" style="margin-top:7px">' + fieldHTML('dailyLossPct', s6f('dailyLossPct')) + '</div>' : '') +
+      s6ToggleHTML('mddEnabled', s6b('mddEnabled'), '고점 대비 누적 낙폭이 한도에 닿으면 자동으로 정지합니다.') +
+      (s6b('mddEnabled') ? '<div class="bld-fields" style="margin-top:7px">' + fieldHTML('mddPct', s6f('mddPct')) + '</div>' : '') +
+      s6ToggleHTML('cooldownEnabled', s6b('cooldownEnabled'), '연속 손절이 이어지면 일정 시간 신규 진입을 쉬어 갑니다.') +
+      (s6b('cooldownEnabled') ? '<div class="bld-fields" style="margin-top:7px">' + fieldHTML('cooldownLosses', s6f('cooldownLosses')) + fieldHTML('cooldownHours', s6f('cooldownHours')) + '</div>' : '') +
+      s6ToggleHTML('killEnabled', s6b('killEnabled'), '1단 신규 주문 차단 → 2단 전량 청산. 확인 토큰이 있어 실수로 누르지 않습니다.') +
+      (s6b('killEnabled') ? '<div class="bld-fields" style="margin-top:7px">' + fieldHTML('killTtlSec', s6f('killTtlSec')) + '</div>' : '') +
+      '<div class="bld-subhead"><h5>시장 리스크 게이트 (Step 5와 연동)</h5></div>' +
+      filterControlHTML(filterObj('kimchi'), true) + filterControlHTML(filterObj('btcRegime'), true) + '</div>';
+    /* 3 시간청산 */
+    var holdField = hu === 'hours' ? fieldHTML('maxHoldHours', s6f('maxHoldHours')) : fieldHTML('maxHoldBars', s6f('maxHoldBars'));
+    var timeHTML = '<div class="bld-section"><h4>③ 시간청산 (Time Exit)</h4><p class="sdesc">보유 시간이 너무 길어지거나 횡보할 때 자동으로 청산하는 규칙입니다.</p>' +
+      s6ToggleHTML('maxHoldEnabled', s6b('maxHoldEnabled'), '최대 보유 시간 또는 봉 수를 넘기면 청산합니다.') +
+      (s6b('maxHoldEnabled') ? '<div class="bld-seg" style="margin-top:7px">' +
+        '<button type="button" data-act="s6radio" data-s6m="maxHoldUnit" data-val="bars" aria-pressed="' + (hu === 'bars' ? 'true' : 'false') + '">봉 수 기준</button>' +
+        '<button type="button" data-act="s6radio" data-s6m="maxHoldUnit" data-val="hours" aria-pressed="' + (hu === 'hours' ? 'true' : 'false') + '">시간 기준</button></div>' +
+        '<div class="bld-fields" style="margin-top:7px">' + holdField + '</div>' : '') +
+      s6ToggleHTML('sidewaysEnabled', s6b('sidewaysEnabled'), 'N봉 동안 수익률이 ±X% 안에 머물면 추세가 없다고 보고 청산합니다.') +
+      (s6b('sidewaysEnabled') ? '<div class="bld-fields" style="margin-top:7px">' + fieldHTML('sidewaysBars', s6f('sidewaysBars')) + fieldHTML('sidewaysBandPct', s6f('sidewaysBandPct')) + '</div>' : '') +
+      '<div class="bld-subhead"><h5>진입 허용 시간대/요일 필터 (Step 5와 연동)</h5></div>' +
+      filterControlHTML(filterObj('time'), true) + '</div>';
+    /* 4 트레일링 */
+    var trailFields = '';
+    if (s6b('trailEnabled')){
+      trailFields = radioButtonsHTML('data-s6m="trailMode"', [['fixed_pct','고정 % 추적'],['atr','ATR 배수 추적']], tm) + '<div class="bld-fields" style="margin-top:8px">' +
+        (tm === 'atr' ? fieldHTML('trailAtrPeriod', s6f('trailAtrPeriod')) + fieldHTML('trailAtrMult', s6f('trailAtrMult')) : fieldHTML('trailPct', s6f('trailPct'))) +
+        fieldHTML('trailActivatePct', s6f('trailActivatePct')) + '</div>';
+    }
+    var trailHTML = '<div class="bld-section"><h4>④ 트레일링스탑 &amp; 본절 이동</h4><p class="sdesc">수익이 난 뒤 최고가를 따라 손절선을 올리고, 일정 수익에 도달하면 손절선을 진입가로 옮깁니다.</p>' +
+      s6ToggleHTML('trailEnabled', s6b('trailEnabled'), '고정 % 또는 ATR 배수로 최고가를 추적해 청산합니다.') + trailFields +
+      s6ToggleHTML('breakevenEnabled', s6b('breakevenEnabled'), '+X% 수익에 도달하면 손절선을 진입가(본절)로 이동합니다.') +
+      (s6b('breakevenEnabled') ? '<div class="bld-fields" style="margin-top:7px">' + fieldHTML('breakevenAtPct', s6f('breakevenAtPct')) + '</div>' : '') + '</div>';
+    /* 5 분할매수 */
+    var siFields = '';
+    if (si === 'equal_interval') siFields = fieldHTML('scaleInEntries', s6f('scaleInEntries')) + fieldHTML('scaleInIntervalPct', s6f('scaleInIntervalPct')) + fieldHTML('scaleInMaxMult', s6f('scaleInMaxMult')) + fieldHTML('scaleInFirstPct', s6f('scaleInFirstPct'));
+    else if (si === 'pyramiding') siFields = fieldHTML('pyrAdds', s6f('pyrAdds')) + fieldHTML('pyrStepPct', s6f('pyrStepPct')) + fieldHTML('pyrSizePct', s6f('pyrSizePct'));
+    else if (si === 'price_confirm') siFields = fieldHTML('confirmAdds', s6f('confirmAdds')) + fieldHTML('confirmPct', s6f('confirmPct')) + fieldHTML('confirmWindowBars', s6f('confirmWindowBars'));
+    var scaleInHTML = '<div class="bld-section"><h4>⑤ 분할매수 (Scale-In)</h4><p class="sdesc">현물 롱 전용입니다. 추가 매수는 이미 보유한 포지션에만 더합니다. 단일 진입을 고르면 분할 입력란이 모두 비활성화됩니다.</p>' +
+      radioButtonsHTML('data-s6m="scaleInMode"', [['single','단일 진입'],['equal_interval','등간격 분할'],['pyramiding','피라미딩(수익 구간 추가)'],['price_confirm','가격 확인형 분할']], si) +
+      (si === 'single' ? '<div class="bld-note">단일 진입 — 분할 횟수·간격 입력이 비활성화됩니다. 한 번의 신호에 한 번만 매수합니다.</div>' :
+        '<div class="bld-fields" style="margin-top:8px">' + siFields + '</div><div class="bld-rule"><span class="ct">분할매수 규칙</span>' + esc(scaleInSentence()) + '</div>') + '</div>';
+    /* 6 분할청산 */
+    var soBody = '';
+    if (so === 'all_at_once'){
+      soBody = '<div class="bld-note">전량 청산 — 목표 익절 단계와 부분 청산 입력란이 비활성화됩니다.</div>';
+    } else if (so === 'multi_tp'){
+      var t = tpValues();
+      var tpCard = function(lv, pk, skey){ return '<div class="bld-tp-card"><div class="tt"><span class="lv">TP' + lv + '</span>목표 익절</div>' +
+        fieldHTML(pk, s6f(pk), {preview:false}) + fieldHTML(skey, s6f(skey), {preview:false}) + '</div>'; };
+      soBody = '<div class="bld-tp-row">' + tpCard(1,'tp1Pct','tp1Size') + tpCard(2,'tp2Pct','tp2Size') + tpCard(3,'tp3Pct','tp3Size') + '</div>' +
+        '<div class="bld-subhead"><span class="bld-mini ' + (tpSumValid() ? 'ok' : 'bad') + '" id="bldTpSum">청산 비중 합계 ' + fnum(tpSum()) + '%' + (tpSumValid() ? ' ✓' : ' — 100%가 아닙니다') + '</span>' +
+        '<span class="bld-mini ' + (tpOrderValid() ? 'ok' : 'bad') + '" id="bldTpOrder">' + (tpOrderValid() ? 'TP1 < TP2 < TP3 순서 ✓' : 'TP1 < TP2 < TP3 순서 오류') + '</span>' +
+        '<button type="button" class="bld-btn small blueb" data-act="tpFix">합계 100%로 자동 맞추기</button></div>' +
+        '<div class="bld-note">TP1·TP2·TP3 청산 비중의 합은 반드시 <b>100%</b>여야 합니다. 합계가 100%가 아니면 JSON 복사가 막힙니다.</div>' +
+        '<label class="bld-prow' + (s6b('trailEnabled') ? '' : ' off') + '" style="margin-top:7px"><input type="checkbox" data-sb="remainderTrailing"' + ((s6b('trailEnabled') && s6b('remainderTrailing')) ? ' checked' : '') + (s6b('trailEnabled') ? '' : ' disabled') + '><span class="bld-box" aria-hidden="true"></span><span class="tx"><b>잔량 트레일링 연동</b><small>' + (s6b('trailEnabled') ? '분할 익절 중 남은 수량은 트레일링 스탑으로 관리합니다.' : '트레일링 스탑을 켜야 선택할 수 있습니다.') + '</small></span></label>';
+    } else {
+      var sigOpts = SIGNAL_TYPES.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === signalType() ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('');
+      soBody = '<div class="bld-fields">' +
+        '<div class="bld-field"><div class="fh"><label>부분 청산 신호</label><select data-s6sel="signalType" aria-label="부분 청산 신호">' + sigOpts + '</select></div><div class="bld-hint">과매수 또는 지표 반전 신호가 나오면 일부만 청산합니다.</div></div>' +
+        fieldHTML('partialSignalPct', s6f('partialSignalPct')) + '</div>' +
+        '<label class="bld-prow' + (s6b('trailEnabled') ? '' : ' off') + '" style="margin-top:7px"><input type="checkbox" data-sb="remainderTrailing"' + ((s6b('trailEnabled') && s6b('remainderTrailing')) ? ' checked' : '') + (s6b('trailEnabled') ? '' : ' disabled') + '><span class="bld-box" aria-hidden="true"></span><span class="tx"><b>잔량 트레일링 연동</b><small>' + (s6b('trailEnabled') ? '부분 청산 후 남은 수량은 트레일링 스탑으로 관리합니다.' : '트레일링 스탑을 켜야 선택할 수 있습니다.') + '</small></span></label>';
+    }
+    var scaleOutHTML = '<div class="bld-section"><h4>⑥ 분할청산 (Scale-Out)</h4><p class="sdesc">목표가에 나눠 익절하거나, 과매수·지표 반전 신호에서 일부만 청산합니다. 한 번에 하나의 방식만 고릅니다.</p>' +
+      radioButtonsHTML('data-s6m="scaleOutMode"', [['all_at_once','전량 청산'],['multi_tp','다단계 목표 익절'],['signal_partial','과매수/지표 반전 부분 청산']], so) + soBody + '</div>';
+    /* 확인 · 요약 · JSON */
+    var confirmText = '이 전략·파라미터·리스크 설정은 이용자 본인이 직접 선택·확인했으며, 모의 결과는 실거래 성과가 아님을 이해합니다.';
+    var confirmed = !!confirmFlag;
+    var issues = step6Issues(), warnings = step6Warnings();
+    var jsonArea;
+    if (!confirmed) jsonArea = '<pre class="bld-json empty" id="bldJson">아래 확인 체크박스에 동의하면 완성된 JSON 스키마가 여기에 표시됩니다.</pre>';
+    else if (issues.length) jsonArea = '<pre class="bld-json empty" id="bldJson">오류를 해결하면 완성된 JSON이 여기에 표시됩니다.</pre>';
+    else jsonArea = '<pre class="bld-json" id="bldJson">' + esc(JSON.stringify(buildConfig(), null, 2)) + '</pre>';
+    var issuesHTML = '<div id="bldS6Issues" class="' + (issues.length ? 'bld-issues' : 'bld-issues ok') + '">' + (issues.length ? '<span class="ct">JSON 복사 전 확인 — 막는 오류 ' + issues.length + '건</span><ul>' + issues.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<span class="ct">검증 통과 ✓</span>현재 설정에서 막는 오류가 없습니다.') + '</div>' +
+      (warnings.length ? '<div class="bld-warnbox" id="bldS6Warn"><span class="ct">주의하면 좋은 점</span><ul style="margin:0;padding-left:17px">' + warnings.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '<div id="bldS6Warn"></div>');
+    var buttonsBlocked = (!confirmed || issues.length) ? ' is-blocked' : '';
+    return '<div class="bld-stephead"><h3><span class="n">STEP 6</span>리스크·안전장치 · 확인 · JSON 출력</h3><span class="meta">미리보기·복사·다운로드</span></div>' +
+      '<p class="bld-lead">거래소·종목·봉 주기와 <b>자금관리·리스크·시간청산·트레일링·분할매수·분할청산</b>을 설정하세요. 서로 충돌하는 조합은 입력란이 숨겨지거나 경고로 막힙니다.</p>' +
+      '<div class="bld-section"><h4>기관·상품 · 방향 · 종목 · 봉 주기 · 주문 방식</h4><p class="sdesc"><b>증권사 5곳 + 국내 코인 거래소 3사 = 8곳 통합 선택기</b>입니다. 기관을 고르면 그 기관이 실제로 여는 상품(국내주식·해외주식·국내파생·해외파생·코인 현물)만 표시되고, 상품을 고르면 <b>허용 방향·주문 방식·종목 예시</b>가 연결 준비용 명세에 맞춰 자동으로 필터링·가드됩니다.</p>' +
+      '<div class="bld-subhead"><h5>증권사 5곳</h5><span class="meta">어댑터 연결 준비</span></div><div class="bld-grid">' + secCards + '</div>' +
+      '<div class="bld-subhead"><h5>국내 코인 거래소 3사</h5><span class="meta">KRW 현물 롱 전용 · 공매도/레버리지 자동 차단</span></div><div class="bld-grid">' + coinCards + '</div>' +
+      '<div class="bld-fee' + feeClass + '"><b>' + esc(venue.name) + ' · ' + esc(mkt.label) + '</b><br>' + esc(mkt.note || '') + '<br><span class="bld-note">' + esc(venue.transport) + ' · ' + esc(venue.feeNote) + '</span></div>' + guardBadges +
+      '<div class="bld-subhead"><h5>지원 상품</h5><span class="meta">' + esc(venue.name) + ' · ' + venue.marketOrder.length + '개 상품</span></div><div class="bld-seg" role="group" aria-label="지원 상품">' + mktSeg + '</div>' +
+      '<div class="bld-fields" style="margin-top:9px">' +
+      '<div class="bld-field"><div class="fh"><label>허용 방향</label></div>' + dirSeg + '<div class="bld-hint">' + (mkt.dirs.length === 1 ? '이 상품은 <b>롱 전용</b> — 숏 방향은 자동 차단됩니다.' : '이 상품은 <b>롱/숏 모두 허용</b> — 방향 설정을 JSON에 기록합니다. 증권사 Paper 실행은 연결 준비 단계입니다.') + '</div></div>' +
+      '<div class="bld-field"><div class="fh"><label>주문 방식</label></div>' + orderSeg + '<div class="bld-hint">허용 주문: <b>' + esc(mkt.orders.map(orderLabel).join(' / ')) + '</b></div></div></div>' + orderGuardNote +
+      '<div class="bld-subhead"><h5>종목 예시</h5><span class="meta">' + esc(mkt.label) + ' · ' + activeSymbolExamples().length + '개 예시 · 1개 이상 선택</span></div><div class="bld-chips" role="group" aria-label="종목 예시">' + symChips + '</div>' +
+      '<div class="bld-fields" style="margin-top:9px">' +
+      '<div class="bld-field"><div class="fh"><label>봉 주기</label><select class="bld-select" data-tf aria-label="봉 주기">' + tfOpts + '</select></div><div class="bld-hint">전략별 추천: <b>' + tfLabel(recommendedTf(curType() || 'trend')) + '</b> · 현재: <b>' + tfLabel(tf) + '</b></div></div></div></div>' +
+      '<div class="bld-section"><h4>① 자금관리 (Position Sizing)</h4><p class="sdesc">한 번의 진입에 얼마를 넣을지 정합니다. 방식을 고르면 그 방식의 입력란만 활성화됩니다.</p>' +
+      radioButtonsHTML('data-s6m="sizingMode"', [['fixed_krw','고정 금액(KRW)'],['account_pct','계좌 비율(%)'],['risk_pct','손절폭·ATR 기준 리스크 고정(%)']], sm) +
+      '<div class="bld-fields" style="margin-top:8px">' + sizingFields + '</div>' + kelly + '</div>' +
+      riskHTML + timeHTML + trailHTML + scaleInHTML + scaleOutHTML +
+      '<div class="bld-section"><h4>고객 직접 설정 확인</h4>' +
+      '<label class="bld-check confirm' + (confirmed ? ' on' : '') + '"><input type="checkbox" data-confirm' + (confirmed ? ' checked' : '') + '><span class="bld-box" aria-hidden="true"></span><span class="tx"><b>' + esc(confirmText) + '</b><small>' + (confirmed ? '확인됨 — 아래 JSON 미리보기와 복사·다운로드가 열렸습니다.' : '이 체크박스를 선택해야 JSON 복사·다운로드가 열립니다. 설정을 바꾸면 다시 확인받습니다.') + '</small></span></label></div>' +
+      '<div class="bld-section"><h4>실시간 전략 설정 요약</h4><div id="bldSummaryText">' + summaryHTML() + '</div></div>' +
+      '<div class="bld-section"><h4>JSON 스키마 미리보기 · 저장</h4>' + issuesHTML +
+      '<div id="bldJsonWrap">' + jsonArea + '</div>' +
+      '<div class="bld-actions">' +
+      '<button type="button" class="bld-btn keyb' + buttonsBlocked + '" data-act="copy" id="bldCopy">JSON 복사</button>' +
+      '<button type="button" class="bld-btn blueb' + buttonsBlocked + '" data-act="download" id="bldDownload">JSON 다운로드</button>' +
+      '<button type="button" class="cs-btn cs-btn--secondary" data-act="validate">전략 검증</button>' +
+      '<button type="button" class="cs-btn cs-btn--primary" data-act="simulate">모의 실행</button>' +
+      '<button type="button" class="bld-btn" data-act="reset" id="bldReset">초기화</button></div>' +
+      '<div class="bld-inline" style="margin-top:var(--sp-3)"><label for="paperScenario">합성 시세</label><select id="paperScenario" class="bld-select"><option value="trend">추세</option><option value="range">레인지</option><option value="meanrev">평균회귀</option></select></div>' +
+      '<div id="paperResult" class="bld-rule" role="status" aria-live="polite">개발용 Paper 검증은 전용 시험 서버에서만 가능합니다. 현재 모의 실행 범위는 국내 코인 현물 단일 종목이며 기관 운영 연동은 준비 중입니다.</div>' +
+      '<p class="bld-note">JSON은 외부 서버로 전송되지 않습니다. 생성 시각(<code>generatedAt</code>)만 현재 시각으로 들어갑니다.</p></div>' +
+      '<div class="bld-nav"><button type="button" class="bld-btn" data-act="prev">← Step 5</button></div>';
+  }
+
+  var confirmFlag = false;
+
+  /* ============================================================
+     실시간 갱신 (재렌더 없이)
+     ============================================================ */
+  function updateParamFieldPreview(container, indId, prefix, keys){
+    if (!container) return;
+    keys.forEach(function(k){
+      var p = paramOf(indId, k); if (!p) return;
+      var val = pVal(indId, p, prefix);
+      var el = container.querySelector('[data-preview="' + k + '"], [data-s2preview="' + k + '"]');
+      if (el){
+        el.textContent = paramText(p, val);
+        var bad = p.type === 'number' && !isNumIn(p, val);
+        el.className = 'bld-preview' + (bad ? ' err' : '');
+      }
+      var inp = container.querySelector('[data-pval="' + k + '"], [data-s2pval="' + k + '"]');
+      if (inp && p.type === 'number'){
+        if (bad) inp.classList.add('over'); else inp.classList.remove('over');
+      }
+    });
+    var ruleEl = container.querySelector(prefix === 's2val_' ? '#bldS2Rule' : '#bldRulePreview');
+    if (ruleEl && indId){
+      if (prefix === 's2val_') ruleEl.innerHTML = '<span class="ct">2차 전략 규칙</span>' + esc(ruleSentence(indId, prefix, keys));
+      else ruleEl.innerHTML = '<span class="ct">실시간 한 줄 규칙 미리보기</span>' + esc(ruleSentence(indId, prefix, keys));
+    }
+    var iss = prefix === 's2val_' ? null : (container.querySelector('#bldStep4Issues'));
+    if (iss){
+      var issues = step4Issues();
+      iss.className = 'bld-issues' + (issues.length ? '' : ' ok');
+      iss.innerHTML = issues.length ? '<span class="ct">확인이 필요합니다</span><ul>' + issues.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<span class="ct">규칙 충돌 없음 ✓</span>모든 값이 허용 범위 안에 있습니다.';
+      var nx = container.querySelector('#bldStep4Next'); if (nx) nx.className = 'bld-btn keyb' + (issues.length ? ' is-blocked' : '');
+    }
+  }
+  function updateStep5Live(container){
+    if (!container) return;
+    /* 2차 전략 */
+    var s2 = curS2Ind();
+    if (s2){
+      var keys = getSecondaryKeys();
+      keys.forEach(function(k){
+        var p = paramOf(s2, k); if (!p) return;
+        var val = s2Val(s2, p);
+        var prev = container.querySelector('[data-s2preview="' + k + '"]');
+        if (prev){ prev.textContent = paramText(p, val); prev.className = 'bld-preview' + ((p.type === 'number' && !isNumIn(p, val)) ? ' err' : ''); }
+        var inp = container.querySelector('[data-s2pval="' + k + '"]');
+        if (inp && p.type === 'number'){ if (!isNumIn(p, val)) inp.classList.add('over'); else inp.classList.remove('over'); }
+      });
+      var r2 = container.querySelector('#bldS2Rule'); if (r2) r2.innerHTML = '<span class="ct">2차 전략 규칙</span>' + esc(ruleSentence(s2, 's2val_', keys));
+    }
+    var wp = Math.round(gnum('wprimary', 60));
+    var w2 = container.querySelector('#bldW2'); if (w2) w2.textContent = (100 - wp) + '%';
+    var cp = container.querySelector('#bldCombinePreview');
+    if (cp) cp.innerHTML = '<span class="ct">결합 규칙 미리보기</span>' + esc(combineSentence());
+    /* 필터 */
+    FILTERS.forEach(function(f){
+      if (!fIsOn(f.id)) return;
+      var card = container.querySelector('[data-filter="' + f.id + '"]'); if (!card) return;
+      var pv = card.querySelector('[data-fpreview="' + f.id + '"]');
+      if (pv) pv.textContent = fSentence(f);
+      f.params.forEach(function(p){
+        var val = fVal(f, p);
+        var inp = card.querySelector('[data-fval="' + p.k + '"]');
+        if (inp && p.type === 'number'){ if (!isNumIn(p, val)) inp.classList.add('over'); else inp.classList.remove('over'); }
+      });
+    });
+    var box = container.querySelector('#bldStep5Issues');
+    if (box){
+      var issues = step5Issues();
+      box.className = 'bld-issues' + (issues.length ? '' : ' ok');
+      box.innerHTML = issues.length ? '<span class="ct">확인이 필요합니다</span><ul>' + issues.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<span class="ct">오류 없음 ✓</span>결합 설정과 필터 값이 올바릅니다.';
+    }
+  }
+  function updateStep6Live(container){
+    if (!container) return;
+    /* issues · warnings */
+    var issues = step6Issues(), warnings = step6Warnings();
+    var iss = container.querySelector('#bldS6Issues');
+    if (iss){
+      iss.className = 'bld-issues' + (issues.length ? '' : ' ok');
+      iss.innerHTML = issues.length ? '<span class="ct">JSON 복사 전 확인 — 막는 오류 ' + issues.length + '건</span><ul>' + issues.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<span class="ct">검증 통과 ✓</span>현재 설정에서 막는 오류가 없습니다.';
+    }
+    var warn = container.querySelector('#bldS6Warn');
+    if (warn){
+      if (warnings.length){
+        warn.className = 'bld-warnbox';
+        warn.innerHTML = '<span class="ct">주의하면 좋은 점</span><ul style="margin:0;padding-left:17px">' + warnings.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      } else { warn.className = ''; warn.innerHTML = ''; }
+    }
+    /* TP badges */
+    if (scaleOutMode() === 'multi_tp'){
+      var ts = container.querySelector('#bldTpSum');
+      if (ts){ ts.className = 'bld-mini ' + (tpSumValid() ? 'ok' : 'bad'); ts.textContent = '청산 비중 합계 ' + fnum(tpSum()) + '%' + (tpSumValid() ? ' ✓' : ' — 100%가 아닙니다'); }
+      var to = container.querySelector('#bldTpOrder');
+      if (to){ to.className = 'bld-mini ' + (tpOrderValid() ? 'ok' : 'bad'); to.textContent = tpOrderValid() ? 'TP1 < TP2 < TP3 순서 ✓' : 'TP1 < TP2 < TP3 순서 오류'; }
+    }
+    /* field previews (S6) */
+    activeS6Fields().forEach(function(fid){
+      var f = S6F[fid]; var val = s6f(fid);
+      var pv = container.querySelector('[data-s6preview="' + fid + '"]');
+      if (pv){ pv.textContent = f.rule(val); pv.className = 'bld-preview' + (!isNumIn(f, val) ? ' err' : ''); }
+      var inp = container.querySelector('[data-s6="' + fid + '"]');
+      if (inp){ if (!isNumIn(f, val)) inp.classList.add('over'); else inp.classList.remove('over'); }
+    });
+    /* summary */
+    var sum = container.querySelector('#bldSummaryText'); if (sum) sum.innerHTML = summaryHTML();
+    /* json */
+    var jw = container.querySelector('#bldJsonWrap');
+    if (jw){
+      var confirmed = !!confirmFlag;
+      if (!confirmed) jw.innerHTML = '<pre class="bld-json empty" id="bldJson">아래 확인 체크박스에 동의하면 완성된 JSON 스키마가 여기에 표시됩니다.</pre>';
+      else if (issues.length) jw.innerHTML = '<pre class="bld-json empty" id="bldJson">오류를 해결하면 완성된 JSON이 여기에 표시됩니다.</pre>';
+      else jw.innerHTML = '<pre class="bld-json" id="bldJson">' + esc(JSON.stringify(buildConfig(), null, 2)) + '</pre>';
+    }
+    var blocked = (!confirmFlag || issues.length) ? ' is-blocked' : '';
+    var cp = container.querySelector('#bldCopy'); if (cp) cp.className = 'bld-btn keyb' + blocked;
+    var dl = container.querySelector('#bldDownload'); if (dl) dl.className = 'bld-btn blueb' + blocked;
+    /* live filters inside step6 */
+    ['kimchi','btcRegime','time'].forEach(function(id){
+      if (!fIsOn(id)) return;
+      var f = filterObj(id);
+      var card = container.querySelector('[data-filter="' + id + '"]'); if (!card) return;
+      var pv = card.querySelector('[data-fpreview="' + id + '"]'); if (pv) pv.textContent = fSentence(f);
+      f.params.forEach(function(p){
+        var val = fVal(f, p);
+        var inp = card.querySelector('[data-fval="' + p.k + '"]');
+        if (inp && p.type === 'number'){ if (!isNumIn(p, val)) inp.classList.add('over'); else inp.classList.remove('over'); }
+      });
+    });
+    /* stop / sizing note in step6 (if placeholders exist) */
+    var sizingNote = container.querySelector('#bldSizingNote');
+    if (sizingNote) sizingNote.textContent = sizingSentence();
+  }
+
+  /* ============================================================
+     전체 렌더
+     ============================================================ */
+  function renderSteps(){
+    var el = document.getElementById('bldSteps'); if (!el) return;
+    var step = getStep(), max = getMax();
+    var labels = ['전략 유형','지표 선택','파라미터','숫자 입력','결합·필터','리스크·JSON'];
+    var html = '';
+    for (var i = 0; i < 6; i++){
+      var n = i + 1;
+      var cls = n === step ? 'current' : (n <= max ? 'done' : 'locked');
+      html += '<button type="button" class="bld-stepbtn ' + cls + '" data-act="step" data-step="' + n + '"' + (n > max ? ' disabled' : '') + (n === step ? ' aria-current="step"' : '') + '>' +
+        '<span class="n" aria-hidden="true">' + (n <= max && n !== step ? '✓' : n) + '</span><span class="t">' + labels[i] + '</span></button>';
+    }
+    el.innerHTML = html;
+  }
+  function render(){
+    paperGeneration++;
+    var stepsEl = document.getElementById('bldSteps');
+    var panel = document.getElementById('bldPanel');
+    if (!stepsEl || !panel) return;
+    var step = getStep();
+    renderSteps();
+    var html = '';
+    if (step === 1) html = step1HTML();
+    else if (step === 2) html = step2HTML();
+    else if (step === 3) html = step3HTML();
+    else if (step === 4) html = step4HTML();
+    else if (step === 5) html = step5HTML();
+    else html = step6HTML();
+    panel.innerHTML = html;
+    if (step === 4) updateParamFieldPreview(panel, curInd(), 'pval_', activeKeys(curInd()));
+    if (step === 5) updateStep5Live(panel);
+    if (step === 6) updateStep6Live(panel);
+  }
+
+  /* ============================================================
+     액션 · 이벤트
+     ============================================================ */
+  var paperGeneration = 0;
+  function clearPaper(){
+    paperGeneration++;
+    if (typeof document === "undefined") return;
+    var panel = document.getElementById('paperResult');
+    if (panel) panel.textContent = '설정이 변경되었습니다. 다시 검증·모의 실행해 주세요.';
+  }
+  function invalidateConfirm(){
+    clearPaper();
+    confirmFlag = false;
+    try {
+      if (typeof document !== 'undefined' && document.querySelector){
+        var cb = document.querySelector('[data-confirm]');
+        if (cb && cb.checked){
+          cb.checked = false;
+          var lab = cb.closest ? cb.closest('.bld-check') : null;
+          if (lab){
+            lab.classList.remove('on');
+            var sm = lab.querySelector('small');
+            if (sm) sm.textContent = '이 체크박스를 선택해야 JSON 복사·다운로드가 열립니다. 설정을 바꾸면 다시 확인받습니다.';
+          }
+        }
+      }
+    } catch(e){}
+  }
+  function goStep(n){
+    var max = getMax();
+    if (n > max){ setMsg('앞 단계를 먼저 완료하세요.', 'err'); return; }
+    setStep(n); setMsg(''); render();
+  }
+  function validateAndNext(){
+    var step = getStep();
+    var issues = [];
+    if (step === 1) issues = step1Issues();
+    else if (step === 2) issues = step2Issues();
+    else if (step === 3) issues = step3Issues();
+    else if (step === 4){
+      sanitizeIndicator(curInd(), 'pval_', activeKeys(curInd()));
+      issues = step4Issues();
+    } else if (step === 5){
+      if (curS2Ind()) sanitizeIndicator(curS2Ind(), 's2val_', getSecondaryKeys());
+      FILTERS.forEach(function(f){ if (fIsOn(f.id)) sanitizeFilter(f); });
+      issues = step5Issues();
+    }
+    if (issues.length){ setMsg(issues[0], 'err'); render(); return; }
+    if (step < 6){
+      setMax(Math.max(getMax(), step + 1));
+      setStep(step + 1);
+      setMsg('');
+      render();
+    }
+  }
+  function selectType(id){
+    if (!typeObj(id)) return;
+    var changed = curType() !== id;
+    s('type', id);
+    if (changed){
+      d('ind');
+      setMax(2);
+      if (!gb('tf_manual', false)) s('tf', recommendedTf(id));
+      invalidateConfirm();
+    } else {
+      setMax(Math.max(getMax(), 2));
+    }
+    setStep(2); setMsg(''); render();
+  }
+  function selectIndicator(id){
+    if (!IND[id] || IND[id].type !== curType()) return;
+    var changed = curInd() !== id;
+    s('ind', id);
+    if (changed) setMax(3); else setMax(Math.max(getMax(), 3));
+    setStep(3);
+    invalidateConfirm();
+    setMsg(''); render();
+  }
+  function toggleParam(key, checked){
+    var id = curInd(); if (!id) return;
+    var p = paramOf(id, key); if (!p) return;
+    pSetChecked(id, p, checked);
+    if (checked && p.type === 'number'){
+      var cur = pRawVal(id, p, 'pval_');
+      if (!isFinite(cur)) pSetVal(id, p, 'pval_', p.def);
+    }
+    invalidateConfirm();
+    setMsg('');
+    render();
+  }
+  function toggleFilter(id, checked){
+    var f = filterObj(id); if (!f) return;
+    fSetOn(id, checked);
+    invalidateConfirm();
+    setMsg('');
+    render();
+  }
+  function normalizeVenueSelection(){
+    var v = curVenue(), m = curMarketSpec(), notes = [];
+    if (m.dirs.indexOf(s6m('direction','long')) < 0){
+      s6mSet('direction','long');
+      notes.push('허용 방향으로 자동 전환: ' + dirLabel('long'));
+    }
+    if (m.orders.indexOf(s6m('orderType','limit_chase_1tick')) < 0){
+      s6mSet('orderType','limit_chase_1tick');
+      notes.push('허용 주문 방식으로 자동 전환: ' + orderLabel('limit_chase_1tick'));
+    }
+    ensureSymbols();
+    return notes;
+  }
+  function setVenue(id){
+    if (!EXCHANGES[id]) return;
+    var prev = curExchange();
+    s6mSet('exchange', id);
+    if (prev !== id){
+      var v = EXCHANGES[id];
+      s6mSet('market', v.marketOrder[0]);
+    }
+    var notes = normalizeVenueSelection();
+    invalidateConfirm();
+    setMsg(notes.length ? notes.join(' · ') : '', notes.length ? '' : '');
+    render();
+  }
+  function setMarket(id){
+    var v = curVenue();
+    if (!v.markets[id]){
+      setMsg(v.name + '은(는) 이 상품을 지원하지 않습니다 — 지원 상품: ' + v.marketOrder.map(function(mid){ return v.markets[mid].label; }).join(', '), 'err');
+      return;
+    }
+    if (curMarketId() === id){ render(); return; }
+    s6mSet('market', id);
+    var notes = normalizeVenueSelection();
+    invalidateConfirm();
+    setMsg(notes.length ? notes.join(' · ') : '', '');
+    render();
+  }
+  function selectRadio(modeId, val){
+    if (modeId === 'orderType' && !orderAllowed(val)){
+      setMsg('허용 주문 방식이 아닙니다 — 이 상품은 ' + curMarketSpec().orders.map(orderLabel).join(' / ') + '만 허용합니다.', 'err');
+      return;
+    }
+    if (modeId === 'direction' && curMarketSpec().dirs.indexOf(val) < 0){
+      setMsg('허용 방향이 아닙니다 — ' + curVenue().name + ' · ' + curMarketSpec().label + '은(는) ' + curMarketSpec().dirs.map(dirLabel).join(' / ') + ' 방향만 허용합니다.', 'err');
+      return;
+    }
+    s6mSet(modeId, val);
+    invalidateConfirm();
+    if (modeId === 'stopMode' && sizingMode() === 'risk_pct'){ /* 기준 손절 안내만 바뀜 */ }
+    setMsg('');
+    render();
+  }
+  function toggleS6Bool(id, checked){
+    if (id === 'remainderTrailing' && !s6b('trailEnabled')){ s6bSet(id, false); render(); return; }
+    s6bSet(id, checked);
+    invalidateConfirm();
+    setMsg('');
+    render();
+  }
+  function tpFix(){
+    var t = tpValues();
+    /* 목표 수익률 순서를 어기면 유지, 비중 합계만 맞춤: 먼저 1·2차 비중을 유지하고 3차를 조정 */
+    var s1 = Math.round(s6f('tp1Size')), s2 = Math.round(s6f('tp2Size'));
+    if (s1 < 1) s1 = 1; if (s2 < 1) s2 = 1;
+    if (s1 + s2 >= 100){ s1 = 40; s2 = 30; }
+    var s3 = 100 - s1 - s2;
+    s6fSet('tp1Size', s1); s6fSet('tp2Size', s2); s6fSet('tp3Size', s3);
+    invalidateConfirm(); setMsg('TP 비중 합계를 100%로 맞췄습니다. (' + s1 + '% / ' + s2 + '% / ' + s3 + '%)', 'ok');
+    render();
+  }
+  function getJsonText(){
+    return JSON.stringify(buildConfig(), null, 2);
+  }
+  function outputBlockReason(){
+    if (!confirmFlag) return '아래 확인 체크박스를 먼저 선택해 주세요.';
+    var issues = step6Issues();
+    if (issues.length) return '먼저 오류를 해결해 주세요: ' + issues[0];
+    return '';
+  }
+  function selectJsonNode(){
+    try {
+      var pre = document.getElementById('bldJson');
+      if (!pre || !document.createRange || !window.getSelection) return false;
+      var range = document.createRange(); range.selectNodeContents(pre);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      return true;
+    } catch(e){ return false; }
+  }
+  function fallbackCopy(text){
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      ok = !!(document.execCommand && document.execCommand('copy'));
+      document.body.removeChild(ta);
+    } catch(e){}
+    if (ok){ setMsg('JSON을 클립보드에 복사했습니다. ✓', 'ok'); return true; }
+    // 인앱 화면(Android WebView·iPhone)처럼 클립보드 접근이 막힌 곳에서는 보이는 JSON을 선택해 두고 직접 복사 안내
+    var sel = selectJsonNode();
+    setMsg(sel ? '복사가 막혀 JSON을 선택했습니다. 길게 눌러 복사하세요.' : '복사가 막혔습니다. JSON을 길게 눌러 직접 복사하세요.', 'err');
+    return false;
+  }
+  function copyJson(){
+    var reason = outputBlockReason();
+    if (reason){ setMsg(reason, 'err'); return; }
+    fallbackCopy(getJsonText());
+  }
+  function downloadJson(){
+    var reason = outputBlockReason();
+    if (reason){ setMsg(reason, 'err'); return; }
+    var text = getJsonText();
+    var ex = curExchange(); var syms = curSymbols();
+    var name = 'coin-strategy-' + ex + '-' + (syms.length ? syms.join('-') : 'BTC') + '-' + curTf() + '.json';
+    try {
+      var blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch(e){} }, 500);
+      setMsg('JSON 파일을 내려받았습니다: ' + name, 'ok');
+    } catch(e){
+      try {
+        var a2 = document.createElement('a');
+        a2.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(text);
+        a2.download = name; document.body.appendChild(a2); a2.click(); document.body.removeChild(a2);
+        setMsg('JSON 파일을 내려받았습니다: ' + name, 'ok');
+      } catch(e2){ setMsg('다운로드가 막혔습니다. JSON을 복사해 저장하세요.', 'err'); }
+    }
+  }
+  function resetAll(){
+    try {
+      var keys = [];
+      if (typeof localStorage.length === 'number' && typeof localStorage.key === 'function'){
+        for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (k && k.indexOf(LS) === 0) keys.push(k); }
+      }
+      Object.keys(usedKeys).forEach(function(k){ keys.push(k); });
+      keys.forEach(function(k){ lsDel(k); });
+    } catch(e){}
+    confirmFlag = false;
+    /* 삭제 후에는 step·max 모두 기본값(1)으로 읽힌다 — 기본값 키를 다시 쓰지 않는다 */
+    setMsg('빌더를 초기화했습니다. Step 1부터 다시 선택하세요.', 'ok');
+    render();
+  }
+
+
+  async function runPaper(act){
+    var panel = document.getElementById('paperResult');
+    var reason = outputBlockReason();
+    if (reason){ panel.textContent = reason; return; }
+    if (location.protocol !== 'http:' || !['localhost','127.0.0.1'].includes(location.hostname)){
+      panel.textContent = '정적 기관 시연입니다. 개발 환경의 Paper 검증 서버에서만 모의 실행을 사용할 수 있습니다.';
+      return;
+    }
+    var seq = ++paperGeneration;
+    panel.textContent = '개발용 Paper 처리 중…';
+    try {
+      var config = buildConfig();
+      var payload = act === 'validate' ? config : {strategy:config, scenario:document.getElementById('paperScenario').value, seed:42, initial_krw:10000000};
+      var response = await fetch('/api/' + act, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload), credentials:'omit', redirect:'error'});
+      var result = await response.json();
+      if (seq !== paperGeneration || !panel.isConnected) return;
+      if (!result.ok){
+        panel.replaceChildren();
+        var list = document.createElement('ul');
+        (result.errors || ['처리 실패']).forEach(function(e){ var li=document.createElement('li'); li.textContent=e; list.append(li); });
+        panel.append(list); return;
+      }
+      panel.replaceChildren();
+      var title = document.createElement('strong');
+      title.textContent = act === 'validate' ? '스키마 검증 통과 · 실주문 없음' : '합성 시세 Paper 결과 · 실거래 성과 아님';
+      panel.append(title);
+      var labels = act === 'validate' ? {venue:'기관',asset_class:'자산군',direction:'방향',symbols:'종목',timeframe:'봉 주기',indicator:'지표',warnings:'주의'} : {symbol:'종목',trades:'청산 체결',net_pnl_krw:'순손익 (원)',return_pct:'수익률 (%)',fees_krw:'수수료 (원)',max_drawdown_pct:'최대낙폭 (%)',guards_fired:'가드 이벤트',initial_krw:'시작 자산 (원)',final_equity_krw:'종료 자산 (원)'};
+      var table = document.createElement('table'); table.className='paper-table';
+      Object.keys(labels).forEach(function(k){
+        var tr=table.insertRow(), th=document.createElement('th'); th.scope='row'; th.textContent=labels[k]; tr.append(th);
+        var td=tr.insertCell(), val=result.summary[k]; td.textContent=Array.isArray(val)?val.join(' · '):val == null?'—':String(val); td.className='num';
+      });
+      panel.append(table);
+      if (act === 'simulate'){
+        var vals=result.equity_curve, low=Math.min.apply(null,vals), high=Math.max.apply(null,vals), span=high-low||1;
+        var cap=document.createElement('p'); cap.textContent='모의 평가자산 곡선 (원) · '+low.toLocaleString()+' ~ '+high.toLocaleString(); panel.append(cap);
+        var svg=document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.setAttribute('viewBox','0 0 600 140'); svg.setAttribute('role','img'); svg.setAttribute('aria-label','합성 시세 모의 평가자산 곡선'); svg.classList.add('paper-chart');
+        var line=document.createElementNS(svg.namespaceURI,'polyline'); line.setAttribute('points',vals.map(function(v,i){return (10+i*580/Math.max(vals.length-1,1))+','+(130-(v-low)*120/span);}).join(' ')); line.setAttribute('fill','none'); line.setAttribute('stroke','currentColor'); line.setAttribute('stroke-width','2'); svg.append(line); panel.append(svg);
+        var note=document.createElement('p'); note.textContent='시장 데이터 없음 · seed '+result.seed+' · 편도 수수료 '+(result.summary.fee_rate*100)+'% (모의 가정) · 미제공 필터 데이터는 진입 보류'; panel.append(note);
+      }
+    } catch(e) {
+      if (seq === paperGeneration && panel.isConnected) panel.textContent='개발용 Paper 검증 서버에 연결하지 못했습니다. 정적 JSON 기능은 계속 이용할 수 있습니다.';
+    }
+  }
+
+  /* 이벤트 위임 */
+  function bindEvents(root){
+    root.addEventListener('click', function(ev){
+      var t = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
+      if (!t) return;
+      var act = t.getAttribute('data-act');
+      if (act === 'step'){ goStep(parseInt(t.getAttribute('data-step'), 10)); }
+      else if (act === 'prev'){ if (getStep() > 1) goStep(getStep() - 1); }
+      else if (act === 'next'){ validateAndNext(); }
+      else if (act === 'type'){ selectType(t.getAttribute('data-type')); }
+      else if (act === 'ind'){ selectIndicator(t.getAttribute('data-ind')); }
+      else if (act === 'mode'){ s('mode', t.getAttribute('data-mode')); invalidateConfirm(); setMsg(''); render(); }
+      else if (act === 's6radio'){ selectRadio(t.getAttribute('data-s6m'), t.getAttribute('data-val')); }
+      else if (act === 'exchange'){ setVenue(t.getAttribute('data-exchange')); }
+      else if (act === 'market'){ setMarket(t.getAttribute('data-market')); }
+      else if (act === 'tpFix'){ tpFix(); }
+      else if (act === 'copy'){ copyJson(); }
+      else if (act === 'download'){ downloadJson(); }
+      else if (act === 'validate' || act === 'simulate'){ runPaper(act); }
+      else if (act === 'reset'){ resetAll(); }
+    });
+    root.addEventListener('change', function(ev){
+      var el = ev.target; if (!el || !el.getAttribute) return;
+      if (el.hasAttribute('data-pchk')){ toggleParam(el.getAttribute('data-pchk'), el.checked); return; }
+      if (el.hasAttribute('data-fchk')){ toggleFilter(el.getAttribute('data-fchk'), el.checked); return; }
+      if (el.hasAttribute('data-sb')){ toggleS6Bool(el.getAttribute('data-sb'), el.checked); return; }
+      if (el.hasAttribute('data-sym')){
+        var sym = el.getAttribute('data-sym');
+        if (activeSymbolCodes().indexOf(sym) < 0){ el.checked = false; setMsg('이 상품에서 고를 수 있는 종목 예시가 아닙니다.', 'err'); return; }
+        s('sym_' + sym, el.checked ? '1' : '0');
+        if (curSymbols().length === 0){ s('sym_' + sym, '1'); el.checked = true; setMsg('종목은 최소 1개를 선택해야 합니다.', 'err'); return; }
+        invalidateConfirm(); setMsg(''); render(); return;
+      }
+      if (el.hasAttribute('data-s2type')){
+        var st = el.value; if (!typeObj(st)) { d('s2type'); d('s2ind'); } else { s('s2type', st); var old = curS2Ind(); if (!old || IND[old].type !== st){ s('s2ind', emptyIndForType(st)); } }
+        invalidateConfirm(); setMsg(''); render(); return;
+      }
+      if (el.hasAttribute('data-s2ind')){ s('s2ind', el.value); invalidateConfirm(); setMsg(''); render(); return; }
+      if (el.hasAttribute('data-tf')){
+        var v = el.value;
+        if (v === ''){ d('tf_manual'); d('tf'); } else { s('tf_manual', '1'); s('tf', v); }
+        invalidateConfirm(); setMsg(''); render(); return;
+      }
+      if (el.hasAttribute('data-s6sel')){ s6mSet(el.getAttribute('data-s6sel'), el.value); invalidateConfirm(); setMsg(''); render(); return; }
+      if (el.hasAttribute('data-fday')){
+        var i = parseInt(el.getAttribute('data-fday'), 10); s('fday_' + i, el.checked ? '1' : '0'); invalidateConfirm();
+        var panel = document.getElementById('bldPanel');
+        if (getStep() === 5) updateStep5Live(panel); else if (getStep() === 6) updateStep6Live(panel);
+        return;
+      }
+      if (el.id === 'paperScenario'){ clearPaper(); return; }
+      if (el.hasAttribute('data-confirm')){
+        clearPaper();
+        confirmFlag = el.checked;
+        var panel = document.getElementById('bldPanel');
+        if (getStep() === 6){
+          /* 체크박스 라벨 상태 갱신 */
+          var lab = el.closest ? el.closest('.bld-check') : null;
+          if (lab){ lab.classList.toggle('on', confirmFlag); var sm = lab.querySelector('small'); if (sm) sm.textContent = confirmFlag ? '확인됨 — 아래 JSON 미리보기와 복사·다운로드가 열렸습니다.' : '이 체크박스를 선택해야 JSON 복사·다운로드가 열립니다. 설정을 바꾸면 다시 확인받습니다.'; }
+          updateStep6Live(panel);
+        }
+        return;
+      }
+      /* select params / filters handled on change */
+      if (el.hasAttribute('data-pval')){
+        var id = curInd(), p = paramOf(id, el.getAttribute('data-pval')); if (!p) return;
+        pSetVal(id, p, 'pval_', el.value); invalidateConfirm();
+        var step = getStep(); if (step === 4) updateParamFieldPreview(document.getElementById('bldPanel'), id, 'pval_', activeKeys(id));
+        return;
+      }
+      if (el.hasAttribute('data-s2pval')){
+        var s2 = curS2Ind(), p2 = paramOf(s2, el.getAttribute('data-s2pval')); if (!p2) return;
+        s2SetVal(s2, p2, el.value); invalidateConfirm(); updateStep5Live(document.getElementById('bldPanel')); return;
+      }
+      if (el.hasAttribute('data-fval')){
+        var fid = el.getAttribute('data-fid'), fk = el.getAttribute('data-fval'); var f = filterObj(fid); if (!f) return;
+        var pf = filterParamOf(f, fk); if (!pf) return; fSetVal(f, pf, el.value); invalidateConfirm();
+        if (getStep() === 5) updateStep5Live(document.getElementById('bldPanel')); else updateStep6Live(document.getElementById('bldPanel'));
+        return;
+      }
+      if (el.hasAttribute('data-wprim')){ s('wprimary', el.value); invalidateConfirm(); updateStep5Live(document.getElementById('bldPanel')); return; }
+      if (el.hasAttribute('data-wthr')){ s('wthr', el.value); invalidateConfirm(); updateStep5Live(document.getElementById('bldPanel')); return; }
+      if (el.hasAttribute('data-s6')){ /* change fired on blur for number: clamp */ finishS6Field(el); return; }
+    });
+    root.addEventListener('input', function(ev){
+      var el = ev.target; if (!el || !el.getAttribute) return;
+      if (el.hasAttribute('data-pval')){
+        var id = curInd(), p = paramOf(id, el.getAttribute('data-pval')); if (!p) return;
+        if (p.type === 'number'){ if (el.value === '') return; pSetVal(id, p, 'pval_', el.value); invalidateConfirm(); updateParamFieldPreview(document.getElementById('bldPanel'), id, 'pval_', activeKeys(id)); }
+        return;
+      }
+      if (el.hasAttribute('data-s2pval')){
+        var s2 = curS2Ind(), p2 = paramOf(s2, el.getAttribute('data-s2pval')); if (!p2) return;
+        if (el.value === '') return; s2SetVal(s2, p2, el.value); invalidateConfirm(); updateStep5Live(document.getElementById('bldPanel')); return;
+      }
+      if (el.hasAttribute('data-fval')){
+        var fid = el.getAttribute('data-fid'), fk = el.getAttribute('data-fval'); var f = filterObj(fid); if (!f) return;
+        var pf = filterParamOf(f, fk); if (!pf || pf.type === 'select') return; if (el.value === '') return;
+        fSetVal(f, pf, el.value); invalidateConfirm();
+        if (getStep() === 5) updateStep5Live(document.getElementById('bldPanel')); else updateStep6Live(document.getElementById('bldPanel'));
+        return;
+      }
+      if (el.hasAttribute('data-wprim')){ if (el.value === '') return; s('wprimary', el.value); invalidateConfirm(); updateStep5Live(document.getElementById('bldPanel')); return; }
+      if (el.hasAttribute('data-wthr')){ if (el.value === '') return; s('wthr', el.value); invalidateConfirm(); updateStep5Live(document.getElementById('bldPanel')); return; }
+      if (el.hasAttribute('data-s6')){
+        var sid = el.getAttribute('data-s6'); if (el.value === '') return;
+        s6fSet(sid, el.value); invalidateConfirm();
+        updateStep6Live(document.getElementById('bldPanel')); return;
+      }
+    });
+    root.addEventListener('focusout', function(ev){
+      var el = ev.target; if (!el || !el.getAttribute) return;
+      if (el.hasAttribute('data-pval')){
+        var id = curInd(), p = paramOf(id, el.getAttribute('data-pval')); if (!p || p.type !== 'number') return;
+        var cl = clampField(p, pRawVal(id, p, 'pval_'), p.def); pSetVal(id, p, 'pval_', cl);
+        el.value = fnum(cl); invalidateConfirm(); updateParamFieldPreview(document.getElementById('bldPanel'), id, 'pval_', activeKeys(id)); return;
+      }
+      if (el.hasAttribute('data-s2pval')){
+        var s2 = curS2Ind(), p2 = paramOf(s2, el.getAttribute('data-s2pval')); if (!p2) return;
+        var cl2 = clampField(p2, s2Val(s2, p2), p2.def); s2SetVal(s2, p2, cl2); el.value = fnum(cl2); invalidateConfirm(); updateStep5Live(document.getElementById('bldPanel')); return;
+      }
+      if (el.hasAttribute('data-fval')){
+        var fid = el.getAttribute('data-fid'), fk = el.getAttribute('data-fval'); var f = filterObj(fid); if (!f) return;
+        var pf = filterParamOf(f, fk); if (!pf || pf.type !== 'number') return;
+        var clf = clampField(pf, fVal(f, pf), pf.def); fSetVal(f, pf, clf); el.value = fnum(clf); invalidateConfirm();
+        if (getStep() === 5) updateStep5Live(document.getElementById('bldPanel')); else updateStep6Live(document.getElementById('bldPanel')); return;
+      }
+      if (el.hasAttribute('data-wprim')){
+        var wp = Math.max(1, Math.min(99, Math.round(num(el.value) || 60))); s('wprimary', wp); el.value = wp; invalidateConfirm(); updateStep5Live(document.getElementById('bldPanel')); return;
+      }
+      if (el.hasAttribute('data-wthr')){
+        var th = Math.max(1, Math.min(100, Math.round(num(el.value) || 60))); s('wthr', th); el.value = th; invalidateConfirm(); updateStep5Live(document.getElementById('bldPanel')); return;
+      }
+      if (el.hasAttribute('data-s6')){ finishS6Field(el); return; }
+    });
+  }
+  function finishS6Field(el){
+    var fid = el.getAttribute('data-s6'); var f = S6F[fid]; if (!f) return;
+    var cl = clampField(f, s6f(fid), f.def); s6fSet(fid, cl); el.value = fnum(cl); invalidateConfirm();
+    updateStep6Live(document.getElementById('bldPanel'));
+  }
+
+  /* ============================================================
+     공개 API (검증 · 테스트용)
+     ============================================================ */
+  function boot(){
+    var root = document.getElementById('bldApp');
+    confirmFlag = false;
+    if (root){
+      bindEvents(root);
+      /* 저장된 step·max·기관/상품/방향/주문/종목 정리 */
+      if (getStep() > getMax()) setStep(getMax());
+      normalizeVenueSelection();
+      render();
+    }
+  }
+  var api = {
+    version: VER,
+    types: TYPES, inds: IND, indOrder: IND_ORDER, filters: FILTERS, s6f: S6F, exchanges: EXCHANGES,
+    venues: EXCHANGES, venueOrder: VENUE_ORDER,
+    venueIds: VENUE_ORDER.slice(),
+    state: function(){
+      return {
+        step: getStep(), maxStep: getMax(), type: curType(), indicator: curInd(), mode: curMode(),
+        s2type: curS2Type(), s2ind: curS2Ind(), confirmed: confirmFlag,
+        exchange: curExchange(), venue: curExchange(), venueName: curVenue().name,
+        market: curMarketId(), marketLabel: curMarketSpec().label,
+        direction: curDirection(), allowedDirections: curMarketSpec().dirs.slice(),
+        orderType: curOrder(), allowedOrderTypes: curMarketSpec().orders.slice(),
+        symbols: curSymbols(), symbolExamples: activeSymbolCodes(), timeframe: curTf(),
+        activeParams: curInd() ? activeKeys(curInd()) : []
+      };
+    },
+    step1Issues: step1Issues, step2Issues: step2Issues, step3Issues: step3Issues, step4Issues: step4Issues, step5Issues: step5Issues, step6Issues: step6Issues, step6Warnings: step6Warnings,
+    buildConfig: function(){ return buildConfig(); },
+    summaryHTML: function(){ return summaryHTML(); },
+    selectType: function(id){ selectType(id); },
+    selectIndicator: function(id){ selectIndicator(id); },
+    toggleParam: function(k, on){ toggleParam(k, !!on); },
+    toggleFilter: function(id, on){ toggleFilter(id, !!on); },
+    setParamValue: function(indId, key, val){ var p = paramOf(indId, key); if (p) pSetVal(indId, p, 'pval_', val); invalidateConfirm(); },
+    setS2: function(type, ind){ s('s2type', type || ''); s('s2ind', ind || ''); invalidateConfirm(); },
+    setMode: function(m){ s('mode', m); invalidateConfirm(); },
+    setWeights: function(wp, th){ if (wp !== undefined) s('wprimary', wp); if (th !== undefined) s('wthr', th); invalidateConfirm(); },
+    setFilterValue: function(fid, key, val){ var f = filterObj(fid); if (!f) return; var p = filterParamOf(f, key); if (p) fSetVal(f, p, val); invalidateConfirm(); },
+    setDay: function(i, on){ s('fday_' + i, on ? '1' : '0'); },
+    setS6Field: function(fid, val){ if (S6F[fid]){ s6fSet(fid, val); invalidateConfirm(); } },
+    setS6Bool: function(id, on){ if (S6B[id]) s6bSet(id, on); invalidateConfirm(); },
+    setS6Mode: function(id, val){ s6mSet(id, val); invalidateConfirm(); },
+    setExchange: function(id){ setVenue(id); },
+    setVenue: function(id){ setVenue(id); },
+    setMarket: function(id){ setMarket(id); },
+    setDirection: function(d){ selectRadio('direction', d); },
+    setOrderType: function(o){ selectRadio('orderType', o); },
+    setSymbol: function(sym, on){
+      if (on && activeSymbolCodes().indexOf(sym) < 0) return;
+      s('sym_' + sym, on ? '1' : '0');
+      if (curSymbols().length === 0) s('sym_' + sym, '1');
+      invalidateConfirm();
+    },
+    setTimeframe: function(tf, manual){ if (tf){ s('tf_manual', manual ? '1' : '0'); s('tf', tf); } else { d('tf_manual'); d('tf'); } invalidateConfirm(); },
+    confirm: function(on){ confirmFlag = !!on; },
+    tpSum: tpSum, tpSumValid: tpSumValid, tpOrderValid: tpOrderValid, tpFix: tpFix,
+    next: validateAndNext, goStep: goStep, reset: resetAll, render: render,
+    _storageKeyPrefix: LS
+  };
+  if (typeof window !== 'undefined') window.CoinStrategyBuilder = api;
+  if (window.self === window.top) document.getElementById("demo-links")?.removeAttribute("hidden");
+  if (window.parent !== window && typeof ResizeObserver !== 'undefined'){
+    new ResizeObserver(function(){
+      window.parent.postMessage({type:'clickquant:height',height:Math.ceil(document.querySelector('.demo-wrap').getBoundingClientRect().bottom + 40)}, location.protocol === 'file:' ? '*' : location.origin);
+    }).observe(document.querySelector('.demo-wrap'));
+  }
+
+  if (typeof document !== 'undefined'){
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  }
+})();
+
+</script>
+</body>
+</html>
