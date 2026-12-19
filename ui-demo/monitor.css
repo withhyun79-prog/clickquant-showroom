@@ -294,3 +294,27 @@ th+th,td+td{border-left:1px solid var(--line)}
   #tape td:before{display:none}
   #tape td:not(:first-child){text-align:right}
 }
+
+/* 기관과 시장은 같은 줄에서 선택한다. */
+#venueBar{display:flex;gap:5px;align-items:center}
+#venueBar select{font:600 12px var(--font-ui);border:1px solid var(--line-strong);border-radius:var(--r-xs);background:var(--surface);color:var(--text);padding:5px}
+#venueBar select:disabled{opacity:1;color:var(--accent)}
+#venueBar [hidden]{display:none}
+#rules{font-variant-numeric:tabular-nums}
+@media(max-width:1360px){
+  nav{margin-left:4px;gap:12px}
+  header .wrap{gap:6px}
+}
+@media(min-width:701px) and (max-width:1140px){
+  header time,nav b{display:none}
+  header .wrap{height:auto;flex-wrap:wrap;padding:6px 0}
+}
+@media(max-width:700px){
+  #venueBar{order:1}
+  #venueBar select{height:32px}
+  #paper{font-size:11px}
+}
+#mobileRules{display:none}
+@media(max-width:700px){
+  #mobileRules{display:block;order:4;width:100%;font-size:11px}
+}

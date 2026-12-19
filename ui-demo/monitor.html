@@ -13,6 +13,12 @@
 <header><div class="wrap bar">
   <a class="brand" href="../site/index.html"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" d="M1 14h6v12H1zM11 7h6v19h-6zM21 1h6v25h-6z"/></svg>클릭퀀트</a>
   <nav><a href="../site/index.html">쇼룸</a><a href="../site/pitch.html">임원 제안서</a><a href="click-strategy-builder-demo.html">전략 빌더</a><b aria-current="page">트레이딩 데스크</b></nav>
+  <div id="venueBar">
+    <select id="venue" aria-label="기관 선택"></select>
+    <span class="cs-badge" id="fixedVenue" hidden></span>
+    <select id="market" aria-label="시장 선택"></select>
+  </div>
+  <small id="mobileRules"></small>
   <button id="openAudit" aria-haspopup="dialog" aria-controls="auditDrawer">🔒 감사 로그 · <span id="integrity"></span></button>
   <time id="time"></time><span class="cs-badge" id="paper">● PAPER 시연 데이터</span>
 </div></header>
@@ -27,7 +33,7 @@
     <div class="left">
 
       <section id="chart">
-        <div class="bar"><h2>평가자산 추이 <small>모의 장중 · 원</small></h2><span id="return"></span></div>
+        <div class="bar"><h2>평가자산 추이 <small id="chartUnit">모의 장중 · 원</small></h2><span id="return"></span></div>
         <div class="plots">
           <svg id="curve" role="img" aria-label="모의 장중 평가자산 곡선"></svg>
           <div id="days"><b>일간 손익</b><small>최근 7회 · 모의</small><svg id="bars" role="img" aria-label="7거래일 손익"></svg></div>
@@ -107,7 +113,7 @@
       </section>
     </aside>
   </div>
-  <footer>화이트방식 · 실계좌 미연동 · 실주문 없음 · 고정 시세와 가상 잔량 · 전량 체결 가정 · 수수료·세금 0원 · 한 시연 세션을 하루로 계산</footer>
+  <footer id="rules">화이트방식 · 실계좌 미연동 · 실주문 없음 · 고정 시세와 가상 잔량 · 전량 체결 가정 · 수수료·세금 0원 · 한 시연 세션을 하루로 계산</footer>
 </main>
 <dialog id="modal" aria-labelledby="question">
   <form method="dialog" id="action">
@@ -122,6 +128,7 @@
   <div class="bar"><h2>스피드 주문 설정</h2><button type="button" popovertarget="prefs">닫기</button></div>
   <p>Space 현재가 중앙 정렬 · Esc 선택 종목 미체결 취소 · F 호가고정</p>
   <p>호가의 점은 최근 체결가, 잔량 옆 ± 숫자는 직전 대비 증감입니다. 주문 칩을 다른 호가로 끌면 정정됩니다.</p>
+  <label>단일 기관 고정(납품 모드)<input id="singleVenue" type="checkbox"></label>
   <label>기본 수량<input id="defaultQty" type="number" min="1" required></label>
   <label>주문 방식<select id="ask"><option value="0">원클릭</option><option value="1">주문확인</option></select></label>
   <label>호가고정 · 잔량 갱신 정지<input type="checkbox" id="fixed"></label>
