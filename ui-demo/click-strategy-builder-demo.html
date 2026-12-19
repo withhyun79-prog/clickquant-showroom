@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko" data-wide>
 <head>
+<meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
 <title>클릭퀀트 (ClickQuant) — 전략 빌더 데모</title>
 <link rel="stylesheet" href="../design/tokens.css">
 <style>
@@ -730,15 +730,15 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     remainderTrailing: { label: '잔량 트레일링 연동', def: true }
   };
   /* ── 8곳 통합 선택기: 증권사 5곳(연결 준비용 명세) + 국내 코인 3사 ──
-     근거: work/api-quant-suite/adapters/{dbsec,kis,yuanta,kyobo_api,kyobo_openapi,kiwoom,kiwoom_ocx}.py
+     근거: 증권사 5곳·코인 3사 연동 어댑터 명세
        · markets / supports_short 클래스 선언, 진입·익절 시장가 구조적 차단(MARKET_FORBIDDEN_REASONS),
-         README 지원 시장 매트릭스(2026-12-18). 수수료율은 어댑터에 없어 증권사 계약 조건으로 둔다. */
+         지원 시장 매트릭스(2026-12-18). 수수료율은 연동 어댑터에 없어 증권사 계약 조건으로 둔다. */
   var VENUE_ORDER = ['dbsec','kis','yuanta','kyobo','kiwoom','upbit','bithumb','coinone'];
   var EXCHANGES = {
     dbsec: {
       id: 'dbsec', group: '증권사', name: 'DB증권',
       summary: '국내주식 · 해외주식(미국) · 국내파생 · 해외파생',
-      transport: 'REST OpenAPI · adapters/dbsec.py (국내주식 CSPAT00600 · 미국주식 CAZCT00100 · 국내선물옵션 · 해외선물옵션 ph700101o)',
+      transport: 'REST OpenAPI · 연동 어댑터 (국내주식 CSPAT00600 · 미국주식 CAZCT00100 · 국내선물옵션 · 해외선물옵션 ph700101o)',
       fee: '수수료: 증권사 계약 조건 확인', feeNote: '위탁·거래 수수료 및 거래세는 증권사 계약 조건에 따름(어댑터 실스펙에 수수료율 없음)',
       note: 'REST 실경로 · 진입·익절 시장가는 어댑터가 구조적으로 차단합니다. 해외파생은 운영 전용(모의투자 미지원)이며 GTS [1761] API 시세(유료) 신청이 필요합니다.',
       marketOrder: ['kr_stock','us_stock','kr_deriv','ov_deriv'],
@@ -760,7 +760,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     kis: {
       id: 'kis', group: '증권사', name: '한국투자증권',
       summary: '국내주식 · 해외주식(미국) · 국내파생 · 해외파생',
-      transport: 'REST OpenAPI · adapters/kis.py (국내·미국주식 · 국내선물옵션 TTTO… · 해외선물옵션 OTFM…)',
+      transport: 'REST OpenAPI · 연동 어댑터 (국내·미국주식 · 국내선물옵션 TTTO… · 해외선물옵션 OTFM…)',
       fee: '수수료: 증권사 계약 조건 확인', feeNote: '위탁·거래 수수료 및 거래세는 증권사 계약 조건에 따름(어댑터 실스펙에 수수료율 없음)',
       note: 'REST 실경로 · 어댑터 supports_short=False 로 선언되어 숏 방향을 허용하지 않습니다. 진입·익절 시장가는 구조적으로 차단(지정가만)이며 미국주식 매수에는 시장가 주문 자체가 없습니다.',
       marketOrder: ['kr_stock','us_stock','kr_deriv','ov_deriv'],
@@ -782,7 +782,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     yuanta: {
       id: 'yuanta', group: '증권사', name: '유안타증권',
       summary: '국내주식 · 해외주식(미국·대만) · 국내파생 · 해외파생',
-      transport: 'COM 브리지 + 모의 FEP · adapters/yuanta.py (국내주식 · 해외주식[미국·대만] · 국내선물옵션 · 해외선물옵션[CME/EUREX])',
+      transport: 'COM 브리지 + 모의 FEP · 연동 어댑터 (국내주식 · 해외주식[미국·대만] · 국내선물옵션 · 해외선물옵션[CME/EUREX])',
       fee: '수수료: 증권사 계약 조건 확인', feeNote: '위탁·거래 수수료 및 거래세는 증권사 계약 조건에 따름(어댑터 실스펙에 수수료율 없음)',
       note: 'COM(YuantaCOM.dll) 기반 · 해외주식은 공식 Open API 지원 상품(미국·대만)이나 주식 채널 스텁(모의·프로파일) 경로라 규격 전에는 추측 전송하지 않습니다. 지정가만(시장가 2차 차단).',
       marketOrder: ['kr_stock','us_stock','kr_deriv','ov_deriv'],
@@ -804,7 +804,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     kyobo: {
       id: 'kyobo', group: '증권사', name: '교보증권',
       summary: '국내주식 · 국내파생 · 해외파생 (해외주식 미지원)',
-      transport: 'X-MINI FEP / 일반 OpenAPI 프로파일 · adapters/kyobo_api.py · kyobo_openapi.py (해외파생은 국제선물부 프리캡 모의 경로)',
+      transport: 'X-MINI FEP / 일반 OpenAPI 프로파일 · 연동 어댑터 (해외파생은 국제선물부 프리캡 모의 경로)',
       fee: '수수료: 증권사 계약 조건 확인', feeNote: '위탁·거래 수수료 및 거래세는 증권사 계약 조건에 따름(어댑터 실스펙에 수수료율 없음)',
       note: 'X-MINI 주문 전문 146B(FEP 소켓) / 일반 OpenAPI 프로파일 경로. 미국주식·해외주식은 미지원(MarketNotSupported)이라 상품 목록에서 제외됩니다. 지정가만(시장가 2차 차단).',
       marketOrder: ['kr_stock','kr_deriv','ov_deriv'],
@@ -823,7 +823,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     kiwoom: {
       id: 'kiwoom', group: '증권사', name: '키움증권',
       summary: '국내주식 · 해외주식(미국) · 국내파생',
-      transport: 'REST(국내·미국주식, adapters/kiwoom.py) + Windows OCX 사이드카(국내선물옵션 OpenAPI+ 8710 · 해외선물옵션 OpenAPI-W 8711, adapters/kiwoom_ocx.py)',
+      transport: 'REST(국내·미국주식, 연동 어댑터) + Windows OCX 사이드카(국내선물옵션 OpenAPI+ 8710 · 해외선물옵션 OpenAPI-W 8711, 연동 어댑터)',
       fee: '수수료: 증권사 계약 조건 확인', feeNote: '위탁·거래 수수료 및 거래세는 증권사 계약 조건에 따름(어댑터 실스펙에 수수료율 없음)',
       note: 'REST에는 국내주식·미국주식(+ETF/ETN/ELW·금현물)만 있어, 국내파생·해외파생은 Windows 32비트 OCX 사이드카 경로입니다(지정가 전용). 토큰은 발급 IP와 요청 IP가 같아야 합니다(오류 8010).',
       marketOrder: ['kr_stock','us_stock','kr_deriv'],
@@ -1722,7 +1722,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     }).join('');
     var orderOpts = mkt.orders.map(function(o){ return [o, orderLabel(o)]; });
     var orderSeg = radioButtonsHTML('data-s6m="orderType"', orderOpts, order);
-    var orderGuardNote = mkt.orders.indexOf('market') < 0 ? '<div class="bld-note">진입·익절 <b>시장가 주문은 api-quant-suite 어댑터에서 구조적으로 차단</b>되어 지정가만 허용됩니다.</div>' : '';
+    var orderGuardNote = mkt.orders.indexOf('market') < 0 ? '<div class="bld-note">진입·익절 <b>시장가 주문은 연동 어댑터에서 구조적으로 차단</b>되어 지정가만 허용됩니다.</div>' : '';
     var symChips = activeSymbolExamples().map(function(sym){
       return '<label class="bld-chip"><input type="checkbox" data-sym="' + esc(sym.code) + '"' + (symbolOn(sym.code) ? ' checked' : '') + '><span>' + esc(sym.label) + '</span></label>';
     }).join('');
