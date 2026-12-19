@@ -351,3 +351,45 @@ th+th,td+td{border-left:1px solid var(--line)}
 @media(prefers-reduced-motion:no-preference){
   #orderPanel,#orderPanel #submit{transition:background-color .16s,border-color .16s}
 }
+
+/* DOM 가격대별 거래량과 주문 상태 */
+#chart [hidden]{display:none}
+#views{gap:0}
+#views button{font-size:12px;padding:3px 7px}
+#instrumentChart{display:grid;grid-template-rows:auto minmax(0,1fr);flex:1;min-height:0;padding:4px 8px}
+#instrumentChart .bar{gap:4px;justify-content:flex-end}
+#instrumentChart button{font-size:11px;padding:2px 6px}
+#chartName{margin-right:auto;font-size:12px}
+#candles{display:block;width:100%;height:100%;min-height:0}
+#grid{--count:8fr;--svp:8fr;min-width:0}
+#grid .line{grid-template-columns:var(--svp) 12fr var(--count) 16fr 24fr 16fr var(--count) 12fr}
+#grid.no-counts{--count:0px}
+#grid.no-counts .line>:nth-child(3),#grid.no-counts .line>:nth-child(7),
+#grid.no-svp .line>:first-child{visibility:hidden}
+#grid.no-svp{--svp:0px}
+#grid.no-pull [data-change]{color:transparent}
+.profile{background:linear-gradient(to left,var(--info) var(--volume),var(--surface) 0)}
+#grid .line.poc{box-shadow:inset 0 -1px var(--danger)}
+#grid .poc .profile{background:var(--danger)}
+#grid .poc b{box-shadow:inset 0 -2px var(--danger)}
+#grid .vwap b{border-top:2px solid var(--info)}
+#grid .previous .profile{outline:1px dashed var(--text);outline-offset:-1px}
+#speed .line .whale{background:var(--accent-soft)!important;color:var(--text);font-weight:900;outline:1px solid var(--accent);outline-offset:-1px}
+#grid .noted:after{content:"◆";position:absolute;right:0;top:0;font-size:8px;color:var(--danger)}
+#grid .queue{color:inherit;font-size:9px;line-height:9px}
+#grid .pending{font-size:10px;line-height:9px}
+#grid .columns span{font-size:9px}
+#grid .line [data-price]{font-size:10px}
+#speed #atm[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+#prefs{max-height:90dvh;overflow:auto;width:min(430px,94vw)}
+#prefs fieldset{border:1px solid var(--line-strong);margin:12px 0}
+#prefs label{margin:6px 0}
+#prefs #presets,#prefs #keys{width:155px;font-size:13px}
+#columns{display:flex;flex-wrap:wrap;gap:8px}
+#prefs>button{position:sticky;bottom:0;width:100%;background:var(--accent);color:var(--surface)}
+@media(max-width:700px){
+  #chartUnit{display:none}
+  #views button{font-size:11px;padding:3px}
+  #chart>.bar{padding-inline:5px;gap:2px}
+  #return{font-size:11px}
+}
