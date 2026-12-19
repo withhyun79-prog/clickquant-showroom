@@ -33,23 +33,25 @@ main.wrap{display:grid;grid-template-rows:60px minmax(0,1fr) clamp(145px,19vh,23
 #notice{position:fixed;bottom:8px;left:12px;z-index:3;max-width:94%;background:var(--surface);box-shadow:var(--shadow-pop);margin:0}
 #notice:not(:empty){padding:6px;border:1px solid var(--danger)}
 #desk,.left,aside,.plots,.pair,#ticker{display:grid;gap:7px;min-width:0;min-height:0}
-#desk{grid-template-columns:minmax(0,1fr) clamp(325px,26vw,440px)}
-.left{grid-template-rows:52px minmax(140px,1.45fr) minmax(134px,1fr) minmax(90px,.82fr)}
-aside{grid-template-rows:1fr auto}
-section{display:flex;flex-direction:column}
+#desk{grid-template-columns:minmax(0,1fr) clamp(290px,24vw,410px)}
+.left{grid-template-rows:52px minmax(140px,1.45fr) minmax(134px,1fr) minmax(90px,.82fr);overflow:hidden}
+aside{grid-template-rows:1fr auto;overflow:hidden}
+section{display:flex;flex-direction:column;overflow:hidden}
 section>.bar{padding:6px 12px;border-bottom:1px solid var(--line);min-height:32px}
 h2{margin:0;font-size:14px;letter-spacing:-.02em}
 h2 small{margin-left:8px}
-#ticker{grid-template-columns:repeat(6,1fr);gap:0}
-#ticker button{background:transparent;display:grid;grid-template-columns:auto auto;align-items:center;text-align:left;border:1px solid transparent;border-right-color:var(--line);border-radius:var(--r-xs);padding:3px 12px}
+#ticker{grid-template-columns:repeat(6,minmax(0,1fr));gap:0;overflow:hidden}
+#ticker button{background:transparent;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;border:1px solid transparent;border-right-color:var(--line);border-radius:var(--r-xs);padding:3px 8px;min-width:0;overflow:hidden}
 #ticker button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
 #ticker b{grid-column:span 2;font-size:12px}
 #ticker strong{font-size:16px}
 #ticker span{text-align:right;font-size:12px}
-.plots{grid-template-columns:3fr 1fr;flex:1;padding:6px 12px}
-.plots svg{width:100%;height:100%;min-height:0;display:block}
-#days{border-left:1px solid var(--line);padding-left:12px;display:grid;grid-template-rows:auto 1fr;grid-template-columns:1fr auto;min-height:0}
-#bars{grid-column:span 2}
+.plots{grid-template-columns:minmax(0,2.7fr) minmax(150px,1fr);gap:10px;flex:1;padding:6px 12px;overflow:hidden}
+.plots>*{min-width:0;min-height:0;overflow:hidden}
+.plots svg{width:100%;height:100%;min-width:0;min-height:0;display:block}
+#days{border-left:1px solid var(--line);padding-left:10px;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;min-width:0;min-height:0;overflow:hidden}
+#days b,#days small{white-space:nowrap}
+#bars{grid-column:span 2;min-width:0;min-height:0}
 .scroll{overflow:auto;min-height:0}
 table{width:100%;border-collapse:collapse;text-align:right;font-size:12px}
 td,th{padding:4px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -67,7 +69,7 @@ tbody tr:hover{background:var(--accent-soft-2)}
 #balance{display:grid;grid-template-columns:repeat(4,1fr);padding:10px;gap:10px}
 #balance b{display:block;font-size:15px}
 ol{margin:0;list-style:none;padding:0 12px;font-size:12px}
-li{display:grid;grid-template-columns:64px 50px 1fr auto;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+li{display:grid;grid-template-columns:72px 44px minmax(0,1fr) auto;gap:8px;border-bottom:1px solid var(--line);padding:4px 0;align-items:center}
 code,time{font:12px var(--font-num);color:var(--quiet)}
 #quote,#amount{font-size:16px;font-weight:750}
 #buying,#integrity{font-size:12px;color:var(--accent)}
@@ -95,6 +97,13 @@ dialog{background:var(--surface);color:var(--text);width:min(460px,94%);border:1
 dialog::backdrop{background:var(--navy-1000);opacity:.7}
 dialog .bar{margin-top:14px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto}
+@media(max-width:1360px){
+  #metrics>div{padding:0 9px}
+  #metrics strong{font-size:clamp(14px,1.2vw,18px)}
+  #ticker button{padding:3px 6px}
+  #ticker strong{font-size:14px}
+  td,th{padding:4px 6px}
+}
 @media(max-width:1100px){
   #metrics>div{padding:0 7px}
   #ticker button{padding:3px}
