@@ -45,7 +45,9 @@ nav a:hover{color:var(--accent)}
 figcaption{padding:var(--sp-3) var(--sp-4)}
 .hero-notice{grid-column:1/-1;color:var(--quiet);font-size:var(--fs-small)}
 .section{border-top:1px solid var(--line);padding-block:var(--sp-8)}
-.section-heading{display:flex;justify-content:space-between;align-items:end;gap:var(--sp-4);margin-bottom:var(--sp-5)}
+.section-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:var(--sp-4);margin-bottom:var(--sp-5)}
+.section-heading>div{flex:1 1 320px;min-width:0}
+.section-heading>.cs-btn{flex-shrink:0;white-space:nowrap}
 .section-heading p{margin-top:var(--sp-2)}
 iframe{width:100%;display:block;height:620px;min-height:500px;background:var(--bg);border:1px solid var(--line)}
 .steps{margin:var(--sp-5) 0 0;padding:0;list-style:none;counter-reset:steps;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-4)}
