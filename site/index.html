@@ -102,6 +102,15 @@
     <article class="cs-card feature"><span class="cs-badge cs-badge--quiet">사업자 체계 · 추진 예정</span><h3>법인·배상책임보험</h3><p>서비스 확대 시 법인 운영 및 전문 배상책임보험의 보장 범위·한도·제외 조건을 검토합니다. 현재 법인 전환 또는 보험 가입이 완료되었다는 의미는 아닙니다.</p></article>
   </div>
   <div class="security-principles cs-card"><h3>보안 3원칙</h3><ul class="guard-list"><li>API 키 미보관 · 기관 자격증명은 파트너사 관리 (브라우저·클릭퀀트 외부 서버 전송 금지)</li><li>출금 물리 차단 · 출금 메서드 미구현 · 허용 경로만 사용</li><li>전략·주문·보유 데이터는 파트너 통제 영역 내 처리 · 외부 전송 기본 OFF</li></ul><p class="micro">기존 MVP의 허용 경로·출금 기능 미구현 및 모의 검증을 기반으로 한 운영 설계입니다. 실제 기관 권한 분리와 주문 위험 통제는 PoC 이후 별도 검증합니다.</p></div>
+  <div class="section-heading security-arch-heading"><div><h2>보안·지식재산 아키텍처 기준</h2><p>고객 자격증명과 핵심 전략 자산을 파트너의 기존 환경과 분리해 지키기 위한 다섯 가지 설계 기준입니다.</p></div></div>
+  <div class="security-grid">
+    <article class="cs-card feature"><span class="cs-badge cs-badge--quiet">격리 · 아키텍처</span><h3>별도 서브도메인 연동</h3><p>기존 홈페이지·HTS 본체와 분리된 전용 서브도메인(예: quant.파트너사.co.kr)에서 독립 운영합니다. 본체 거래 환경과 격리되어 도입과 업데이트가 간단하고, 기존 서비스에는 영향을 주지 않습니다.</p><small>별도 메뉴 · 전용 창</small></article>
+    <article class="cs-card feature"><span class="cs-badge cs-badge--quiet">코어 보호 · 배포</span><h3>블랙박스 코어 분리 · 컴파일 패키지</h3><p>전략 엔진의 핵심 신호·판단 로직은 별도의 보호된 코어로 분리해 컴파일 패키지 형태로 제공합니다. 파트너 서버와 분리된 블랙박스 컨테이너 또는 전용 API 호출 방식으로 설계해 핵심 로직을 안전하게 보호합니다.</p><small>보호 코어 · 컴파일 패키지</small></article>
+    <article class="cs-card feature"><span class="cs-badge cs-badge--quiet">전송·저장 보안</span><h3>TLS 1.3 · AES-256 · 서명 검증</h3><p>전송 구간은 TLS 1.3으로 암호화하고, 설정·라이선스·로그는 AES-256 수준으로 암호화해 보관합니다. 전략 파라미터와 배포 매니페스트는 SHA-256/HMAC 서명으로 위변조 여부를 검증합니다.</p><small>전송·저장 암호화 · 무결성 검증</small></article>
+    <article class="cs-card feature"><span class="cs-badge cs-badge--quiet">권한 최소화</span><h3>고객 API 키 미보관 · 출금 권한 원천 차단</h3><p>고객 자격증명은 고객·파트너의 통제 영역에만 있으며 클릭퀀트는 보관하지 않습니다. 출금 권한과 출금 메서드는 원천적으로 제공하지 않고, 허용된 주문 경로만 사용합니다.</p><small>자격증명 파트너 관리 · 주문 경로만 허용</small></article>
+    <article class="cs-card feature"><span class="cs-badge cs-badge--quiet">지식재산 · 데이터</span><h3>지식재산권(IP)과 파트너 데이터의 상호 분리</h3><p>표준 소프트웨어 라이선스 계약을 기반으로 클릭퀀트의 지식재산권(IP)과 파트너사의 고객·데이터 권리를 명확히 구분합니다. 고객 전략·주문·보유 데이터는 파트너 통제 영역 안에서만 처리하며 외부 전송은 기본 OFF입니다.</p><small>표준 소프트웨어 라이선스 · 파트너 통제 영역</small></article>
+  </div>
+  <p class="micro">위 기준은 기관 시연 단계에서 수립한 보안 아키텍처 설계 원칙이며, 실제 기관 적용 시 파트너 보안 심사와 PoC 검증을 거쳐 확정합니다. 현재 정적 웹 데모 및 개발용 Paper 검증 단계에서는 실주문·실계좌 연동을 제공하지 않습니다.</p>
 </section>
 <section id="partners" class="section wrap">
   <div class="section-heading"><div><h2>화이트라벨 제휴 모델</h2><p>파트너사 웹/서버 탑재 · 초기 개발비 0원 기본 · 기관 정액 플랫폼 라이선스</p></div></div>
