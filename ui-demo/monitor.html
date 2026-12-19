@@ -74,7 +74,7 @@
         <div id="rail">
           <label>수량<input type="number" id="units" value="1" min="1"></label>
           <div id="chips"></div>
-          <button id="mode"></button>
+          <button id="mode" title="주문 방식 전환">더블클릭</button>
           <button id="stopBtn">STOP</button>
           <button id="liquidate">전량<br>청산</button>
           <button id="oco">OCO</button><button id="oso">OSO</button>
@@ -82,7 +82,7 @@
       </div>
       <div class="bar"><label>STOP Ticks <input type="number" min="1" max="50" value="3" id="ticks"></label><button popovertarget="history" id="historyBtn">STOP 내역</button><span id="free"></span></div>
       <div class="triplet" id="cancel"><button class="sell">매도 취소</button><button>일괄취소</button><button class="buy">매수 취소</button></div>
-      <output id="feedback" aria-live="polite">주문 칸 클릭 · 같은 칸 재클릭 시 대기 취소</output>
+      <output id="feedback" aria-live="polite">더블클릭 · 한 번 선택 · 같은 칸 더블클릭으로 접수 또는 취소</output>
     </section>
     <aside>
       <section id="depth">
@@ -130,7 +130,7 @@
   <p>호가의 점은 최근 체결가, 잔량 옆 ± 숫자는 직전 대비 증감입니다. 주문 칩을 다른 호가로 끌면 정정됩니다.</p>
   <label>단일 기관 고정(납품 모드)<input id="singleVenue" type="checkbox"></label>
   <label>기본 수량<input id="defaultQty" type="number" min="1" required></label>
-  <label>주문 방식<select id="ask"><option value="0">원클릭</option><option value="1">주문확인</option></select></label>
+  <label>주문 방식<select id="ask"><option value="double">더블클릭</option><option value="confirm">주문확인</option><option value="single">원클릭</option></select></label>
   <label>호가고정 · 잔량 갱신 정지<input type="checkbox" id="fixed"></label>
   <label>표시 호가 행 수<select id="count"><option>11</option><option>15</option><option selected>21</option><option>25</option></select></label>
   <label>OCO 시연 허용<input type="checkbox" id="allowOco"></label>

@@ -415,7 +415,7 @@ function commit(message,category="운영"){
   save();
   render();
   el("status").textContent=message;
-  el("feedback").textContent=message;
+  showMode();
 }
 function modal(title,description,callback) {
   pending = callback;
@@ -463,6 +463,7 @@ el("kill").onclick = ()=>{
 
 
 function estimate(){
+  el("orderPanel").dataset.side=side;
   const price=el("price");
   price.disabled=kind==="시장가";
   if(price.disabled)price.value=display(best(symbol,side));
@@ -502,7 +503,7 @@ for(const id of ["assets","orders","kind","side"]){
 
 function selectSymbol(name){
   symbol=name;
-  el("feedback").textContent="주문 칸 클릭 · 같은 칸 재클릭 시 대기 취소";
+  showMode();
   for(const b of el("ticker").children)b.setAttribute("aria-pressed",String(b.firstChild.textContent===name));
   el("instrument").textContent=name+" · 5호가";
   configurePrice(el("price"),name,quotes[name]);
@@ -611,7 +612,7 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="Escape"&&openOrders().length){
     e.preventDefault();
     const cancel=()=>cancelOrders(openOrders());
-    if(settings.confirm)modal("미체결 일괄취소",symbol+" 지정가 "+openOrders().length+"건을 취소합니다.",cancel);
+    if(orderMode==="confirm")modal("미체결 일괄취소",symbol+" 지정가 "+openOrders().length+"건을 취소합니다.",cancel);
     else cancel();
   }
 });
@@ -633,13 +634,14 @@ function enableDrop(line,price){
     }catch(error){commit(error.message,"차단");}
   };
 }
-const defaults={qty:1,confirm:false,fixed:false,rows:21,oco:true,oso:true};
+const defaults={qty:1,fixed:false,rows:21,oco:true,oso:true};
 const prefKey="clickquant.paper.speed.v1";
 let settings={...defaults};
 try{
   const saved=JSON.parse(localStorage.getItem(prefKey));
   if(saved){
     Object.assign(settings,saved);
+    delete settings.confirm;
     // 이전 버전은 사용자가 선택하지 않은 15행도 자동 저장했다.
     if(saved.layout!==2 || ![11,15,21,25].includes(saved.rows))settings.rows=defaults.rows;
   }
@@ -648,8 +650,7 @@ try{
 function applySettings(){
   try{localStorage.setItem(prefKey,JSON.stringify({...settings,layout:2}));}catch{}
   el("lock").checked=settings.fixed;
-  el("mode").textContent=settings.confirm?"주문확인":"원클릭";
-  el("mode").setAttribute("aria-pressed",String(!settings.confirm));
+  showMode();
   el("oco").disabled=!settings.oco||book.stopped;
   el("oso").disabled=!settings.oso||book.stopped;
 }
@@ -657,7 +658,7 @@ el("prefs").onbeforetoggle=e=>{
   if(e.newState!=="open")return;
   el("singleVenue").checked=locked;
   el("defaultQty").value=settings.qty;
-  el("ask").value=Number(settings.confirm);
+  el("ask").value=orderMode;
   el("fixed").checked=settings.fixed;
   el("count").value=settings.rows;
   el("allowOco").checked=settings.oco;
@@ -665,22 +666,77 @@ el("prefs").onbeforetoggle=e=>{
 };
 el("prefs").onsubmit=e=>{
   e.preventDefault();
-  locked=el("singleVenue").checked;
-  storeVenue();
-  settings={qty:el("defaultQty").valueAsNumber,confirm:el("ask").value==="1",
-    fixed:el("fixed").checked,rows:Number(el("count").value),
-    oco:el("allowOco").checked,oso:el("allowOso").checked};
-  setUnits(settings.qty);
-  drawSpeed();
+  const next={qty:el("defaultQty").valueAsNumber,fixed:el("fixed").checked,
+    rows:Number(el("count").value),oco:el("allowOco").checked,oso:el("allowOso").checked};
+  const pin=el("singleVenue").checked;
   el("prefs").hidePopover();
+  changeMode(el("ask").value,()=>{
+    locked=pin;
+    storeVenue();
+    settings=next;
+    setUnits(settings.qty);
+    drawSpeed();
+  });
 };
 el("lock").onchange=e=>{settings.fixed=e.target.checked;applySettings();};
-el("mode").onclick=()=>{settings.confirm=!settings.confirm;applySettings();};
+
+// 주문 방식은 저장하지 않는다. 이전 세션의 원클릭 동의를 재사용하지 않는다.
+const modes={
+  double:["더블클릭","한 번 선택 · 같은 칸 더블클릭으로 접수 또는 취소"],
+  confirm:["주문확인","한 번 클릭 후 확인창에서 접수 또는 취소"],
+  single:["원클릭","주의! 한 번 클릭하면 즉시 접수 또는 취소"]
+};
+let orderMode="double",selection=null;
+function clearSelection(){
+  clearTimeout(selection?.timer);
+  selection?.button.classList.remove("armed");
+  selection=null;
+}
+function showMode(){
+  clearSelection();
+  const [name,hint]=modes[orderMode];
+  el("speed").dataset.mode=orderMode;
+  el("mode").textContent=name;
+  el("feedback").textContent=name+" · "+hint;
+}
+function changeMode(next,onApply){
+  const apply=()=>{
+    orderMode=next;
+    showMode();
+    onApply?.();
+  };
+  if(next==="single" && orderMode!=="single"){
+    modal("원클릭 사용 주의","주문 칸과 시장가 버튼을 한 번만 눌러도 확인 없이 Paper 주문이 접수됩니다. 대기 주문 칩도 한 번에 취소됩니다. 원클릭을 켜시겠습니까?",apply);
+    el("approve").classList.add("stop");
+  }else apply();
+}
+el("mode").onclick=()=>changeMode({double:"confirm",confirm:"single",single:"double"}[orderMode]);
+
+// 마우스·터치·키보드 모두 같은 버튼에서 연속 두 번 입력해야 한다.
+function speedAction(button,execute){
+  button.onclick=()=>{
+    if(orderMode==="double"){
+      const now=performance.now();
+      if(selection?.button!==button || now-selection.at>500){
+        clearSelection();
+        selection={button,at:now,timer:setTimeout(clearSelection,500)};
+        button.classList.add("armed");
+        return;
+      }
+    }
+    clearSelection();
+    execute();
+  };
+}
+document.addEventListener("pointerdown",e=>{
+  if(selection && !selection.button.contains(e.target))clearSelection();
+});
 function setUnits(n){
   el("units").value=n;
   el("units").oninput();
 }
 el("units").oninput=()=>{
+  clearSelection();
   for(const b of el("chips").children)b.classList.toggle("active",Number(b.textContent)===el("units").valueAsNumber);
 };
 for(const n of [1,2,3,5,10,15,50])
@@ -724,10 +780,10 @@ function submitSpeed(direction,limit){
     try{commitOrder(order(symbol,direction,limit?"지정가":"시장가",qty,price));}
     catch(e){commit(e.message,"차단");}
   };
-  if(settings.confirm)modal("Paper 주문 확인",symbol+" "+direction+" "+qty+unit+" · "+(limit?priceText(price)+quoteUnit():"시장가"),execute);
+  if(orderMode==="confirm")modal("Paper 주문 확인",symbol+" "+direction+" "+qty+unit+" · "+(limit?"지정가 ":"시장가 예상 ")+priceText(price)+quoteUnit(),execute);
   else execute();
 }
-for(const b of document.querySelectorAll("[data-market]"))b.onclick=()=>submitSpeed(b.dataset.market);
+for(const b of document.querySelectorAll("[data-market]"))speedAction(b,()=>submitSpeed(b.dataset.market));
 el("liquidate").onclick=()=>modal(symbol+" 전량 청산","해당 종목의 미체결 및 대기 조건을 취소하고 보유 전량을 시장가로 매도합니다.",()=>{
   openOrders().forEach(o=>o.state="취소");
   for(const s of book.stops||[])if(s.symbol===symbol&&s.state==="대기")s.state="취소";
@@ -765,13 +821,21 @@ function drawSpeed(){
       const sell=direction==="매도";
       const orders=open.filter(o=>o.price===price&&o.side===direction);
       const n=orders.length;
-      const action=button(n?orders[0].qty:"",()=>n?cancelOrders(orders):submitSpeed(direction,price),book.stopped);
+      const action=button(n?orders[0].qty:"",null,book.stopped);
+      speedAction(action,()=>{
+        if(!n)return submitSpeed(direction,price);
+        if(orderMode==="confirm"){
+          const qty=orders.reduce((sum,o)=>sum+o.qty,0);
+          modal("대기 주문 취소",symbol+" "+direction+" "+qty+unit+" · "+priceText(price)+quoteUnit()+" · "+n+"건",()=>cancelOrders(orders));
+        }else cancelOrders(orders);
+      });
       action.className=n?"pending":sell?"sell":"buy";
       action.setAttribute("aria-label",direction+" "+display(price)+quoteUnit()+" "+(n?n+"건 취소":"주문"));
       if(n){
         action.draggable=true;
-        action.title="클릭 시 취소 · 드래그 시 최근 주문 정정";
+        action.title="대기 주문 취소 · 드래그 시 최근 주문 정정";
         action.ondragstart=e=>{
+          clearSelection();
           dragOrder=orders[0];
           e.dataTransfer.setData("text/plain",String(price));
           e.dataTransfer.effectAllowed="move";
