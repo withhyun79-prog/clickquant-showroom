@@ -43,7 +43,7 @@
           <div id="days"><b>일간 손익</b><small>최근 7회 · 모의</small><svg id="bars" role="img" aria-label="7거래일 손익"></svg></div>
         </div>
       </section>
-      <section><div class="bar"><h2>가동 전략 <small>상태 시연 · 자동 주문 없음</small></h2><a href="click-strategy-builder-demo.html">＋ 전략 등록</a></div>
+      <section id="strategyPanel"><div class="bar"><h2>가동 전략 <small>상태 시연 · 자동 주문 없음</small></h2><a href="click-strategy-builder-demo.html">＋ 전략 등록</a></div>
         <div class="scroll" id="strategies"></div>
       </section>
   <section id="ledger">
@@ -130,37 +130,39 @@
 </dialog>
 <form id="prefs" popover>
   <div class="bar"><h2>스피드 주문 설정</h2><button type="button" popovertarget="prefs">닫기</button></div>
-  <p id="keyHelp">Space 현재가 중앙 정렬 · Esc 선택 종목 미체결 취소 · F 호가고정</p>
-  <p>호가의 점은 최근 체결가, 잔량 옆 ± 숫자는 직전 대비 증감입니다. 주문 칩을 다른 호가로 끌면 정정됩니다.</p>
-  <label>단일 기관 고정(납품 모드)<input id="singleVenue" type="checkbox"></label>
-  <label>기본 수량<input id="defaultQty" type="number" min="1" required></label>
-  <label>주문 방식<select id="ask"><option value="double">더블클릭</option><option value="confirm">주문확인</option><option value="single">원클릭</option></select></label>
-  <label>스태틱 · 해제 시 현재가 추적<input type="checkbox" id="fixed"></label>
-  <label>표시 호가 행 수<select id="count"><option>11</option><option>15</option><option selected>21</option><option>25</option></select></label>
-  <label>OCO 시연 허용<input type="checkbox" id="allowOco"></label>
-  <label>OSO 시연 허용<input type="checkbox" id="allowOso"></label>
-  <fieldset><legend>주문 보호 · 모의 장부</legend>
-    <label>최대 수량<input id="maxQty" type="number" min="1" max="100000" required></label>
-    <label>허용 거리 (틱)<input id="slip" type="number" min="1" max="100" required></label>
-    <label>불균형 배수<input id="whale" type="number" min="1" max="10" step=".1" required></label>
-    <label>자동 중앙 복귀 (틱)<input id="recenter" type="number" min="1" max="5" required></label>
-    <label>체결·불균형 효과음<input type="checkbox" id="sound"></label>
-  </fieldset>
-  <fieldset><legend>ATM · 매수 체결 후 자동 청산</legend>
-    <label>적용 템플릿<select id="template"><option value="0">OFF</option><option value="1">기본</option><option value="2">사용자</option></select></label>
-    <p>기본 TP 6 · SL 4 · TS 3틱. 사용자 값은 아래에서 편집합니다. 시세 재생 중 조건 도달 시 모의 매도합니다.</p>
-    <label>익절 TP<input type="number" id="tp" min="1" max="50" required></label>
-    <label>손절 SL<input type="number" id="sl" min="1" max="50" required></label>
-    <label>추적 TS<input type="number" id="ts" min="1" max="50" required></label>
-  </fieldset>
-  <fieldset><legend>호가 열 · 가격 우클릭 또는 더블클릭으로 메모</legend>
-    <div id="columns"></div>
-    <p>SVP 막대는 누적 거래량, 붉은선은 VPOC, 파란선은 VWAP입니다. Q는 모의 대기 순번입니다.</p>
-  </fieldset>
-  <label>수량 칩 7개<input id="presets" required></label>
-  <label>중앙 / 취소 / 고정 / 방향 반전<input id="keys" required></label>
-  <p>쉼표로 구분 · Space, Esc 또는 영문 한 글자. 반전은 빠른 주문 방향만 변경합니다.</p>
-  <button>적용</button>
+  <div class="prefsBody">
+    <p id="keyHelp">Space 현재가 중앙 정렬 · Esc 선택 종목 미체결 취소 · F 호가고정</p>
+    <p>호가의 점은 최근 체결가, 잔량 옆 ± 숫자는 직전 대비 증감입니다. 주문 칩을 다른 호가로 끌면 정정됩니다.</p>
+    <label>단일 기관 고정(납품 모드)<input id="singleVenue" type="checkbox"></label>
+    <label>기본 수량<input id="defaultQty" type="number" min="1" required></label>
+    <label>주문 방식<select id="ask"><option value="double">더블클릭</option><option value="confirm">주문확인</option><option value="single">원클릭</option></select></label>
+    <label>스태틱 · 해제 시 현재가 추적<input type="checkbox" id="fixed"></label>
+    <label>표시 호가 행 수<select id="count"><option>11</option><option>15</option><option selected>21</option><option>25</option></select></label>
+    <label>OCO 시연 허용<input type="checkbox" id="allowOco"></label>
+    <label>OSO 시연 허용<input type="checkbox" id="allowOso"></label>
+    <fieldset><legend>주문 보호 · 모의 장부</legend>
+      <label>최대 수량<input id="maxQty" type="number" min="1" max="100000" required></label>
+      <label>허용 거리 (틱)<input id="slip" type="number" min="1" max="100" required></label>
+      <label>불균형 배수<input id="whale" type="number" min="1" max="10" step=".1" required></label>
+      <label>자동 중앙 복귀 (틱)<input id="recenter" type="number" min="1" max="5" required></label>
+      <label>체결·불균형 효과음<input type="checkbox" id="sound"></label>
+    </fieldset>
+    <fieldset><legend>ATM · 매수 체결 후 자동 청산</legend>
+      <label>적용 템플릿<select id="template"><option value="0">OFF</option><option value="1">기본</option><option value="2">사용자</option></select></label>
+      <p>기본 TP 6 · SL 4 · TS 3틱. 사용자 값은 아래에서 편집합니다. 시세 재생 중 조건 도달 시 모의 매도합니다.</p>
+      <label>익절 TP<input type="number" id="tp" min="1" max="50" required></label>
+      <label>손절 SL<input type="number" id="sl" min="1" max="50" required></label>
+      <label>추적 TS<input type="number" id="ts" min="1" max="50" required></label>
+    </fieldset>
+    <fieldset><legend>호가 열 · 가격 우클릭 또는 더블클릭으로 메모</legend>
+      <div id="columns"></div>
+      <p>SVP 막대는 누적 거래량, 붉은선은 VPOC, 파란선은 VWAP입니다. Q는 모의 대기 순번입니다.</p>
+    </fieldset>
+    <label>수량 칩 7개<input id="presets" required></label>
+    <label>중앙 / 취소 / 고정 / 방향 반전<input id="keys" required></label>
+    <p>쉼표로 구분 · Space, Esc 또는 영문 한 글자. 반전은 빠른 주문 방향만 변경합니다.</p>
+  </div>
+  <div class="prefsActions"><button type="submit">적용</button></div>
 </form>
 <div popover id="history">
   <div class="bar"><h2>STOP 내역 · Paper</h2><button popovertarget="history">닫기</button></div>
