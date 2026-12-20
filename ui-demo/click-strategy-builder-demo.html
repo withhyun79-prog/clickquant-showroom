@@ -217,8 +217,8 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
 <body>
 <div class="demo-wrap">
   <div class="demo-bar">
-    <nav id="demo-links" hidden><a class="cs-btn cs-btn--ghost" href="../site/index.html">쇼룸</a> <a class="cs-btn cs-btn--secondary" href="../site/pitch.html#2">임원 제안서</a> <a class="cs-btn cs-btn--primary" href="../ui-demo/monitor.html">운영 대시보드</a></nav>
-    <span class="cs-badge cs-badge--quiet">Paper 데모</span>
+    <nav id="demo-links" hidden><a class="cs-btn cs-btn--ghost" href="../site/index.html">메인</a> <a class="cs-btn cs-btn--secondary" href="../site/pitch.html#2">임원 제안서</a> <a class="cs-btn cs-btn--primary" href="../ui-demo/monitor.html">운용보드</a></nav>
+    <span class="cs-badge cs-badge--quiet">모의 시연</span>
     <span class="dt">클릭퀀트 (ClickQuant) · 기관 웹 시연 · 실주문 없음</span>
   </div>
   <div class="bld" id="bldApp">
@@ -863,7 +863,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       id: 'coinone', group: '코인거래소', name: '코인원',
       summary: 'KRW 현물 BTC·ETH·SOL·XRP · 개인용 API 0% · 롱 전용',
       transport: 'REST V2/V2.1 + WebSocket (docs.coinone.co.kr)',
-      fee: '개인용 Open API Maker 0% / Taker 0%', note: '2026-08-21~별도 안내 시까지 개인용 API 키 주문만 무료. 거래유의·상폐 예정 종목, 외부 제휴 연동, AI 그리드는 제외. 기본 인하 요율 0.02%.', feeNote: '개인용 API Maker 0% / Taker 0% (2026-08-21~별도 안내 시까지, 일부 제외 · 기본 0.02%)',
+      fee: '개인용 Open API Maker 0% / Taker 0%', note: '2026-08-21~별도 안내 시까지 개인이 직접 연결한 주문만 무료. 거래유의·상폐 예정 종목, 외부 제휴 연동, AI 그리드는 제외. 기본 인하 요율 0.02%.', feeNote: '개인용 API Maker 0% / Taker 0% (2026-08-21~별도 안내 시까지, 일부 제외 · 기본 0.02%)',
       marketOrder: ['crypto_spot'],
       markets: { crypto_spot: { label: '코인 현물(KRW)', dirs: ['long'], orders: ['limit_chase_1tick','market'],
         symbols: [{ code: 'BTC', label: 'BTC' }, { code: 'ETH', label: 'ETH' }, { code: 'SOL', label: 'SOL' }, { code: 'XRP', label: 'XRP' }],
@@ -1852,13 +1852,13 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       '<div class="bld-actions">' +
       '<button type="button" class="bld-btn keyb' + buttonsBlocked + '" data-act="copy" id="bldCopy">JSON 복사</button>' +
       '<button type="button" class="bld-btn blueb' + buttonsBlocked + '" data-act="download" id="bldDownload">JSON 다운로드</button>' +
-      '<button type="button" class="cs-btn cs-btn--primary" data-act="register">실행(Paper 등록)</button>' +
+      '<button type="button" class="cs-btn cs-btn--primary" data-act="register">실행(모의 등록)</button>' +
       '<button type="button" class="cs-btn cs-btn--secondary" data-act="validate">전략 검증</button>' +
       '<button type="button" class="cs-btn cs-btn--primary" data-act="simulate">모의 실행</button>' +
       '<button type="button" class="bld-btn" data-act="reset" id="bldReset">초기화</button></div>' +
       '<div class="bld-inline" style="margin-top:var(--sp-3)"><label for="paperScenario">합성 시세</label><select id="paperScenario" class="bld-select"><option value="trend">추세</option><option value="range">레인지</option><option value="meanrev">평균회귀</option></select></div>' +
-      '<div id="paperResult" class="bld-rule" role="status" aria-live="polite">개발용 Paper 검증은 전용 시험 서버에서만 가능합니다. 현재 모의 실행 범위는 국내 코인 현물 단일 종목이며 기관 운영 연동은 준비 중입니다.</div>' +
-      '<p class="bld-note">Paper 등록 시 대시보드에서 직접 가동하세요. JSON은 외부 서버로 전송되지 않습니다. 생성 시각(<code>generatedAt</code>)만 현재 시각으로 들어갑니다.</p></div>' +
+      '<div id="paperResult" class="bld-rule" role="status" aria-live="polite">개발용 모의 검증은 전용 시험 서버에서만 가능합니다. 현재 모의 실행 범위는 국내 코인 현물 단일 종목이며 기관 운영 연동은 준비 중입니다.</div>' +
+      '<p class="bld-note">모의 등록 시 운용보드에서 직접 가동하세요. JSON은 외부 서버로 전송되지 않습니다. 생성 시각(<code>generatedAt</code>)만 현재 시각으로 들어갑니다.</p></div>' +
       '<div class="bld-nav"><button type="button" class="bld-btn" data-act="prev">← Step 5</button></div>';
   }
 
@@ -2304,7 +2304,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     var reason = outputBlockReason();
     if (reason){ panel.textContent = reason; return; }
     if (location.protocol !== 'http:' || !['localhost','127.0.0.1'].includes(location.hostname)){
-      panel.textContent = '정적 기관 시연입니다. 개발 환경의 Paper 검증 서버에서만 모의 실행을 사용할 수 있습니다.';
+      panel.textContent = '정적 기관 시연입니다. 개발 환경의 모의 검증 서버에서만 모의 실행을 사용할 수 있습니다.';
       return;
     }
     var seq = ++paperGeneration;
@@ -2340,7 +2340,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
         var note=document.createElement('p'); note.textContent='시장 데이터 없음 · seed '+result.seed+' · 편도 수수료 '+(result.summary.fee_rate*100)+'% (모의 가정) · 미제공 필터 데이터는 진입 보류'; panel.append(note);
       }
     } catch(e) {
-      if (seq === paperGeneration && panel.isConnected) panel.textContent='개발용 Paper 검증 서버에 연결하지 못했습니다. 정적 JSON 기능은 계속 이용할 수 있습니다.';
+      if (seq === paperGeneration && panel.isConnected) panel.textContent='개발용 모의 검증 서버에 연결하지 못했습니다. 정적 JSON 기능은 계속 이용할 수 있습니다.';
     }
   }
 

@@ -1,6 +1,6 @@
 "use strict";
 const el = id => document.getElementById(id);
-// Paper 전용 상품 규격. 가격은 정수 호가, 장부는 원 또는 센트로 보관한다.
+// 모의 전용 상품 규격. 가격은 정수 호가, 장부는 원 또는 센트로 보관한다.
 const planned=["NH투자증권","KB증권","토스증권"];
 const brokers=["유안타","교보","DB","한국투자","키움",...planned];
 const exchanges=["업비트","빗썸","코인원"];
@@ -60,7 +60,7 @@ function storeVenue(){
 }
 function switchMarket(){
   const coin=exchanges.includes(venue);
-  el("paper").textContent=planned.includes(venue)?"연동 예정 · 모의 시연":"● PAPER 시연 데이터";
+  el("paper").textContent=planned.includes(venue)?"연동 예정 · 모의 시연":"● 모의 시연";
   const choices=Object.keys(markets).filter(m=>(m==="KRW 현물")===coin &&
     (!planned.includes(venue)||venue==="NH투자증권"||m.endsWith("주식")));
   if(!choices.includes(market))market=choices[0];
@@ -253,7 +253,7 @@ function initialize() {
     persistent = false;
     if (book.orders.length) return;
   }
-  log(venue+" · "+market+" Paper 시연 시작");
+  log(venue+" · "+market+" 모의 시연 시작");
   if(market!=="국내주식"){
     names.slice(0,6).forEach((name,i)=>{
       const qty=[2,1,3,1,2,1][i];
@@ -496,7 +496,7 @@ function estimate(){
   const amount=valueAt(symbol,value)*qty;
   el("amount").textContent=Number.isSafeInteger(amount)&&amount>0?money(amount)+suffix:"—";
   el("buying").textContent=side==="매수"?"가용 "+currency+money(available()):"매도 가능 "+sellable(symbol)+unit;
-  el("submit").textContent=side+" 접수 (Paper)";
+  el("submit").textContent=side+" 접수 (모의)";
   let error="";
   try{validate(symbol,side,kind,qty,value);}
   catch(e){error=e.message;}
@@ -671,7 +671,7 @@ function tickerCard(name){
   const card=button("",()=>selectSymbol(name));
   card.dataset.name=name;
   card.setAttribute("aria-pressed",String(name===symbol));
-  card.title="Paper 모의 시세 · "+name+" "+code+" · 전일 "+priceText(prior)+" · 거래량 "+number(volume)+unit+
+  card.title="모의 시세 · "+name+" "+code+" · 전일 "+priceText(prior)+" · 거래량 "+number(volume)+unit+
     " · 고가 "+priceText(hi)+" · 저가 "+priceText(lo);
   const top=node("span"),middle=node("span"),spark=node("span",null,tone(diff));
   const points=series.map((p,j)=>(j*39/(series.length-1)).toFixed(1)+","+(13-12*(p-lo)/(hi-lo||1)).toFixed(1));
@@ -756,6 +756,34 @@ document.addEventListener("keydown",e=>{
     else cancel();
   }
 });
+// Only a completed drop within the page can cancel a V11 simulated order.
+function finishDrag(){
+  dragOrder=null;
+  el("dropHint").hidden=true;
+  document.querySelectorAll("#levels .target").forEach(row=>row.classList.remove("target"));
+}
+document.addEventListener("dragover",e=>{
+  if(!dragOrder)return;
+  const hint=el("dropHint");
+  hint.hidden=el("grid").contains(e.target);
+  if(hint.hidden)return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect="move";
+  hint.style.left=Math.max(0,Math.min(innerWidth-100,e.clientX+12))+"px";
+  hint.style.top=Math.max(0,Math.min(innerHeight-34,e.clientY+12))+"px";
+});
+document.addEventListener("drop",e=>{
+  if(!dragOrder||el("grid").contains(e.target))return;
+  e.preventDefault();
+  const order=dragOrder;
+  finishDrag();
+  if(!openOrders().includes(order))return;
+  order.state="취소";
+  commit(symbol+" "+order.side+" "+order.qty+unit+" · 드래그 취소","주문");
+});
+document.addEventListener("dragleave",e=>{
+  if(!e.relatedTarget)el("dropHint").hidden=true;
+});
 function enableDrop(line,price){
   line.ondragover=e=>{
     if(!dragOrder)return;
@@ -767,7 +795,7 @@ function enableDrop(line,price){
     e.preventDefault();
     line.classList.remove("target");
     const o=dragOrder;
-    dragOrder=null;
+    finishDrag();
     if(!o||!openOrders().includes(o)||price===o.price)return;
     try{
       commitOrder(order(symbol,o.side,o.type,o.qty,price,false,o));
@@ -853,7 +881,7 @@ function changeMode(next,onApply){
     onApply?.();
   };
   if(next==="single" && orderMode!=="single"){
-    modal("원클릭 사용 주의","주문 칸과 시장가 버튼을 한 번만 눌러도 확인 없이 Paper 주문이 접수됩니다. 대기 주문 칩도 한 번에 취소됩니다. 원클릭을 켜시겠습니까?",apply);
+    modal("원클릭 사용 주의","주문 칸과 시장가 버튼을 한 번만 눌러도 확인 없이 모의 주문이 접수됩니다. 대기 주문 칩도 한 번에 취소됩니다. 원클릭을 켜시겠습니까?",apply);
     el("approve").classList.add("stop");
   }else apply();
 }
@@ -927,7 +955,7 @@ function submitSpeed(direction,limit){
     catch(e){commit(e.message,"차단");}
   };
   try{guard(symbol,qty,price);}catch(e){commit(e.message,"차단");return;}
-  if(orderMode==="confirm")modal("Paper 주문 확인",symbol+" "+direction+" "+qty+unit+" · "+(limit?"지정가 ":"시장가 예상 ")+priceText(price)+quoteUnit(),execute);
+  if(orderMode==="confirm")modal("모의 주문 확인",symbol+" "+direction+" "+qty+unit+" · "+(limit?"지정가 ":"시장가 예상 ")+priceText(price)+quoteUnit(),execute);
   else execute();
 }
 for(const b of document.querySelectorAll("[data-market]"))speedAction(b,()=>submitSpeed(b.dataset.market));
@@ -988,17 +1016,14 @@ function drawSpeed(){
       action.setAttribute("aria-label",direction+" "+display(price)+quoteUnit()+" "+(n?n+"건 취소":"주문"));
       if(n){
         action.draggable=true;
-        action.title="대기 주문 취소 · 드래그 시 최근 주문 정정";
+        action.title="최근 주문 · 호가 안으로 끌면 정정, 밖에 놓으면 취소";
         action.ondragstart=e=>{
           clearSelection();
           dragOrder=orders[0];
           e.dataTransfer.setData("text/plain",String(price));
           e.dataTransfer.effectAllowed="move";
         };
-        action.ondragend=()=>{
-          dragOrder=null;
-          document.querySelectorAll(".target").forEach(row=>row.classList.remove("target"));
-        };
+        action.ondragend=finishDrag;
       }
       const volume=node("span");
       if(sell===(i>0)){
@@ -1036,7 +1061,7 @@ function conditional(type){
     OCO:"상승·하락 매도 조건 중 하나가 체결되면 나머지 취소",
     OSO:"지금 시장가 매수 체결 후 하락 매도 조건 등록"
   };
-  modal(type+" · Paper",symbol+" "+qty+unit+" · "+ticks+"틱 · "+descriptions[type]+" (내역에서 수동 발동)",()=>{
+  modal(type+" · 모의",symbol+" "+qty+unit+" · "+ticks+"틱 · "+descriptions[type]+" (내역에서 수동 발동)",()=>{
     validate(symbol,direction,"시장가",qty,best(symbol,direction));
     if(type==="OSO")order(symbol,"매수","시장가",qty,best(symbol,"매수"));
     const group=(book.stops||=[]).length;
@@ -1430,3 +1455,178 @@ el("venue").onchange=e=>{venue=e.target.value;switchMarket();};
 el("market").onchange=e=>{market=e.target.value;switchMarket();};
 switchMarket();
 setInterval(()=>{if(playing)stepMarket(Math.random()<.5?-1:1);else pulse();},1800);
+
+// The bridge has a separate ledger. No V11 shortcut or strategy routes to this form.
+(()=>{
+  const desk=el("localDesk"),toggle=el("localToggle"),info=el("localInfo");
+  const market=el("localMarket"),mode=el("localMode"),code=el("localSymbol");
+  const endpoint="http://127.0.0.1:8787/v1/";
+  const initial=toggle.textContent;
+  let revision=0,ready=false;
+  const pair=el("localPair");
+  const isCoin=()=>["upbit","bithumb","coinone"].includes(market.value);
+  function context(){
+    if(isCoin())return {market:"coin",exchange:market.value,symbol:pair.value,mode:mode.value};
+    return {market:market.value==="option"?"kr_deriv":market.value,
+      kind:market.value,symbol:code.value.trim().toUpperCase(),mode:mode.value};
+  }
+  function invalidate(){
+    revision++;
+    ready=false;
+    el("localPrice").value="";
+    for(const id of ["localOrders","localDepth","localQuote","localBalance"])el(id).replaceChildren();
+  }
+  async function api(path,params,post=false){
+    const response=await fetch(endpoint+path+(post?"":"?"+new URLSearchParams(params)),{
+      method:post?"POST":"GET",cache:"no-store",signal:AbortSignal.timeout(6500),
+      headers:post?{"Content-Type":"application/json"}:{},body:post?JSON.stringify(params):undefined});
+    const data=await response.json();
+    if(!response.ok)throw Object.assign(new Error(data.code),{status:response.status});
+    return data;
+  }
+  function fail(e,write=false){
+    ready=false;
+    const warning=write?" · 주문 상태 확인 후 재시도":"";
+    if(e.status){
+      info.textContent=(e.message||"조회 실패")+warning;
+    }else{
+      desk.close();
+      toggle.textContent="시연 모드 · 연결 실패"+warning;
+    }
+  }
+  function paint(p,q,d){
+      const demo=[q,d].find(x=>x.code!=="OK");
+      el("localDepth").replaceChildren();
+      el("localQuote").textContent=p.symbol+" · "+q.price+" · "+(demo?demo.code+(demo.source==="stale"?" 이전 값":" 시연값"):q.source)+(p.market==="coin"?" · 시세 "+q.latency_ms+" / 호가 "+d.latency_ms+" ms":"");
+      for(const k of ["asks","bids"]){
+        const col=node("div",k==="asks"?"매도 호가 × 잔량":"매수 호가 × 잔량");
+        for(const [price,qty] of d[k])col.append(button(price+" × "+qty,()=>el("localPrice").value=price));
+        el("localDepth").append(col);
+      }
+      return demo;
+  }
+  let polling=false;
+  setInterval(async()=>{
+    if(!desk.open||!isCoin()||!ready||polling||document.hidden)return;
+    const id=revision,p=context();
+    polling=true;
+    try{
+      const [q,d]=await Promise.all(["quote","orderbook"].map(k=>api(k,p)));
+      if(id===revision){
+        const demo=paint(p,q,d);
+        if(demo){
+          info.textContent=demo.message;
+          if(p.mode==="live")ready=false;
+        }
+      }
+    }catch(e){if(id===revision)fail(e);}
+    finally{polling=false;}
+  },3000);
+  async function refresh(message=""){
+    invalidate();
+    const id=revision,p=context();
+    info.textContent="조회 중…";
+    try{
+      const status=await api("status",{});
+      if(id!==revision)return;
+      mode.lastElementChild.disabled=!status.live_allowed;
+      const [q,d,a,h,o]=await Promise.all(["quote","orderbook","account","positions","orders"].map(k=>api(k,p)));
+      if(id!==revision)return;
+      const demo=paint(p,q,d);
+      el("localBalance").textContent="평가 "+a.equity+"원 · 보유 "+(h.positions.map(x=>x.symbol+" × "+x.qty).join(", ")||"없음");
+      for(const row of o.orders){
+        const line=node("div",row.symbol+" × "+row.qty+" @ "+row.price,"bar");
+        line.append(button("취소",()=>write("order/"+encodeURIComponent(row.id)+"/cancel",
+          {...p,symbol:row.symbol.replace(/^A(?=\d{6}$)/,"")},"미체결 "+row.id+" 취소")));
+        el("localOrders").append(line);
+      }
+      ready=!status.stopped&&(!demo||p.mode==="paper");
+      info.textContent=[message,status.stopped?"긴급 정지":demo?.message,ready?"지정가 입력 가능":"주문 잠금"].filter(Boolean).join(" · ");
+    }catch(e){if(id===revision)fail(e);}
+  }
+  async function write(path,p,label){
+    if(p.mode==="live"&&!confirm("실계좌 "+p.symbol+" "+label+" 진행할까요?"))return;
+    const id=++revision;
+    ready=false;
+    el("localOrders").replaceChildren();
+    info.textContent="처리 중 · 중복 주문 금지";
+    try{
+      const result=await api(path,{...p,request_id:crypto.randomUUID()},true);
+      if(id===revision)await refresh(result.state||"정지됨");
+    }catch(e){if(id===revision)fail(e,true);}
+  }
+  toggle.onclick=()=>{
+    mode.value="paper";
+    desk.classList.remove("live");
+    desk.showModal();
+    refresh();
+  };
+  el("exitLocal").onclick=()=>desk.close();
+  desk.onclose=()=>{invalidate();if(!toggle.textContent.includes("실패"))toggle.textContent=initial;};
+  pair.onchange=()=>refresh();
+  market.onchange=()=>{
+    const coin=isCoin();
+    pair.hidden=!coin;
+    code.parentElement.hidden=coin;
+    el("localQty").step=coin?"any":"1";
+    el("localQty").min=coin?"0.00000001":"1";
+    el("localQty").value=coin?"0.001":"1";
+    mode.value="paper";
+    desk.classList.remove("live");
+    if(coin){refresh();return;}
+    code.value=market.value==="kr_stock"?"005930":"";
+    code.placeholder="실제 종목코드 8자리";
+    if(code.value)refresh();
+    else{invalidate();info.textContent="거래할 만기 종목의 코드를 입력한 뒤 조회하세요.";}
+  };
+  mode.onchange=()=>{
+    desk.classList.toggle("live",mode.value==="live");
+    refresh();
+  };
+  code.oninput=()=>{invalidate();info.textContent="다시 조회하세요";};
+  el("localRefresh").onclick=()=>refresh();
+  el("localOrder").onsubmit=e=>{
+    e.preventDefault();
+    if(!ready){info.textContent="주문 잠금 · 상태를 다시 조회하세요";return;}
+    const side=e.submitter.value,qty=el("localQty").valueAsNumber,price=el("localPrice").valueAsNumber;
+    write("order",{...context(),side,qty,price},e.submitter.textContent+" "+qty+" × "+price);
+  };
+  el("localKill").onclick=()=>write("kill-switch",{},"정지");
+})();
+
+// Display only. Scheduled FOMC statement times at 14:00 New York time.
+// https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+(()=>{
+  const events=[
+    "2026-01-28","2026-03-18","2026-04-29","2026-06-17",
+    "2026-07-29","2026-09-16","2026-10-28","2026-12-09",
+    "2027-01-27","2027-03-17","2027-04-28","2027-06-09",
+    "2027-07-28","2027-09-15","2027-11-03","2027-12-15"
+  ].map(date=>{
+    const utc=Date.parse(date+"T14:00:00Z");
+    const hour=Number(new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",hourCycle:"h23"}).format(utc));
+    return utc+(14-hour)*3600000;
+  });
+  const fmt=new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",month:"long",day:"numeric",weekday:"short",hour:"2-digit",minute:"2-digit"});
+  const pad=n=>String(n).padStart(2,"0");
+  const day=86400000;
+  let lastWeek,lastNext;
+  function tickCalendar(){
+    const now=Date.now(),kst=new Date(now+9*3600000);
+    const monday=Math.floor(kst.getTime()/day)*day-((kst.getUTCDay()+6)%7)*day-9*3600000;
+    const next=events.find(t=>t>now);
+    if(lastWeek!==monday||lastNext!==next){
+      const week=events.filter(t=>monday<=t&&t<monday+7*day);
+      el("eventList").textContent=week.map(t=>fmt.format(t)+" · 미국 기준금리 발표").join(" / ")||"이번 주 등록된 발표가 없습니다.";
+      el("nextEvent").textContent=next?"다음 발표 · "+fmt.format(next):"등록 일정 종료 · 공식 일정을 확인하세요.";
+      lastWeek=monday;
+      lastNext=next;
+    }
+    const left=Math.ceil((next-now)/1000);
+    el("calendarBadge").textContent=next?
+      "미 FOMC D-"+pad(Math.floor(left/86400))+":"+pad(Math.floor(left/3600)%24)+":"+pad(Math.floor(left/60)%60)
+      :"지표 일정 확인";
+  }
+  tickCalendar();
+  setInterval(tickCalendar,1000);
+})();

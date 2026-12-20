@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>클릭퀀트 · 트레이딩 데스크</title>
+<title>클릭퀀트 · 운용보드</title>
 <link rel="stylesheet" href="../design/tokens.css">
-<link rel="stylesheet" href="monitor.css?v=v11_695b960">
-<script defer src="monitor.js?v=v11_695b960"></script>
+<link rel="stylesheet" href="monitor.css?v=t035_add9e01">
+<script defer src="monitor.js?v=t035_add9e01"></script>
 </head>
 <body>
 <header><div class="wrap bar">
   <a class="brand" href="../site/index.html"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" d="M1 14h6v12H1zM11 7h6v19h-6zM21 1h6v25h-6z"/></svg>클릭퀀트</a>
-  <nav><a href="../site/index.html">쇼룸</a><a href="../site/pitch.html">임원 제안서</a><a href="click-strategy-builder-demo.html">전략 빌더</a><b aria-current="page">트레이딩 데스크</b></nav>
+  <nav><a href="../site/index.html">메인</a><a href="click-strategy-builder-demo.html">전략 빌더</a><b aria-current="page">운용보드</b></nav>
   <div id="venueBar">
     <select id="venue" aria-label="기관 선택"></select>
     <span class="cs-badge" id="fixedVenue" hidden></span>
@@ -20,8 +20,38 @@
   </div>
   <small id="mobileRules"></small>
   <button id="openAudit" aria-haspopup="dialog" aria-controls="auditDrawer">🔒 감사 로그 · <span id="integrity"></span></button>
-  <time id="time"></time><span class="cs-badge" id="paper">● PAPER 시연 데이터</span>
+  <button id="localToggle">시연 모드 | 로컬 브릿지(DB·코인)</button>
+  <button id="calendarBadge" popovertarget="calendar" aria-label="이번 주 경제지표 일정">경제지표</button>
+  <time id="time"></time><span class="cs-badge" id="paper">● 모의 시연</span>
 </div></header>
+<div popover id="calendar">
+  <div class="bar"><h2>이번 주 경제지표 · 한국 시각</h2><button popovertarget="calendar" popovertargetaction="hide">닫기</button></div>
+  <div id="eventList"></div><p id="nextEvent"></p>
+  <small>미국 기준금리 발표 예정일 기준 · 표시 전용 · 변경 가능</small>
+  <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">미 연준 공식 일정 ↗</a>
+</div>
+<span id="dropHint" hidden>놓으면 취소</span>
+<dialog id="localDesk" aria-label="로컬 브릿지">
+  <div class="bar"><h2>로컬 브릿지 · 지정가</h2><button id="exitLocal">시연 모드로</button></div>
+  <div class="pair">
+    <select id="localMarket" aria-label="브릿지 시장">
+      <option value="upbit">업비트 KRW</option><option value="bithumb">빗썸 KRW</option><option value="coinone">코인원 KRW</option>
+      <option selected value="kr_stock">DB 국내주식</option><option value="kr_deriv">DB 국내 지수선물</option><option value="option">DB 국내 지수옵션</option>
+    </select>
+    <select id="localMode" aria-label="계좌 구분"><option value="paper">로컬 모의</option><option value="live" disabled>실계좌</option></select>
+  </div>
+  <div class="pair"><label>종목 코드<input id="localSymbol" value="005930" maxlength="12"></label><select hidden id="localPair" aria-label="코인 종목"><option>KRW-BTC</option><option>KRW-ETH</option><option>KRW-XRP</option><option>KRW-SOL</option><option>KRW-ADA</option><option>KRW-ALGO</option></select><button id="localRefresh">조회</button></div>
+  <strong id="localQuote"></strong>
+  <div id="localDepth" class="pair"></div>
+  <div id="localBalance"></div>
+  <form id="localOrder">
+    <div class="pair"><label>지정가<input id="localPrice" type="number" required step="any" min="0"></label><label>수량<input id="localQty" type="number" value="1" required min="1"></label></div>
+    <div class="pair"><button class="buy" value="buy">매수</button><button class="sell" value="sell">매도</button></div>
+  </form>
+  <b>미체결</b><div id="localOrders"></div>
+  <output id="localInfo" role="status"></output>
+  <button class="stop" id="localKill">브릿지 신규 주문 정지 · 미체결 별도 취소</button>
+</dialog>
 <main class="wrap">
   <div id="strip">
     <div id="metrics"></div>
@@ -121,7 +151,7 @@
           </div>
           <div class="bar"><small>주문 총액</small><strong id="amount"></strong></div>
           <div id="guide" aria-live="polite"></div>
-          <button id="submit" class="cs-btn cs-btn--primary">매수 접수 (Paper)</button>
+          <button id="submit" class="cs-btn cs-btn--primary">매수 접수 (모의)</button>
         </form>
         <div role="status" id="status"></div>
       </section>
@@ -197,7 +227,7 @@
   <div class="prefsActions"><button type="submit">적용</button></div>
 </form>
 <div popover id="history">
-  <div class="bar"><h2>STOP 내역 · Paper</h2><button popovertarget="history">닫기</button></div>
+  <div class="bar"><h2>STOP 내역 · 모의</h2><button popovertarget="history">닫기</button></div>
   <p>ATM은 시세 재생과 수동 틱 이동에 연동됩니다. 발동 버튼은 현재 시장가로 매도합니다.</p>
   <div id="stops"></div>
 </div>
