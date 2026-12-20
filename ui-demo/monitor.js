@@ -4,16 +4,22 @@ const el = id => document.getElementById(id);
 const brokers=["유안타","교보","DB","한국투자","키움"];
 const exchanges=["업비트","빗썸","코인원"];
 const markets={
-  국내주식:{quotes:{삼성전자:73400,현대차:241000,NAVER:185000,기아:102000,카카오:42300,LG전자:95800},
-    ticks:[100,500,100,100,50,100],unit:"주"},
-  국내선물옵션:{quotes:{"K200":35250,"K150":145020,"미니200":35242,"C340":1530,"P365":1420,"C345":1120},
-    ticks:[5,10,2,5,5,5],unit:"계약",scale:100,point:1000,margin:true,base:100000000},
-  해외주식:{quotes:{AAPL:22835,MSFT:42360,NVDA:14525,TSLA:35240,AMZN:22215,META:60450},
-    ticks:[1,1,1,1,1,1],unit:"주",scale:100,usd:true},
-  해외선물:{quotes:{MES:602525,MNQ:2165050,MCL:7152,MGC:266520,MYM:4310000,M2K:234510},
-    ticks:[25,25,1,10,100,10],unit:"계약",scale:100,usd:true,margin:true,point:5,base:30000000},
-  "KRW 현물":{quotes:{SOL:212000,XRP:3250,AVAX:48500,LINK:28700,DOT:11200,ATOM:9520},
-    ticks:[100,1,10,10,10,5],unit:"개"}
+  국내주식:{quotes:{삼성전자:73400,현대차:241000,NAVER:185000,기아:102000,카카오:42300,LG전자:95800,SK하이닉스:192000,삼성SDI:230000,셀트리온:162000},
+    ticks:[100,500,100,100,50,100,100,500,100],
+    codes:"005930 005380 035420 000270 035720 066570 000660 006400 068270".split(" "),unit:"주"},
+  국내선물옵션:{quotes:{"K200":35250,"K150":145020,"미니200":35242,"C340":1530,"P365":1420,"C345":1120,C350:930,P355:820,P360:1080},
+    ticks:[5,10,2,5,5,5,5,5,5],
+    codes:"K200-03 K150-03 MK-03 03C340 03P365 03C345 03C350 03P355 03P360".split(" "),unit:"계약",scale:100,point:1000,margin:true,base:100000000},
+  해외주식:{quotes:{AAPL:22835,MSFT:42360,NVDA:14525,TSLA:35240,AMZN:22215,META:60450,GOOGL:18520,AMD:12290,NFLX:88565},
+    ticks:[1,1,1,1,1,1,1,1,1],
+    labels:"애플 마이크로소프트 엔비디아 테슬라 아마존 메타 알파벳 AMD 넷플릭스".split(" "),
+    codes:"AAPL MSFT NVDA TSLA AMZN META GOOGL AMD NFLX".split(" "),unit:"주",scale:100,usd:true},
+  해외선물:{quotes:{MES:602525,MNQ:2165050,MCL:7152,MGC:266520,MYM:4310000,M2K:234510,ES:602525,NQ:2165050,CL:7152},
+    ticks:[25,25,1,10,100,10,25,25,1],
+    codes:"MESH7 MNQH7 MCLF7 MGCG7 MYMH7 M2KH7 ESH7 NQH7 CLF7".split(" "),unit:"계약",scale:100,usd:true,margin:true,point:5,base:30000000},
+  "KRW 현물":{quotes:{SOL:212000,XRP:3250,AVAX:48500,LINK:28700,DOT:11200,ATOM:9520,UNI:17300,APT:12500,NEAR:7150},
+    ticks:[100,1,10,10,10,5,10,10,5],
+    codes:"KRW-SOL KRW-XRP KRW-AVAX KRW-LINK KRW-DOT KRW-ATOM KRW-UNI KRW-APT KRW-NEAR".split(" "),unit:"개"}
 };
 const venueKey="clickquant.paper.venue.v1";
 const legacyKey="clickquant.paper.account.v2";
@@ -72,14 +78,14 @@ function switchMarket(){
   persistent=true;
   broken=false;
   dragOrder=null;
-  symbol=names[0];
+  watch=loadWatch();
+  symbol=watch[0];
   samples.forEach((s,i)=>s.info=names[i]+s.info.slice(s.info.indexOf(" ·")));
   el("qty").value=1;
   el("price").value=display(quotes[symbol]);
   el("chartUnit").textContent="모의 장중 · "+currency;
   el("auditTitle").textContent=venue+" · "+market+" · SHA-256 앞 8자리";
-  el("ticker").replaceChildren();
-  buildTicker();
+  el("ticker").scrollLeft=0;
   resetFeed();
   refresh();
   selectSymbol(symbol);
@@ -246,7 +252,7 @@ function initialize() {
   }
   log(venue+" · "+market+" Paper 시연 시작");
   if(market!=="국내주식"){
-    names.forEach((name,i)=>{
+    names.slice(0,6).forEach((name,i)=>{
       const qty=[2,1,3,1,2,1][i];
       const price=quotes[name]+tick(name)*[-4,2,-3,1,-2,1][i];
       const cost=qty*valueAt(name,price);
@@ -514,7 +520,7 @@ function selectSymbol(name,moving=false){
   if(!moving)resetFeed();
   symbol=name;
   showMode();
-  for(const b of el("ticker").children)b.setAttribute("aria-pressed",String(b.firstChild.textContent===name));
+  for(const b of el("ticker").children)b.setAttribute("aria-pressed",String(b.dataset.name===name));
   el("instrument").textContent=name+" · 5호가";
   configurePrice(el("price"),name,quotes[name]);
   for(const id of ["qty","closeQty"])el(id).parentElement.firstChild.textContent="수량 ("+unit+")";
@@ -560,15 +566,120 @@ function pulse(){
   paintVolumes();
   updateFeed();
 }
-function buildTicker(){
-Object.entries(quotes).forEach(([name,value],i)=>{
-  const change=[1.24,-1.63,0.82,1.09,-0.71,0.53][i];
-  const b=button("",()=>selectSymbol(name));
-  b.append(node("b",name),node("strong",priceText(value)),node("span",pct(change/100),tone(change)));
-  el("ticker").append(b);
-});
-
+// 관심목록은 주문 장부와 분리한다. 가격·틱·코드의 기준은 항상 시장 원본 순서다.
+const watchKey=()=>"clickquant.paper.watch.v1."+venue+"."+market;
+let watch=[];
+function loadWatch(){
+  try{
+    const items=JSON.parse(localStorage.getItem(watchKey()));
+    if(Array.isArray(items)&&items.length>=1&&items.length<=8&&
+       new Set(items).size===items.length&&items.every(name=>names.includes(name)))return items;
+  }catch{}
+  return names.slice(0,6);
 }
+function setWatch(next){
+  if(next.length<1||next.length>8){
+    el("watchStatus").textContent=next.length?"최대 8종목까지 추가할 수 있습니다.":"최소 1종목은 유지해야 합니다.";
+    return;
+  }
+  watch=next;
+  el("watchStatus").textContent="변경 사항을 저장했습니다.";
+  try{localStorage.setItem(watchKey(),JSON.stringify(watch));}
+  catch{el("watchStatus").textContent="저장소 사용 불가 · 현재 화면에만 반영됩니다.";}
+  buildTicker();
+  if(!watch.includes(symbol)){
+    el("ticker").scrollLeft=0;
+    selectSymbol(watch[0]);
+  }
+  renderWatchEditor();
+}
+function renderWatchEditor(){
+  el("watchTitle").textContent=venue+" · "+market+" ("+watch.length+"/8)";
+  const query=el("watchSearch").value.trim().toUpperCase();
+  const rows=[];
+  for(const name of [...watch,...names.filter(n=>!watch.includes(n))]){
+    const i=watch.indexOf(name),code=spec.codes[names.indexOf(name)];
+    const display=spec.labels?.[names.indexOf(name)]||name;
+    if(![display,name,code].some(s=>s.toUpperCase().includes(query)))continue;
+    const row=node("div",null,"watchRow"),label=node("label");
+    const box=node("input");
+    box.type="checkbox";
+    box.checked=i>=0;
+    const remove=()=>setWatch(watch.filter(n=>n!==name));
+    box.onchange=()=>{
+      if(box.checked)setWatch([...watch,name]);
+      else remove();
+      box.checked=watch.includes(name);
+    };
+    label.append(box,node("b",display),node("small",code));
+    row.append(label);
+    const control=(text,title,fn,disabled=false)=>{
+      const b=button(text,fn,disabled);
+      b.setAttribute("aria-label",name+" "+title);
+      row.append(b);
+    };
+    const move=direction=>{
+      const next=watch.slice();
+      next.splice(i,1);
+      next.splice(i+direction,0,name);
+      setWatch(next);
+    };
+    if(i>=0){
+      control("↑","위로",()=>move(-1),i===0);
+      control("↓","아래로",()=>move(1),i===watch.length-1);
+      control("×","삭제",remove);
+    }else control("+ 추가","추가",()=>setWatch([...watch,name]));
+    rows.push(row);
+  }
+  el("watchList").replaceChildren(...(rows.length?rows:[node("p","일치하는 종목이 없습니다.")]));
+}
+el("watchEditor").onbeforetoggle=e=>{
+  if(e.newState!=="open")return;
+  el("watchSearch").value="";
+  el("watchStatus").textContent="체크하면 바로 반영됩니다. 보유분과 주문은 유지됩니다.";
+  renderWatchEditor();
+};
+el("watchSearch").oninput=renderWatchEditor;
+el("watchReset").onclick=()=>{
+  el("watchSearch").value="";
+  setWatch(names.slice(0,6));
+};
+function tickerCard(name){
+  const i=names.indexOf(name),mark=quotes[name],step=tick(name);
+  const ref=spec.quotes[name];
+  const prior=ref-step*[9,-8,6,11,-6,5,-4,7,8][i];
+  const diff=mark-prior;
+  const history=sessions.get(accountKey+"/"+name)?.bars;
+  const series=Array.from({length:20},(_,j)=>Math.round((prior+(ref-prior)*j/19)/step+
+    2*Math.sin(j*.8+i)+Math.cos(j*2+i))*step);
+  series.push(...(history||[]).slice(-10).map(bar=>bar.close),mark);
+  const hi=Math.max(...series,...(history||[]).map(bar=>bar.high));
+  const lo=Math.min(...series,...(history||[]).map(bar=>bar.low));
+  const volume=120000+i*23500+(sessions.get(accountKey+"/"+name)?.seq||0)*100;
+  const code=spec.codes[i];
+  const card=button("",()=>selectSymbol(name));
+  card.dataset.name=name;
+  card.setAttribute("aria-pressed",String(name===symbol));
+  card.title="Paper 모의 시세 · "+name+" "+code+" · 전일 "+priceText(prior)+" · 거래량 "+number(volume)+unit+
+    " · 고가 "+priceText(hi)+" · 저가 "+priceText(lo);
+  const top=node("span"),middle=node("span"),spark=node("span",null,tone(diff));
+  const points=series.map((p,j)=>(j*39/(series.length-1)).toFixed(1)+","+(13-12*(p-lo)/(hi-lo||1)).toFixed(1));
+  spark.innerHTML=`<svg width="40" height="14" aria-hidden="true"><polyline points="${points.join(" ")}" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>`;
+  top.append(node("b",spec.labels?.[i]||name),node("small",code),spark);
+  middle.append(node("strong",priceText(mark)),node("span",(diff>0?"+":"")+priceText(diff)+" "+pct(diff/prior),tone(diff)));
+  card.append(top,middle,node("small","거래 "+(volume/10000).toFixed(1)+"만 · 고"+priceText(hi)+" 저"+priceText(lo)));
+  return card;
+}
+function buildTicker(){
+  const strip=el("ticker");
+  strip.style.setProperty("--cards",Math.min(6,watch.length));
+  strip.replaceChildren(...watch.map(tickerCard));
+  el("watchBar").classList.toggle("long",watch.length>6);
+}
+for(const id of ["watchPrev","watchNext"])el(id).onclick=()=>{
+  el("ticker").scrollBy({left:el("ticker").firstChild.offsetWidth*(id==="watchPrev"?-1:1),behavior:"smooth"});
+};
+
 function plot(){
   const pnl=equity()-base;
   el("return").textContent=signed(pnl)+suffix+"  ("+pct(pnl/base)+")";
@@ -594,6 +705,7 @@ function refresh() {
   seeding=true;
   try{initialize();}finally{seeding=false;}
   Object.assign(quotes,book.marks);
+  buildTicker();
   try { loadStrategies(); }
   catch { el("status").textContent = "등록 데이터를 읽을 수 없습니다. 빌더 저장 상태를 확인하세요."; }
   render();
@@ -1117,6 +1229,12 @@ function updateFeed(){
   bar.low=Math.min(bar.low,bar.open,price,mark);
   paintProfile();
   chart();
+  const card=el("ticker").children[watch.indexOf(symbol)];
+  if(card){
+    const updated=tickerCard(symbol);
+    card.title=updated.title;
+    card.replaceChildren(...updated.childNodes);
+  }
 }
 function paintProfile(){
   feed=session();
@@ -1171,8 +1289,6 @@ function stepMarket(direction){
   triggerATM();
   save();
   const typed=el("price").value;
-  el("ticker").replaceChildren();
-  buildTicker();
   selectSymbol(symbol,true);
   el("price").value=typed;
   render();

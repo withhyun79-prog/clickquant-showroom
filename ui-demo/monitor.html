@@ -28,7 +28,21 @@
     <button id="kill" class="stop">긴급 전체 정지</button>
   </div>
   <p id="notice" role="alert"></p>
-      <div id="ticker" aria-label="관심종목"></div>
+  <div id="watchBar">
+    <div id="ticker" aria-label="관심종목"></div>
+    <div id="watchTools">
+      <button popovertarget="watchEditor" id="watchEdit">+ 편집</button>
+      <button id="watchPrev" aria-label="이전 관심종목">‹</button>
+      <button id="watchNext" aria-label="다음 관심종목">›</button>
+    </div>
+  </div>
+  <div id="watchEditor" popover aria-label="관심종목 편집">
+    <div class="bar"><h2>관심종목 편집</h2><button popovertarget="watchEditor">닫기</button></div>
+    <b id="watchTitle"></b>
+    <input type="search" id="watchSearch" aria-label="종목명 또는 코드 검색" placeholder="종목명 또는 코드 검색" autofocus>
+    <div id="watchList"></div>
+    <div class="bar"><small id="watchStatus" role="status"></small><button id="watchReset">기본값 복원</button></div>
+  </div>
   <div id="desk">
     <div class="left">
 
