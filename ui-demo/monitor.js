@@ -1,7 +1,8 @@
 "use strict";
 const el = id => document.getElementById(id);
 // Paper 전용 상품 규격. 가격은 정수 호가, 장부는 원 또는 센트로 보관한다.
-const brokers=["유안타","교보","DB","한국투자","키움"];
+const planned=["NH투자증권","KB증권","토스증권"];
+const brokers=["유안타","교보","DB","한국투자","키움",...planned];
 const exchanges=["업비트","빗썸","코인원"];
 const markets={
   국내주식:{quotes:{삼성전자:73400,현대차:241000,NAVER:185000,기아:102000,카카오:42300,LG전자:95800,SK하이닉스:192000,삼성SDI:230000,셀트리온:162000},
@@ -59,7 +60,9 @@ function storeVenue(){
 }
 function switchMarket(){
   const coin=exchanges.includes(venue);
-  const choices=Object.keys(markets).filter(m=>(m==="KRW 현물")===coin);
+  el("paper").textContent=planned.includes(venue)?"연동 예정 · 모의 시연":"● PAPER 시연 데이터";
+  const choices=Object.keys(markets).filter(m=>(m==="KRW 현물")===coin &&
+    (!planned.includes(venue)||venue==="NH투자증권"||m.endsWith("주식")));
   if(!choices.includes(market))market=choices[0];
   el("venue").value=venue;
   el("market").replaceChildren(...choices.map(m=>new Option(m,m)));
@@ -361,7 +364,7 @@ function ledger() {
       return [o.time,o.symbol,node("span",o.side,o.side==="매수"?"buy":"sell"),o.qty,price];
     };
   if(fills)table("rows",tradeLabels,trades.map(tradeRow));
-  table("tape",tradeLabels,trades.slice(0,8).map(tradeRow));
+  updateRisk();
   if(balances){
     const balance=node("div");
     balance.id="balance";
@@ -394,7 +397,7 @@ function render(){
     block.append(node("small",label),strong);
     return block;
   }));
-  table("strategies",["전략 · 조건","상태","진입가","현재가","수익률","제어"],strategies.map(s=>{
+  table("strategies",["상태","전략 · 조건","진입 → 현재","수익률 · 평가손익","수량 / 체결","SL / TP","제어"],strategies.map(s=>{
     const active=book.running.includes(s.id);
     const info=node("div");
     info.append(node("b",s.name),node("small",s.info));
@@ -411,8 +414,15 @@ function render(){
 
     const name=s.info.split(" · ")[0],p=s.config?null:book.holdings[name];
     const rate=p?valueAt(name,quotes[name])*p.qty/p.cost-1:0;
-    return [info,node("span",active?"● 가동":"정지","cs-badge"+(active?"":" cs-badge--quiet")),
-      p?priceText(average(name,p)):"—",s.config?"—":priceText(quotes[name]),node("b",p?pct(rate):"—",tone(rate)),controls];
+    const status=node("span",active?"● 가동":"● 정지","cs-badge"+(active?"":" cs-badge--quiet"));
+    const count=book.orders.filter(o=>o.symbol===name&&o.fill).length;
+    const mark=quotes[name],step=tick(name);
+    const price=node("span",p?priceText(average(name,p))+" → "+priceText(mark):"—");
+    const result=node("b",p?pct(rate)+" · "+signed(valueAt(name,mark)*p.qty-p.cost)+suffix:"—",tone(rate));
+    const size=p?p.qty+unit+" / "+count+"건":"—";
+    const limits=p?"SL "+pro.sl+" / TP "+pro.tp:"—";
+    if(p)price.title="모의 기준 · 손절 "+priceText(mark-step*pro.sl)+" / 목표 "+priceText(mark+step*pro.tp);
+    return [status,info,price,result,size,limits,controls];
   }));
   audit();
   estimate();
@@ -519,6 +529,7 @@ for(const id of ["assets","orders","kind","side"]){
 function selectSymbol(name,moving=false){
   if(!moving)resetFeed();
   symbol=name;
+  if(!moving)resetRisk();
   showMode();
   for(const b of el("ticker").children)b.setAttribute("aria-pressed",String(b.dataset.name===name));
   el("instrument").textContent=name+" · 5호가";
@@ -1338,8 +1349,83 @@ function chart(){
 new ResizeObserver(chart).observe(el("candles"));
 savePro();
 
+// 한 시연 세션을 하루로 간주한다. 게이지 자체는 주문을 차단하지 않는다.
+function updateRisk(){
+  const count=book.orders.length;
+  const ratio=Math.max((base-equity())/(base*.02),count/100);
+  const left=book.stopped?0:Math.max(0,Math.round(100*(1-ratio)));
+  el("orderCount").textContent="주문 "+count+"/100건";
+  el("headroom").value=left;
+  el("remaining").textContent=book.stopped?"전체 정지":"킬스위치 여유 "+left+"%";
+  calculateRisk();
+}
+function calculateRisk(){
+  const [entry,sl,tp]=["entry","loss","target"].map(id=>inputPrice(el(id)));
+  const point=spec.point||1;
+  const out=el("forecast");
+  el("applyRisk").disabled=true;
+  if(![entry,sl,tp].every(v=>Number.isSafeInteger(v*point)&&v>0&&v%tick(symbol)===0)||!(sl<entry&&entry<tp)){
+    out.textContent="매수 기준 · 호가 단위 및 손절 < 진입 < 목표 확인";
+    return;
+  }
+  const budget=equity()*parseFloat(el("riskRate").value)/100;
+  const risk=(entry-sl)*point,gain=(tp-entry)*point;
+  const qty=Math.max(0,Math.min(pro.maxQty,Math.floor(budget/risk),
+    Math.floor(available()/Math.max(1,valueAt(symbol,entry)))));
+  if(!Number.isSafeInteger(qty*gain)){out.textContent="가격 범위를 확인하세요";return;}
+  out.textContent=qty+unit+" · 1:"+(gain/risk).toFixed(1)+" · "+signed(-qty*risk)+" / "+signed(qty*gain)+suffix;
+  try{validate(symbol,"매수","지정가",qty,entry);}
+  catch(e){out.textContent+=" · "+e.message;return;}
+  el("applyRisk").disabled=book.stopped||!qty;
+  return {entry,qty};
+}
+el("ratio").oninput=calculateRisk;
+el("applyRisk").onclick=()=>{
+  const result=calculateRisk();
+  if(!result||el("applyRisk").disabled)return;
+  el("side").firstElementChild.click();
+  el("kind").firstElementChild.click();
+  el("price").value=display(result.entry);
+  el("qty").value=result.qty;
+  el("pad").oninput();
+  el("status").textContent="매수 가격·수량 입력 완료 · SL/TP 미등록";
+};
+for(const tab of el("riskTabs").children)tab.onclick=()=>{
+  for(const b of el("riskTabs").children){
+    b.setAttribute("aria-pressed",String(b===tab));
+    el(b.getAttribute("aria-controls")).hidden=b!==tab;
+  }
+  calculateRisk();
+};
+function resetRisk(){
+  const mark=quotes[symbol],step=tick(symbol);
+  configurePrice(el("entry"),symbol,mark);
+  configurePrice(el("loss"),symbol,mark-5*step);
+  configurePrice(el("target"),symbol,mark+10*step);
+  el("prints").replaceChildren();
+  el("tapeName").textContent=symbol+" · 모의";
+  updateRisk();
+  printTrades();
+}
+// 별도 시장 스트림. 고객 장부와 주문 시뮬레이터에 영향을 주지 않는다.
+function printTrades(){
+  const count=1+Math.floor(Math.random()*5),list=el("prints");
+  el("perSec").textContent=count+"건/초";
+  el("intensity").querySelector("progress").value=count*20;
+  for(let i=0;i<count;i++){
+    const buy=Math.random()>.5,qty=1+Math.floor(Math.random()*100);
+    const row=node("div",null,buy?"buy":"sell");
+    if(qty>=85)row.classList.add("blockTrade");
+    row.append(node("span",clock()),node("b",priceText(quotes[symbol]+(buy?1:-1)*tick(symbol))),
+      node("span",buy?"매수":"매도"),node("b",(qty>=85?"대량 ":"")+qty+unit));
+    list.prepend(row);
+    if(list.children.length>30)list.lastChild.remove();
+  }
+}
+setInterval(printTrades,1000);
+
 setUnits(settings.qty);
-for(const name of [...brokers,...exchanges])el("venue").add(new Option(name,name));
+for(const name of [...brokers,...exchanges])el("venue").add(new Option(name+(planned.includes(name)?" (예정)":""),name));
 el("venue").onchange=e=>{venue=e.target.value;switchMarket();};
 el("market").onchange=e=>{market=e.target.value;switchMarket();};
 switchMarket();

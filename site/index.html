@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>클릭퀀트 (ClickQuant) | 기관 화이트라벨 전략 빌더</title>
-<meta name="description" content="증권사·거래소 웹/서버에 탑재하는 화이트라벨 전략 빌더 제안입니다. 별도 설치 없는 고객 웹 실행을 목표로 국내 8개 기관 대상 전략 형식, 6대 프로 기능, 4겹 안전 설계와 계좌별 구독 모델을 소개합니다. 현재는 기관 시연용 Paper 데모이며 실주문과 정식 제휴는 미연동입니다.">
+<meta name="description" content="증권사·거래소 웹/서버에 탑재하는 화이트라벨 전략 빌더 제안입니다. 별도 설치 없는 고객 웹 실행을 목표로 기존 8곳과 연동 예정 3곳 대상 전략 형식, 6대 프로 기능, 4겹 안전 설계와 계좌별 구독 모델을 소개합니다. 현재는 기관 시연용 Paper 데모이며 실주문과 정식 제휴는 미연동입니다.">
 <meta name="robots" content="noindex,nofollow">
 <meta property="og:title" content="클릭퀀트 (ClickQuant) | 기관 화이트라벨 전략 빌더">
 <meta property="og:description" content="파트너사 웹/서버 탑재를 목표로 한 기관 시연용 쇼룸. 설치 없는 웹 전략 빌더와 Paper 검증, 계좌별 구독 제안.">
@@ -28,7 +28,7 @@
   <div class="hero-copy">
     <span class="cs-badge">기관 화이트라벨 · API 키 미보관</span>
     <h1>증권사·거래소 웹에<br>탑재하는 클릭전략</h1>
-    <p class="lead">파트너사 웹/서버 탑재 · 설치 없는 웹 실행을 목표로 합니다. 국내 8개 기관 대상의 공통 전략 형식과 6대 프로 기능을 코드 없이 조립하는 기관 임원 시연용 쇼룸입니다.</p>
+    <p class="lead">파트너사 웹/서버 탑재 · 설치 없는 웹 실행을 목표로 합니다. 기존 8곳과 연동 예정 3곳 대상의 공통 전략 형식과 6대 프로 기능을 코드 없이 조립하는 기관 임원 시연용 쇼룸입니다.</p>
     <div class="actions"><a class="cs-btn cs-btn--primary cs-btn--lg" href="#builder">빌더 시연하기</a><a class="cs-btn cs-btn--secondary cs-btn--lg" href="#pricing">구독 모델 보기</a><a class="cs-btn cs-btn--secondary cs-btn--lg" href="pitch.html">임원 제안서</a><a class="cs-btn cs-btn--secondary cs-btn--lg" href="../ui-demo/monitor.html">운영 대시보드</a></div>
     <div class="metrics"><div><strong class="num">8</strong><span>대상 기관</span></div><div><strong class="num">6</strong><span>프로 옵션</span></div><div><strong class="num">0</strong><span>코드 작성</span></div></div>
   </div>
@@ -45,7 +45,7 @@
   <ol class="steps"><li><b>지표 클릭</b><span>전략 유형과 파라미터 선택</span></li><li><b>6대 프로 옵션 조립</b><span>리스크·진입·청산 구성</span></li><li><b class="num">JSON 내보내기</b><span>coin-strategy/v1</span></li></ol>
 </section>
 <section id="venues" class="section wrap">
-  <div class="section-heading"><div><h2>국내 8곳 제휴 대상 전략 설정</h2><p>증권사 5곳 어댑터 연결 준비 · 코인 3곳 현물 Paper 검증. 체결된 제휴 또는 실계좌 연결을 의미하지 않습니다.</p></div></div>
+  <div class="section-heading"><div><h2>기존 8곳 + 연동 예정 3곳 · 총 11곳</h2><p>증권사 5곳 어댑터 연결 준비 · 코인 3곳 현물 Paper 검증. 체결된 제휴 또는 실계좌 연결을 의미하지 않습니다.</p></div></div>
   <div class="table-wrap cs-card" role="region" tabindex="0" aria-label="기관별 시장과 주문 가드 표">
   <table><thead><tr><th scope="col">구분</th><th scope="col">기관</th><th scope="col">시장</th><th scope="col">주문 가드</th><th scope="col">상태</th></tr></thead><tbody>
   <tr><td>증권사</td><th scope="row">DB증권</th><td>국내·해외 주식/파생</td><td>시장가 구조적 차단 옵션, 지정가 우선</td><td><span class="cs-badge cs-badge--quiet">어댑터 연결 준비</span></td></tr>
@@ -56,6 +56,9 @@
   <tr><td>코인</td><th scope="row">업비트</th><td>KRW 현물</td><td>주문 12/s·기본 30/s, 편도 0.05%</td><td><span class="cs-badge">모의(Paper) 검증 완료</span></td></tr>
   <tr><td>코인</td><th scope="row">빗썸</th><td>KRW 현물</td><td>Private 140/s, 수수료 설정 (0% 이벤트)</td><td><span class="cs-badge">모의(Paper) 검증 완료</span></td></tr>
   <tr><td>코인</td><th scope="row">코인원</th><td>KRW 현물</td><td>주문 40/s·기타 80/s, 개인 API 0% 플래그</td><td><span class="cs-badge">모의(Paper) 검증 완료</span></td></tr>
+  <tr><td>확장</td><th scope="row">NH투자증권 (나무 PLUG)</th><td>주식·파생</td><td>모의 시연 전용</td><td><span class="cs-badge cs-badge--quiet">연동 예정</span></td></tr>
+  <tr><td>확장</td><th scope="row">KB증권</th><td>국내·해외 주식</td><td>모의 시연 전용</td><td><span class="cs-badge cs-badge--quiet">연동 예정</span></td></tr>
+  <tr><td>확장</td><th scope="row">토스증권</th><td>주식</td><td>모의 시연 전용</td><td><span class="cs-badge cs-badge--quiet">연동 예정</span></td></tr>
   </tbody></table></div>
   <ul class="guard-list"><li>코인·주식은 롱 전용 (공매도 옵션 거부)</li><li>시장가 금지 기관은 지정가만</li><li>출금 API 미구현</li></ul>
   <p class="micro">수수료·한도는 MVP 명세의 모의 설정값입니다. 기관 실제 정책 및 연동 계좌 이벤트 적용 여부는 계약 전 별도 확인합니다.</p>
@@ -75,7 +78,7 @@
   <div class="section-heading"><div><h2>기관 탑재용 고객 월 정액 모델</h2><p>계좌번호 단위 1구독 · 모든 가격 VAT 포함 · 성과 수수료 없음 · 파트너 결제 인프라 연동 예정</p></div></div>
   <div class="trial-banner cs-card"><div><span class="cs-badge">14일 무료 체험</span><h3>기관 고객 대상 모의 체험 모델</h3><p>카드 등록 없음 · 자동 결제 전환 없음 · 체험 및 스타터는 실주문 OFF · 현재 체험 정책 제안</p></div><a class="cs-btn cs-btn--secondary" href="#builder">빌더 데모 시연하기</a></div>
   <div class="pricing-grid">
-    <article class="cs-card plan"><h3>스타터</h3><strong class="price num" data-price="starter">월 49,000원</strong><p>VAT 포함 · 예정 정가 99,000원 · 실주문 OFF</p><ul><li>클릭 전략 빌더 및 JSON 내보내기</li><li>전략 검증 · 모의(Paper) 실행 전용 · 차트 · DOM 입문</li><li>실계좌 주문 미제공</li></ul><a class="cs-btn cs-btn--secondary" href="#builder">빌더 데모 시연하기</a></article>
+    <article class="cs-card plan"><h3>스타터</h3><strong class="price num" data-price="starter">월 49,000원</strong><p>VAT 포함 · 예정 정가 99,000원 · 실주문 OFF</p><ul><li>클릭 전략 빌더 및 JSON 내보내기</li><li>전략 검증 · 모의(Paper) 실행 전용 · 차트 · 스피드주문 입문</li><li>실계좌 주문 미제공</li></ul><a class="cs-btn cs-btn--secondary" href="#builder">빌더 데모 시연하기</a></article>
     <article class="cs-card plan featured"><h3>스탠다드</h3><strong class="price num" data-price="standard">월 129,000원</strong><p>VAT 포함 · 예정 정가 249,000원 · 1계좌 실전(1기관)</p><ul><li>1계좌 실전 · 현물 실주문 기능 예정</li><li>1전략 운용 · 3겹 안전·책임 방어</li><li>Paper 선통과 및 초기 소액 캡</li></ul><a class="cs-btn cs-btn--primary" href="#builder">빌더 데모 시연하기</a></article>
     <article class="cs-card plan"><h3>프로</h3><strong class="price num" data-price="pro">월 249,000원</strong><p>VAT 포함 · 예정 정가 490,000원 · 2계좌 자유 조합</p><ul><li><b>2계좌 자유 조합</b>(증권사 간 주식 2계좌 · 주식+파생 · 주식+코인) · <b>스피드주문</b></li><li>2전략 결합 · 3겹 안전·책임 방어</li><li>전체 감사 로그 기능 (보관 기간 별도)</li></ul><a class="cs-btn cs-btn--secondary" href="#builder">빌더 데모 시연하기</a></article>
   </div>

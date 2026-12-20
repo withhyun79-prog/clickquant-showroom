@@ -57,7 +57,7 @@
           <div id="days"><b>일간 손익</b><small>최근 7회 · 모의</small><svg id="bars" role="img" aria-label="7거래일 손익"></svg></div>
         </div>
       </section>
-      <section id="strategyPanel"><div class="bar"><h2>가동 전략 <small>상태 시연 · 자동 주문 없음</small></h2><a href="click-strategy-builder-demo.html">＋ 전략 등록</a></div>
+      <section id="strategyPanel"><div class="bar"><h2>가동 전략 <small>종목 기준 · SL/TP 틱 · 자동 주문 없음</small></h2><a href="click-strategy-builder-demo.html">＋ 전략 등록</a></div>
         <div class="scroll" id="strategies"></div>
       </section>
   <section id="ledger">
@@ -125,9 +125,27 @@
         </form>
         <div role="status" id="status"></div>
       </section>
-      <section id="recent">
-        <div class="bar"><h2>최근 체결</h2><small>전 종목 · Paper</small></div>
-        <div class="scroll" id="tape"></div>
+      <section id="riskPanel">
+        <div id="daily" title="세션 손실률과 주문 횟수 중 남은 비율이 작은 쪽을 표시합니다. 자동 정지 없음"><b>일일 손실 한도 −2.0% · 모의</b><span id="orderCount"></span>
+          <progress id="headroom" max="100" aria-label="킬스위치 여유"></progress><span id="remaining"></span>
+        </div>
+        <div id="riskTabs" class="switch">
+          <button aria-pressed="true" aria-controls="marketTape">시장 체결</button>
+          <button aria-pressed="false" aria-controls="ratio">손익비</button>
+        </div>
+        <div id="marketTape" class="scroll">
+          <div id="intensity"><b id="tapeName"></b><progress max="100" aria-label="초당 체결 강도"></progress><span id="perSec"></span></div>
+          <div id="prints"></div>
+        </div>
+        <div id="ratio" class="scroll" hidden>
+          <div id="levelsInput">
+            <label>위험<select id="riskRate"><option>0.5%</option><option>1%</option><option>2%</option></select></label>
+            <label>진입<input type="number" id="entry"></label>
+            <label>손절 SL<input type="number" id="loss"></label>
+            <label>목표 TP<input type="number" id="target"></label>
+          </div>
+          <output id="forecast"></output><button id="applyRisk">빠른 주문에 적용</button>
+        </div>
       </section>
     </aside>
   </div>
