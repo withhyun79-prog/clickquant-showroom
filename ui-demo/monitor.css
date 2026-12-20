@@ -81,8 +81,6 @@ code,time{font:12px var(--font-num);color:var(--quiet)}
 .pair{grid-template-columns:1fr 1fr}
 #pad .switch{background:var(--bg-elev);gap:0}
 #pad .switch button{flex:1;padding:5px 0}
-#side button:first-child[aria-pressed=true]{color:var(--info);background:var(--info-soft);box-shadow:inset 0 -2px var(--info)}
-#side button:last-child[aria-pressed=true]{color:var(--danger);background:var(--danger-soft);box-shadow:inset 0 -2px var(--danger)}
 input{display:block;width:100%;text-align:right;margin-top:2px;font-size:15px;min-width:0;cursor:text}
 #guide,#status{font-size:12px;line-height:16px}
 #status{padding:1px 11px 6px;min-height:25px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -536,3 +534,19 @@ th+th,td+td{border-left:1px solid var(--line)}
 @media(max-width:700px){
   #calendarBadge,#localToggle{order:3}
 }
+
+/* 선택 방향은 패널 색과 관계없이 흰 글씨와 진한 배경으로 표시한다. */
+#side button[aria-pressed=false]{background:var(--slate-100);color:var(--navy-850)}
+#side button[aria-pressed=true]{background:color-mix(in srgb,var(--sky-400) 62%,black);color:white;font-weight:800}
+#side button:last-child[aria-pressed=true]{background:color-mix(in srgb,var(--red-400) 66%,black)}
+.coin-view #ticker{display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;padding:4px;font-size:12px}
+.coin-view #watchTools,.coin-view #grid>.columns{display:none}
+.coin-view #grid{grid-template-rows:1fr}
+.coin-view #grid #levels .line{grid-template-columns:1fr 1.3fr 1fr;text-align:center;align-items:center;background:var(--surface);font-size:11px}
+.coin-view #levels .line.sell{color:var(--danger)}
+.coin-view #levels .line.buy{color:var(--info)}
+.coin-view #orderPanel form{opacity:.45}
+.coin-view #orderPanel .bar h2{font-size:12px}
+.coin-view #ticker button{flex:0 0 auto;background:var(--surface-2);border-color:var(--line)}
+.coin-view #grid #levels .line>span{visibility:visible}
+#localDesk .bar{flex-wrap:wrap}

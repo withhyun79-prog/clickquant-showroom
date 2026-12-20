@@ -33,6 +33,7 @@ try{
     locked=saved.locked===true;
   }
 }catch{}
+let coinView=false;
 let spec,quotes,unit,currency,suffix,base,accountKey,names;
 const tick=name=>spec.ticks[names.indexOf(name)];
 const number=n=>n.toLocaleString("ko-KR",{maximumFractionDigits:0});
@@ -527,6 +528,7 @@ for(const id of ["assets","orders","kind","side"]){
 }
 
 function selectSymbol(name,moving=false){
+  if(coinView)return;
   if(!moving)resetFeed();
   symbol=name;
   if(!moving)resetRisk();
@@ -563,6 +565,7 @@ function selectSymbol(name,moving=false){
   el("pad").oninput();
 }
 function pulse(){
+  if(coinView)return;
   el("time").textContent=clock();
   el("metrics").lastChild.lastChild.textContent=(14+Math.floor(Math.random()*9))+" ms";
   if(!settings.fixed||!volumes.size){
@@ -682,6 +685,7 @@ function tickerCard(name){
   return card;
 }
 function buildTicker(){
+  if(coinView)return;
   const strip=el("ticker");
   strip.style.setProperty("--cards",Math.min(6,watch.length));
   strip.replaceChildren(...watch.map(tickerCard));
@@ -737,7 +741,7 @@ el("levels").addEventListener("wheel",e=>{
   drawSpeed();
 },{passive:false});
 document.addEventListener("keydown",e=>{
-  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||dragOrder||
+  if(coinView||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||dragOrder||
     e.target.closest("input,textarea,select,[contenteditable]")||
     document.querySelector("dialog[open],:popover-open"))return;
   const key=e.key===" "?"Space":e.key==="Escape"?"Esc":e.key.toUpperCase();
@@ -917,6 +921,7 @@ el("units").oninput=()=>{
 
 
 function paintVolumes(){
+  if(coinView)return;
   for(const row of el("ladder").children){
     const volume=volumes.get(Number(row.value));
     if(!volume)continue;
@@ -967,6 +972,7 @@ el("liquidate").onclick=()=>modal(symbol+" 전량 청산","해당 종목의 미�
 });
 
 function drawSpeed(){
+  if(coinView)return;
   applySettings();
   el("speedName").textContent=symbol+" "+priceText(quotes[symbol]);
   el("free").textContent="가용 "+currency+money(available());
@@ -1273,6 +1279,7 @@ function updateFeed(){
   }
 }
 function paintProfile(){
+  if(coinView)return;
   feed=session();
   const entries=[...feed.profile];
   const [poc,max]=entries.reduce((a,b)=>a[1]>=b[1]?a:b);
@@ -1301,6 +1308,7 @@ function paintProfile(){
   feed.whales=whales;
 }
 function stepMarket(direction){
+  if(coinView)return;
   if(book.stopped||dragOrder||selection||document.querySelector("dialog[open],:popover-open"))return;
   const step=tick(symbol),old=quotes[symbol],next=old+direction*step;
   if(Math.abs(next-spec.quotes[symbol])>50*step)return;
@@ -1470,7 +1478,60 @@ setInterval(()=>{if(playing)stepMarket(Math.random()<.5?-1:1);else pulse();},180
     return {market:market.value==="option"?"kr_deriv":market.value,
       kind:market.value,symbol:code.value.trim().toUpperCase(),mode:mode.value};
   }
+  // The public feed never mutates paper prices, positions or order handlers.
+  const view=el("viewCoin");
+  const heading=el("orderPanel").querySelector("h2");
+  const originalHeading=heading.textContent;
+  const label=el("depth").querySelector(".labels b, .labels span:nth-child(2)");
+  let keepFeed=false;
+  function setView(active){
+    if(coinView===active)return;
+    coinView=active;
+    document.body.classList.toggle("coin-view",active);
+    for(const id of ["speed","orderPanel","venueBar","watchTools"])el(id).inert=active;
+    heading.textContent=active?"조회 전용 · 주문은 로컬 브릿지에서":originalHeading;
+    label.textContent=active?"호가":"호가 선택";
+    if(!active){
+      buildTicker();
+      selectSymbol(symbol);
+      toggle.textContent=initial;
+    }
+  }
+  function paintBoard(p,q,d){
+    setView(true);
+    const venueName=market.selectedOptions[0].textContent.split(" ")[0];
+    const fmt=n=>Number(n).toLocaleString("ko-KR",{maximumFractionDigits:12});
+    const mark=fmt(q.price)+"원";
+    toggle.textContent="로컬 브릿지 · "+venueName;
+    el("ticker").replaceChildren(node("strong",venueName+" "+p.symbol+" · "+mark),
+      node("span","실시간 5호가 · "+clock()+" · 계좌는 모의"),
+      button("시연 모드로",()=>{invalidate();setView(false);}));
+    el("instrument").textContent=p.symbol+" · 5호가";
+    el("quote").textContent=mark;
+    el("speedName").textContent=p.symbol+" "+mark;
+    el("feedback").textContent="실시간 조회 전용 · 매도 잔량 / 호가 / 매수 잔량";
+    for(const id of ["levels","ladder"]){
+      const rows=[];
+      for(const sell of [true,false]){
+        const levels=(sell?d.asks:d.bids).slice(0,5);
+        if(sell)levels.reverse();
+        for(const [price,qty] of levels){
+          const row=node("div",null,(id==="levels"?"line ":"level ")+(sell?"sell":"buy"));
+          row.append(node("span",sell?fmt(qty):""),node("b",fmt(price)),node("span",sell?"":fmt(qty)));
+          rows.push(row);
+        }
+      }
+      el(id).replaceChildren(...rows);
+    }
+  }
+  view.onclick=()=>{
+    if(!coinView)return;
+    keepFeed=true;
+    desk.close();
+  };
   function invalidate(){
+    view.disabled=true;
+    setView(false);
     revision++;
     ready=false;
     el("localPrice").value="";
@@ -1486,8 +1547,10 @@ setInterval(()=>{if(playing)stepMarket(Math.random()<.5?-1:1);else pulse();},180
   }
   function fail(e,write=false){
     ready=false;
+    invalidate();
     const warning=write?" · 주문 상태 확인 후 재시도":"";
     if(e.status){
+      if(!desk.open)toggle.textContent="시연 모드 · 시세 중단";
       info.textContent=(e.message||"조회 실패")+warning;
     }else{
       desk.close();
@@ -1503,11 +1566,14 @@ setInterval(()=>{if(playing)stepMarket(Math.random()<.5?-1:1);else pulse();},180
         for(const [price,qty] of d[k])col.append(button(price+" × "+qty,()=>el("localPrice").value=price));
         el("localDepth").append(col);
       }
+      view.disabled=p.market!=="coin"||!!demo;
+      if(!view.disabled)paintBoard(p,q,d);
+      else setView(false);
       return demo;
   }
   let polling=false;
   setInterval(async()=>{
-    if(!desk.open||!isCoin()||!ready||polling||document.hidden)return;
+    if(!isCoin()||(!coinView&&(!desk.open||!ready))||polling||document.hidden)return;
     const id=revision,p=context();
     polling=true;
     try{
@@ -1515,6 +1581,7 @@ setInterval(()=>{if(playing)stepMarket(Math.random()<.5?-1:1);else pulse();},180
       if(id===revision){
         const demo=paint(p,q,d);
         if(demo){
+          if(!desk.open)toggle.textContent="시연 모드 · 시세 중단";
           info.textContent=demo.message;
           if(p.mode==="live")ready=false;
         }
@@ -1546,7 +1613,8 @@ setInterval(()=>{if(playing)stepMarket(Math.random()<.5?-1:1);else pulse();},180
   }
   async function write(path,p,label){
     if(p.mode==="live"&&!confirm("실계좌 "+p.symbol+" "+label+" 진행할까요?"))return;
-    const id=++revision;
+    invalidate();
+    const id=revision;
     ready=false;
     el("localOrders").replaceChildren();
     info.textContent="처리 중 · 중복 주문 금지";
@@ -1562,10 +1630,22 @@ setInterval(()=>{if(playing)stepMarket(Math.random()<.5?-1:1);else pulse();},180
     refresh();
   };
   el("exitLocal").onclick=()=>desk.close();
-  desk.onclose=()=>{invalidate();if(!toggle.textContent.includes("실패"))toggle.textContent=initial;};
+  desk.onclose=()=>{
+    if(keepFeed){
+      keepFeed=false;
+      revision++;
+      ready=false;
+      mode.value="paper";
+      desk.classList.remove("live");
+      return;
+    }
+    invalidate();
+    if(!toggle.textContent.includes("실패"))toggle.textContent=initial;
+  };
   pair.onchange=()=>refresh();
   market.onchange=()=>{
     const coin=isCoin();
+    view.hidden=!coin;
     pair.hidden=!coin;
     code.parentElement.hidden=coin;
     el("localQty").step=coin?"any":"1";

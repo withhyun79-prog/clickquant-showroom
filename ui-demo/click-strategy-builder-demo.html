@@ -218,13 +218,12 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
 <div class="demo-wrap">
   <div class="demo-bar">
     <nav id="demo-links" hidden><a class="cs-btn cs-btn--ghost" href="../site/index.html">메인</a> <a class="cs-btn cs-btn--secondary" href="../site/pitch.html#2">임원 제안서</a> <a class="cs-btn cs-btn--primary" href="../ui-demo/monitor.html">운용보드</a></nav>
-    <span class="cs-badge cs-badge--quiet">모의 시연</span>
-    <span class="dt">클릭퀀트 (ClickQuant) · 기관 웹 시연 · 실주문 없음</span>
+    <span class="dt">클릭퀀트 (ClickQuant) · 기관 웹 시연</span>
   </div>
   <div class="bld" id="bldApp">
   <div class="bld-head cs-card">
     <h2>클릭 6단계 전략 빌더</h2>
-    <p class="bld-sub">앞 단계에서 고른 전략 유형에 따라 다음 단계에서 고를 수 있는 <b>지표·파라미터가 자동으로 바뀝니다</b>. 6단계에서는 <b>증권사 5곳 + 국내 코인 거래소 3사 = 8곳 통합 선택기</b>로 상품·허용 방향·주문 방식·종목 예시를 연결 준비용 명세에 맞춰 자동 필터링하고, 자금관리·리스크·시간청산·트레일링·분할매수·분할청산을 설정한 뒤 <b>완성된 JSON</b>을 복사하거나 내려받습니다.</p>
+    <p class="bld-sub">앞 단계에서 고른 전략 유형에 따라 다음 단계에서 고를 수 있는 <b>지표·파라미터가 자동으로 바뀝니다</b>. 6단계에서는 <b>증권사 5곳 + 국내 코인 거래소 3사 = 8곳 통합 선택기</b>로 상품·허용 방향·주문 방식·종목 예시를 연결 준비용 명세에 맞춰 자동 필터링하고, 자금관리·리스크·시간청산·트레일링·분할매수·분할청산을 설정한 뒤 <b>완성된 전략 파일</b>을 복사하거나 내려받습니다.</p>
     <div class="bld-badges">
       <span class="bld-badge okb">증권사 5곳 · 코인 3사 통합 선택</span>
       <span class="bld-badge warnb">코인 3사 KRW 현물 롱 전용 · 공매도/레버리지 자동 차단</span>
@@ -1188,7 +1187,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
   }
 
   /* ============================================================
-     JSON 빌더
+     전략 파일 빌더
      ============================================================ */
   function buildIndicatorBlock(indId, prefix, keys){
     if (!indId || !IND[indId]) return null;
@@ -1666,13 +1665,13 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     var fhtml = FILTERS.map(function(f){ return filterControlHTML(f, false); }).join('');
     var issues = step5Issues();
     return '<div class="bld-stephead"><h3><span class="n">STEP 5</span>2개 전략 결합(선택) + 시장 필터</h3><span class="meta">필터는 켠 항목만 표시됩니다</span></div>' +
-      '<p class="bld-lead"><b>단일 전략</b>으로 두거나, 2번째 전략을 더해 <b>AND·OR·가중 점수</b>로 결합할 수 있습니다. 아래 시장 필터는 켠 항목만 세부 입력란이 열리고 JSON에도 포함됩니다.</p>' +
+      '<p class="bld-lead"><b>단일 전략</b>으로 두거나, 2번째 전략을 더해 <b>AND·OR·가중 점수</b>로 결합할 수 있습니다. 아래 시장 필터는 켠 항목만 세부 입력란이 열리고 전략 파일에도 포함됩니다.</p>' +
       '<div class="bld-section"><h4>결합 모드</h4><div class="bld-seg" role="group" aria-label="전략 결합 모드">' + seg + '</div></div>' +
       '<div id="bldSecondaryWrap">' + secondaryHTML() + '</div>' + combines +
       '<div class="bld-section"><h4>시장 필터 · 고급 기능</h4><p class="sdesc">거래량·김프·BTC 추세·시간대·멀티 타임프레임·스프레드·유동성·변동성·신호 유지 필터를 켜고 끌 수 있습니다.</p>' + fhtml + '</div>' +
       '<div id="bldStep5Issues" class="' + (issues.length ? 'bld-issues' : 'bld-issues ok') + '">' + (issues.length ? '<span class="ct">확인이 필요합니다</span><ul>' + issues.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<span class="ct">오류 없음 ✓</span>결합 설정과 필터 값이 올바릅니다.') + '</div>' +
       '<div class="bld-nav"><button type="button" class="bld-btn" data-act="prev">← Step 4</button><span class="spacer"></span>' +
-      '<button type="button" class="bld-btn keyb' + (issues.length ? ' is-blocked' : '') + '" data-act="next">다음: 리스크·JSON →</button></div>';
+      '<button type="button" class="bld-btn keyb' + (issues.length ? ' is-blocked' : '') + '" data-act="next">다음: 리스크·전략 파일 →</button></div>';
   }
   function combineSentence(){
     var m = curMode();
@@ -1805,7 +1804,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
         '<div class="bld-subhead"><span class="bld-mini ' + (tpSumValid() ? 'ok' : 'bad') + '" id="bldTpSum">청산 비중 합계 ' + fnum(tpSum()) + '%' + (tpSumValid() ? ' ✓' : ' — 100%가 아닙니다') + '</span>' +
         '<span class="bld-mini ' + (tpOrderValid() ? 'ok' : 'bad') + '" id="bldTpOrder">' + (tpOrderValid() ? 'TP1 < TP2 < TP3 순서 ✓' : 'TP1 < TP2 < TP3 순서 오류') + '</span>' +
         '<button type="button" class="bld-btn small blueb" data-act="tpFix">합계 100%로 자동 맞추기</button></div>' +
-        '<div class="bld-note">TP1·TP2·TP3 청산 비중의 합은 반드시 <b>100%</b>여야 합니다. 합계가 100%가 아니면 JSON 복사가 막힙니다.</div>' +
+        '<div class="bld-note">TP1·TP2·TP3 청산 비중의 합은 반드시 <b>100%</b>여야 합니다. 합계가 100%가 아니면 전략 파일 복사가 막힙니다.</div>' +
         '<label class="bld-prow' + (s6b('trailEnabled') ? '' : ' off') + '" style="margin-top:7px"><input type="checkbox" data-sb="remainderTrailing"' + ((s6b('trailEnabled') && s6b('remainderTrailing')) ? ' checked' : '') + (s6b('trailEnabled') ? '' : ' disabled') + '><span class="bld-box" aria-hidden="true"></span><span class="tx"><b>잔량 트레일링 연동</b><small>' + (s6b('trailEnabled') ? '분할 익절 중 남은 수량은 트레일링 스탑으로 관리합니다.' : '트레일링 스탑을 켜야 선택할 수 있습니다.') + '</small></span></label>';
     } else {
       var sigOpts = SIGNAL_TYPES.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === signalType() ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('');
@@ -1816,18 +1815,18 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     }
     var scaleOutHTML = '<div class="bld-section"><h4>⑥ 분할청산 (Scale-Out)</h4><p class="sdesc">목표가에 나눠 익절하거나, 과매수·지표 반전 신호에서 일부만 청산합니다. 한 번에 하나의 방식만 고릅니다.</p>' +
       radioButtonsHTML('data-s6m="scaleOutMode"', [['all_at_once','전량 청산'],['multi_tp','다단계 목표 익절'],['signal_partial','과매수/지표 반전 부분 청산']], so) + soBody + '</div>';
-    /* 확인 · 요약 · JSON */
+    /* 확인 · 요약 · 전략 파일 */
     var confirmText = '이 전략·파라미터·리스크 설정은 이용자 본인이 직접 선택·확인했으며, 모의 결과는 실거래 성과가 아님을 이해합니다.';
     var confirmed = !!confirmFlag;
     var issues = step6Issues(), warnings = step6Warnings();
     var jsonArea;
-    if (!confirmed) jsonArea = '<pre class="bld-json empty" id="bldJson">아래 확인 체크박스에 동의하면 완성된 JSON 스키마가 여기에 표시됩니다.</pre>';
-    else if (issues.length) jsonArea = '<pre class="bld-json empty" id="bldJson">오류를 해결하면 완성된 JSON이 여기에 표시됩니다.</pre>';
+    if (!confirmed) jsonArea = '<pre class="bld-json empty" id="bldJson">아래 확인 체크박스에 동의하면 완성된 전략 파일이 여기에 표시됩니다.</pre>';
+    else if (issues.length) jsonArea = '<pre class="bld-json empty" id="bldJson">오류를 해결하면 완성된 전략 파일이 여기에 표시됩니다.</pre>';
     else jsonArea = '<pre class="bld-json" id="bldJson">' + esc(JSON.stringify(buildConfig(), null, 2)) + '</pre>';
-    var issuesHTML = '<div id="bldS6Issues" class="' + (issues.length ? 'bld-issues' : 'bld-issues ok') + '">' + (issues.length ? '<span class="ct">JSON 복사 전 확인 — 막는 오류 ' + issues.length + '건</span><ul>' + issues.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<span class="ct">검증 통과 ✓</span>현재 설정에서 막는 오류가 없습니다.') + '</div>' +
+    var issuesHTML = '<div id="bldS6Issues" class="' + (issues.length ? 'bld-issues' : 'bld-issues ok') + '">' + (issues.length ? '<span class="ct">전략 파일 복사 전 확인 — 막는 오류 ' + issues.length + '건</span><ul>' + issues.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<span class="ct">검증 통과 ✓</span>현재 설정에서 막는 오류가 없습니다.') + '</div>' +
       (warnings.length ? '<div class="bld-warnbox" id="bldS6Warn"><span class="ct">주의하면 좋은 점</span><ul style="margin:0;padding-left:17px">' + warnings.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '<div id="bldS6Warn"></div>');
     var buttonsBlocked = (!confirmed || issues.length) ? ' is-blocked' : '';
-    return '<div class="bld-stephead"><h3><span class="n">STEP 6</span>리스크·안전장치 · 확인 · JSON 출력</h3><span class="meta">미리보기·복사·다운로드</span></div>' +
+    return '<div class="bld-stephead"><h3><span class="n">STEP 6</span>리스크·안전장치 · 확인 · 전략 파일 출력</h3><span class="meta">미리보기·복사·다운로드</span></div>' +
       '<p class="bld-lead">거래소·종목·봉 주기와 <b>자금관리·리스크·시간청산·트레일링·분할매수·분할청산</b>을 설정하세요. 서로 충돌하는 조합은 입력란이 숨겨지거나 경고로 막힙니다.</p>' +
       '<div class="bld-section"><h4>기관·상품 · 방향 · 종목 · 봉 주기 · 주문 방식</h4><p class="sdesc"><b>증권사 5곳 + 국내 코인 거래소 3사 = 8곳 통합 선택기</b>입니다. 기관을 고르면 그 기관이 실제로 여는 상품(국내주식·해외주식·국내파생·해외파생·코인 현물)만 표시되고, 상품을 고르면 <b>허용 방향·주문 방식·종목 예시</b>가 연결 준비용 명세에 맞춰 자동으로 필터링·가드됩니다.</p>' +
       '<div class="bld-subhead"><h5>증권사 5곳</h5><span class="meta">어댑터 연결 준비</span></div><div class="bld-grid">' + secCards + '</div>' +
@@ -1835,7 +1834,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       '<div class="bld-fee' + feeClass + '"><b>' + esc(venue.name) + ' · ' + esc(mkt.label) + '</b><br>' + esc(mkt.note || '') + '<br><span class="bld-note">' + esc(venue.transport) + ' · ' + esc(venue.feeNote) + '</span></div>' + guardBadges +
       '<div class="bld-subhead"><h5>지원 상품</h5><span class="meta">' + esc(venue.name) + ' · ' + venue.marketOrder.length + '개 상품</span></div><div class="bld-seg" role="group" aria-label="지원 상품">' + mktSeg + '</div>' +
       '<div class="bld-fields" style="margin-top:9px">' +
-      '<div class="bld-field"><div class="fh"><label>허용 방향</label></div>' + dirSeg + '<div class="bld-hint">' + (mkt.dirs.length === 1 ? '이 상품은 <b>롱 전용</b> — 숏 방향은 자동 차단됩니다.' : '이 상품은 <b>롱/숏 모두 허용</b> — 방향 설정을 JSON에 기록합니다. 증권사 Paper 실행은 연결 준비 단계입니다.') + '</div></div>' +
+      '<div class="bld-field"><div class="fh"><label>허용 방향</label></div>' + dirSeg + '<div class="bld-hint">' + (mkt.dirs.length === 1 ? '이 상품은 <b>롱 전용</b> — 숏 방향은 자동 차단됩니다.' : '이 상품은 <b>롱/숏 모두 허용</b> — 방향 설정을 전략 파일에 기록합니다. 증권사 Paper 실행은 연결 준비 단계입니다.') + '</div></div>' +
       '<div class="bld-field"><div class="fh"><label>주문 방식</label></div>' + orderSeg + '<div class="bld-hint">허용 주문: <b>' + esc(mkt.orders.map(orderLabel).join(' / ')) + '</b></div></div></div>' + orderGuardNote +
       '<div class="bld-subhead"><h5>종목 예시</h5><span class="meta">' + esc(mkt.label) + ' · ' + activeSymbolExamples().length + '개 예시 · 1개 이상 선택</span></div><div class="bld-chips" role="group" aria-label="종목 예시">' + symChips + '</div>' +
       '<div class="bld-fields" style="margin-top:9px">' +
@@ -1845,20 +1844,20 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       '<div class="bld-fields" style="margin-top:8px">' + sizingFields + '</div>' + kelly + '</div>' +
       riskHTML + timeHTML + trailHTML + scaleInHTML + scaleOutHTML +
       '<div class="bld-section"><h4>고객 직접 설정 확인</h4>' +
-      '<label class="bld-check confirm' + (confirmed ? ' on' : '') + '"><input type="checkbox" data-confirm' + (confirmed ? ' checked' : '') + '><span class="bld-box" aria-hidden="true"></span><span class="tx"><b>' + esc(confirmText) + '</b><small>' + (confirmed ? '확인됨 — 아래 JSON 미리보기와 복사·다운로드가 열렸습니다.' : '이 체크박스를 선택해야 JSON 복사·다운로드가 열립니다. 설정을 바꾸면 다시 확인받습니다.') + '</small></span></label></div>' +
+      '<label class="bld-check confirm' + (confirmed ? ' on' : '') + '"><input type="checkbox" data-confirm' + (confirmed ? ' checked' : '') + '><span class="bld-box" aria-hidden="true"></span><span class="tx"><b>' + esc(confirmText) + '</b><small>' + (confirmed ? '확인됨 — 아래 전략 파일 미리보기와 복사·다운로드가 열렸습니다.' : '이 체크박스를 선택해야 전략 파일 복사·다운로드가 열립니다. 설정을 바꾸면 다시 확인받습니다.') + '</small></span></label></div>' +
       '<div class="bld-section"><h4>실시간 전략 설정 요약</h4><div id="bldSummaryText">' + summaryHTML() + '</div></div>' +
-      '<div class="bld-section"><h4>JSON 스키마 미리보기 · 저장</h4>' + issuesHTML +
+      '<div class="bld-section"><h4>전략 파일 미리보기 · 저장</h4>' + issuesHTML +
       '<div id="bldJsonWrap">' + jsonArea + '</div>' +
       '<div class="bld-actions">' +
-      '<button type="button" class="bld-btn keyb' + buttonsBlocked + '" data-act="copy" id="bldCopy">JSON 복사</button>' +
-      '<button type="button" class="bld-btn blueb' + buttonsBlocked + '" data-act="download" id="bldDownload">JSON 다운로드</button>' +
+      '<button type="button" class="bld-btn keyb' + buttonsBlocked + '" data-act="copy" id="bldCopy">전략 파일 복사</button>' +
+      '<button type="button" class="bld-btn blueb' + buttonsBlocked + '" data-act="download" id="bldDownload">전략 파일 다운로드</button>' +
       '<button type="button" class="cs-btn cs-btn--primary" data-act="register">실행(모의 등록)</button>' +
       '<button type="button" class="cs-btn cs-btn--secondary" data-act="validate">전략 검증</button>' +
       '<button type="button" class="cs-btn cs-btn--primary" data-act="simulate">모의 실행</button>' +
       '<button type="button" class="bld-btn" data-act="reset" id="bldReset">초기화</button></div>' +
       '<div class="bld-inline" style="margin-top:var(--sp-3)"><label for="paperScenario">합성 시세</label><select id="paperScenario" class="bld-select"><option value="trend">추세</option><option value="range">레인지</option><option value="meanrev">평균회귀</option></select></div>' +
       '<div id="paperResult" class="bld-rule" role="status" aria-live="polite">개발용 모의 검증은 전용 시험 서버에서만 가능합니다. 현재 모의 실행 범위는 국내 코인 현물 단일 종목이며 기관 운영 연동은 준비 중입니다.</div>' +
-      '<p class="bld-note">모의 등록 시 운용보드에서 직접 가동하세요. JSON은 외부 서버로 전송되지 않습니다. 생성 시각(<code>generatedAt</code>)만 현재 시각으로 들어갑니다.</p></div>' +
+      '<p class="bld-note">모의 등록 시 운용보드에서 직접 가동하세요. 전략 파일은 외부 서버로 전송되지 않습니다. 생성 시각(<code>generatedAt</code>)만 현재 시각으로 들어갑니다.</p></div>' +
       '<div class="bld-nav"><button type="button" class="bld-btn" data-act="prev">← Step 5</button></div>';
   }
 
@@ -1942,7 +1941,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     var iss = container.querySelector('#bldS6Issues');
     if (iss){
       iss.className = 'bld-issues' + (issues.length ? '' : ' ok');
-      iss.innerHTML = issues.length ? '<span class="ct">JSON 복사 전 확인 — 막는 오류 ' + issues.length + '건</span><ul>' + issues.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<span class="ct">검증 통과 ✓</span>현재 설정에서 막는 오류가 없습니다.';
+      iss.innerHTML = issues.length ? '<span class="ct">전략 파일 복사 전 확인 — 막는 오류 ' + issues.length + '건</span><ul>' + issues.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<span class="ct">검증 통과 ✓</span>현재 설정에서 막는 오류가 없습니다.';
     }
     var warn = container.querySelector('#bldS6Warn');
     if (warn){
@@ -1972,8 +1971,8 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     var jw = container.querySelector('#bldJsonWrap');
     if (jw){
       var confirmed = !!confirmFlag;
-      if (!confirmed) jw.innerHTML = '<pre class="bld-json empty" id="bldJson">아래 확인 체크박스에 동의하면 완성된 JSON 스키마가 여기에 표시됩니다.</pre>';
-      else if (issues.length) jw.innerHTML = '<pre class="bld-json empty" id="bldJson">오류를 해결하면 완성된 JSON이 여기에 표시됩니다.</pre>';
+      if (!confirmed) jw.innerHTML = '<pre class="bld-json empty" id="bldJson">아래 확인 체크박스에 동의하면 완성된 전략 파일이 여기에 표시됩니다.</pre>';
+      else if (issues.length) jw.innerHTML = '<pre class="bld-json empty" id="bldJson">오류를 해결하면 완성된 전략 파일이 여기에 표시됩니다.</pre>';
       else jw.innerHTML = '<pre class="bld-json" id="bldJson">' + esc(JSON.stringify(buildConfig(), null, 2)) + '</pre>';
     }
     var blocked = (!confirmFlag || issues.length) ? ' is-blocked' : '';
@@ -2002,7 +2001,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
   function renderSteps(){
     var el = document.getElementById('bldSteps'); if (!el) return;
     var step = getStep(), max = getMax();
-    var labels = ['전략 유형','지표 선택','파라미터','숫자 입력','결합·필터','리스크·JSON'];
+    var labels = ['전략 유형','지표 선택','파라미터','숫자 입력','결합·필터','리스크·전략 파일'];
     var html = '';
     for (var i = 0; i < 6; i++){
       var n = i + 1;
@@ -2054,7 +2053,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
           if (lab){
             lab.classList.remove('on');
             var sm = lab.querySelector('small');
-            if (sm) sm.textContent = '이 체크박스를 선택해야 JSON 복사·다운로드가 열립니다. 설정을 바꾸면 다시 확인받습니다.';
+            if (sm) sm.textContent = '이 체크박스를 선택해야 전략 파일 복사·다운로드가 열립니다. 설정을 바꾸면 다시 확인받습니다.';
           }
         }
       }
@@ -2228,10 +2227,10 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       ok = !!(document.execCommand && document.execCommand('copy'));
       document.body.removeChild(ta);
     } catch(e){}
-    if (ok){ setMsg('JSON을 클립보드에 복사했습니다. ✓', 'ok'); return true; }
-    // 인앱 화면(Android WebView·iPhone)처럼 클립보드 접근이 막힌 곳에서는 보이는 JSON을 선택해 두고 직접 복사 안내
+    if (ok){ setMsg('전략 파일을 클립보드에 복사했습니다. ✓', 'ok'); return true; }
+    // 인앱 화면(Android WebView·iPhone)처럼 클립보드 접근이 막힌 곳에서는 보이는 전략 파일을 선택해 두고 직접 복사 안내
     var sel = selectJsonNode();
-    setMsg(sel ? '복사가 막혀 JSON을 선택했습니다. 길게 눌러 복사하세요.' : '복사가 막혔습니다. JSON을 길게 눌러 직접 복사하세요.', 'err');
+    setMsg(sel ? '복사가 막혀 전략 파일을 선택했습니다. 길게 눌러 복사하세요.' : '복사가 막혔습니다. 전략 파일을 길게 눌러 직접 복사하세요.', 'err');
     return false;
   }
   function copyJson(){
@@ -2273,14 +2272,14 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       a.href = url; a.download = name; a.style.display = 'none';
       document.body.appendChild(a); a.click();
       setTimeout(function(){ try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch(e){} }, 500);
-      setMsg('JSON 파일을 내려받았습니다: ' + name, 'ok');
+      setMsg('전략 파일을 내려받았습니다: ' + name, 'ok');
     } catch(e){
       try {
         var a2 = document.createElement('a');
         a2.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(text);
         a2.download = name; document.body.appendChild(a2); a2.click(); document.body.removeChild(a2);
-        setMsg('JSON 파일을 내려받았습니다: ' + name, 'ok');
-      } catch(e2){ setMsg('다운로드가 막혔습니다. JSON을 복사해 저장하세요.', 'err'); }
+        setMsg('전략 파일을 내려받았습니다: ' + name, 'ok');
+      } catch(e2){ setMsg('다운로드가 막혔습니다. 전략 파일을 복사해 저장하세요.', 'err'); }
     }
   }
   function resetAll(){
@@ -2323,7 +2322,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       }
       panel.replaceChildren();
       var title = document.createElement('strong');
-      title.textContent = act === 'validate' ? '스키마 검증 통과 · 실주문 없음' : '합성 시세 Paper 결과 · 실거래 성과 아님';
+      title.textContent = act === 'validate' ? '스키마 검증 통과' : '합성 시세 Paper 결과 · 실거래 성과 아님';
       panel.append(title);
       var labels = act === 'validate' ? {venue:'기관',asset_class:'자산군',direction:'방향',symbols:'종목',timeframe:'봉 주기',indicator:'지표',warnings:'주의'} : {symbol:'종목',trades:'청산 체결',net_pnl_krw:'순손익 (원)',return_pct:'수익률 (%)',fees_krw:'수수료 (원)',max_drawdown_pct:'최대낙폭 (%)',guards_fired:'가드 이벤트',initial_krw:'시작 자산 (원)',final_equity_krw:'종료 자산 (원)'};
       var table = document.createElement('table'); table.className='paper-table';
@@ -2340,7 +2339,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
         var note=document.createElement('p'); note.textContent='시장 데이터 없음 · seed '+result.seed+' · 편도 수수료 '+(result.summary.fee_rate*100)+'% (모의 가정) · 미제공 필터 데이터는 진입 보류'; panel.append(note);
       }
     } catch(e) {
-      if (seq === paperGeneration && panel.isConnected) panel.textContent='개발용 모의 검증 서버에 연결하지 못했습니다. 정적 JSON 기능은 계속 이용할 수 있습니다.';
+      if (seq === paperGeneration && panel.isConnected) panel.textContent='개발용 모의 검증 서버에 연결하지 못했습니다. 정적 전략 파일 기능은 계속 이용할 수 있습니다.';
     }
   }
 
@@ -2403,7 +2402,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
         if (getStep() === 6){
           /* 체크박스 라벨 상태 갱신 */
           var lab = el.closest ? el.closest('.bld-check') : null;
-          if (lab){ lab.classList.toggle('on', confirmFlag); var sm = lab.querySelector('small'); if (sm) sm.textContent = confirmFlag ? '확인됨 — 아래 JSON 미리보기와 복사·다운로드가 열렸습니다.' : '이 체크박스를 선택해야 JSON 복사·다운로드가 열립니다. 설정을 바꾸면 다시 확인받습니다.'; }
+          if (lab){ lab.classList.toggle('on', confirmFlag); var sm = lab.querySelector('small'); if (sm) sm.textContent = confirmFlag ? '확인됨 — 아래 전략 파일 미리보기와 복사·다운로드가 열렸습니다.' : '이 체크박스를 선택해야 전략 파일 복사·다운로드가 열립니다. 설정을 바꾸면 다시 확인받습니다.'; }
           updateStep6Live(panel);
         }
         return;
