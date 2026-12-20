@@ -91,3 +91,7 @@ tbody td{color:var(--text-2)}tbody tr:last-child>*{border-bottom:0}
 .defense-grid h3{margin-top:var(--sp-3)}.security-principles{margin-top:var(--sp-4);padding:var(--sp-5)}
 .security-arch-heading{margin-top:var(--sp-7);margin-bottom:var(--sp-4)}
 @media(max-width:767px){.trial-banner{align-items:start;flex-direction:column}.defense-grid{grid-template-columns:1fr}}
+.apply-bar{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-4);padding:var(--sp-4) var(--sp-5);margin-top:var(--sp-4)}
+.apply-bar p{margin-top:var(--sp-1);color:var(--text-2);font-size:var(--fs-small)}
+.apply-bar .cs-btn{flex:none;white-space:nowrap}
+@media(max-width:767px){.apply-bar{align-items:start;flex-direction:column}.apply-bar .cs-btn{white-space:normal}}
