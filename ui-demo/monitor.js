@@ -500,6 +500,7 @@ el("kill").onclick = ()=>{
 
 
 function estimate(){
+  if(coinView)return;
   el("orderPanel").dataset.side=side;
   const price=el("price");
   price.disabled=kind==="시장가";
@@ -1425,6 +1426,7 @@ function calculateRisk(){
 }
 el("ratio").oninput=calculateRisk;
 el("applyRisk").onclick=()=>{
+  if(coinView)return;
   const result=calculateRisk();
   if(!result||el("applyRisk").disabled)return;
   el("side").firstElementChild.click();
@@ -1494,43 +1496,129 @@ setInterval(()=>{if(playing)stepMarket(Math.random()<.5?-1:1);else pulse();},180
   const heading=el("orderPanel").querySelector("h2");
   const originalHeading=heading.textContent;
   const label=el("depth").querySelector(".labels b, .labels span:nth-child(2)");
-  let keepFeed=false;
+  const columnsEl=el("grid").querySelector(".columns");
+  const columnsHTML=columnsEl.innerHTML;
+  let keepFeed=false,savedPad=null,coinTicker=null;
+  const fmt=n=>Number(n).toLocaleString("ko-KR",{maximumFractionDigits:12});
+  const fmtQty=n=>Number(n).toLocaleString("ko-KR",{maximumFractionDigits:8});
   function setView(active){
     if(coinView===active)return;
     coinView=active;
     document.body.classList.toggle("coin-view",active);
     for(const id of ["speed","orderPanel","venueBar","watchTools"])el(id).inert=active;
-    heading.textContent=active?"조회 전용 · 주문은 로컬 브릿지에서":originalHeading;
     label.textContent=active?"호가":"호가 선택";
-    if(!active){
+    if(active){
+      columnsEl.replaceChildren(node("span","매도 잔량"),node("span","호가 (KRW)"),node("span","매수 잔량"));
+      savedPad={qty:el("qty").value,status:el("status").textContent};
+      el("qty").min=el("qty").step="0.00000001";
+      el("qty").value="0.001";
+      el("price").min=el("price").step="1";
+      el("price").disabled=false;
+      el("submit").disabled=true;
+    }else{
+      columnsEl.innerHTML=columnsHTML;
+      coinTicker=null;
+      el("submit").disabled=false;
+      if(savedPad){
+        el("qty").min=el("qty").step="1";
+        el("qty").value=savedPad.qty;
+        el("status").textContent=savedPad.status;
+        savedPad=null;
+      }
+      heading.textContent=originalHeading;
       buildTicker();
       selectSymbol(symbol);
       toggle.textContent=initial;
     }
   }
+  function coinChip(kpis,text,cls){
+    const chip=node("div",null,"coinKpi"+(cls?" "+cls:"")),value=node("b"),val=node("span"),sub=node("em");
+    value.append(val,sub);
+    chip.append(node("small",text),value);
+    kpis.append(chip);
+    return {chip,val,sub};
+  }
+  function ensureCoinTicker(){
+    if(coinTicker)return coinTicker;
+    const main=node("div",null,"coinMain"),head=node("div",null,"coinHead");
+    const venue=node("span",null,"coinVenue"),pairName=node("b"),price=node("strong",null,"coinPrice");
+    const priceVal=node("span");
+    head.append(venue,pairName);
+    price.append(priceVal,node("small","원"),node("em","실시간 현재가"));
+    main.append(head,price);
+    const kpis=node("div",null,"coinKpis");
+    const ask=coinChip(kpis,"최우선 매도","sell"),bid=coinChip(kpis,"최우선 매수","buy");
+    const spread=coinChip(kpis,"스프레드"),latency=coinChip(kpis,"지연시간 (ms)");
+    const stamp=coinChip(kpis,"기준시각"),account=coinChip(kpis,"계좌");
+    const exit=button("시연 모드로",()=>{invalidate();setView(false);});
+    exit.className="coinExit";
+    el("ticker").replaceChildren(main,kpis,exit);
+    return coinTicker={venue,pairName,priceVal,ask,bid,spread,latency,stamp,account};
+  }
+  function paintCoinTicker(venueName,p,q,d){
+    const t=ensureCoinTicker(),asks=d.asks||[],bids=d.bids||[];
+    t.venue.textContent=venueName;
+    t.pairName.textContent=p.symbol;
+    t.priceVal.textContent=fmt(q.price);
+    if(asks.length&&bids.length){
+      t.ask.val.textContent=fmt(asks[0][0]); t.ask.sub.textContent=fmtQty(asks[0][1]);
+      t.bid.val.textContent=fmt(bids[0][0]); t.bid.sub.textContent=fmtQty(bids[0][1]);
+      t.ask.chip.title="최우선 매도 잔량 "+fmtQty(asks[0][1]);
+      t.bid.chip.title="최우선 매수 잔량 "+fmtQty(bids[0][1]);
+      const spread=Number((asks[0][0]-bids[0][0]).toFixed(8));
+      t.spread.val.textContent=fmt(spread)+"원";
+      t.spread.sub.textContent=(bids[0][0]?spread/bids[0][0]*100:0).toFixed(4)+"%";
+    }else{
+      t.ask.val.textContent=t.bid.val.textContent="—";
+      t.ask.sub.textContent=t.bid.sub.textContent="";
+      t.spread.val.textContent="—"; t.spread.sub.textContent="";
+    }
+    t.latency.val.textContent=Math.round(q.latency_ms??0)+" / "+Math.round(d.latency_ms??0)+" ms";
+    t.latency.sub.textContent="시세 / 호가";
+    t.stamp.val.textContent=clock(); t.stamp.sub.textContent="3초 갱신";
+    t.account.val.textContent="모의"; t.account.sub.textContent="조회 전용";
+  }
   function paintBoard(p,q,d){
     setView(true);
     const venueName=market.selectedOptions[0].textContent.split(" ")[0];
-    const fmt=n=>Number(n).toLocaleString("ko-KR",{maximumFractionDigits:12});
-    const mark=fmt(q.price)+"원";
+    const mark=fmt(q.price)+"원",asset=p.symbol.split("-")[1]||"코인";
     toggle.textContent="로컬 브릿지 · "+venueName;
-    el("ticker").replaceChildren(node("strong",venueName+" "+p.symbol+" · "+mark),
-      node("span","실시간 5호가 · "+clock()+" · 계좌는 모의"),
-      button("시연 모드로",()=>{invalidate();setView(false);}));
-    el("instrument").textContent=p.symbol+" · 5호가";
+    paintCoinTicker(venueName,p,q,d);
+    el("instrument").textContent=p.symbol+" · 실시간 호가";
     el("quote").textContent=mark;
     el("speedName").textContent=p.symbol+" "+mark;
+    el("tapeName").textContent="실시간 체결 미연동 · 시연값";
     el("feedback").textContent="실시간 조회 전용 · 매도 잔량 / 호가 / 매수 잔량";
+    // 일반주문 표시도 선택한 실시간 종목·현재가에 맞추고 접수는 잠금 상태로 둔다.
+    el("orderPanel").dataset.side="매수";
+    el("qty").parentElement.firstChild.textContent="수량 ("+asset+")";
+    el("price").parentElement.firstChild.textContent="가격 (KRW)";
+    el("qty").value="0.001";
+    el("price").value=Number.isInteger(q.price)?q.price:Number(q.price.toFixed(4));
+    el("amount").textContent=fmt(Number((q.price*0.001).toFixed(2)))+"원";
+    el("buying").textContent=p.symbol+" · 조회 전용";
+    el("guide").textContent="실시간 현재가 기준 · 조회 전용";
+    el("guide").className="positive";
+    el("submit").textContent="조회 전용 · 주문은 로컬 브릿지에서";
+    el("submit").disabled=true;
+    const asks=(d.asks||[]).slice(0,10),bids=(d.bids||[]).slice(0,10);
     for(const id of ["levels","ladder"]){
-      const rows=[];
+      const rows=[],n=id==="levels"?10:5;
+      const shownA=asks.slice(0,n),shownB=bids.slice(0,n);
+      const scaleA=Math.max(...shownA.map(x=>x[1]),0)||1,scaleB=Math.max(...shownB.map(x=>x[1]),0)||1;
       for(const sell of [true,false]){
-        const levels=(sell?d.asks:d.bids).slice(0,5);
+        const levels=(sell?shownA:shownB).slice(),scale=sell?scaleA:scaleB;
         if(sell)levels.reverse();
-        for(const [price,qty] of levels){
+        levels.forEach(([price,qty],i)=>{
           const row=node("div",null,(id==="levels"?"line ":"level ")+(sell?"sell":"buy"));
-          row.append(node("span",sell?fmt(qty):""),node("b",fmt(price)),node("span",sell?"":fmt(qty)));
+          const cell=node("span"),bar=node("i");
+          bar.style.width=Math.max(2,Math.min(100,qty/scale*100)).toFixed(1)+"%";
+          cell.append(node("em",fmtQty(qty)),bar);
+          const priceEl=node("b",fmt(price));
+          if(id==="levels"&&sell&&i===levels.length-1)row.classList.add("split");
+          row.append(sell?cell:node("span"),priceEl,sell?node("span"):cell);
           rows.push(row);
-        }
+        });
       }
       el(id).replaceChildren(...rows);
     }

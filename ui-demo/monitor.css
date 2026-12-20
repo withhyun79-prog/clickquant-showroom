@@ -539,16 +539,67 @@ th+th,td+td{border-left:1px solid var(--line)}
 
 /* 선택 방향은 패널 색과 관계없이 흰 글씨와 진한 배경으로 표시한다. */
 #side button[aria-pressed=false]{background:var(--slate-100);color:var(--navy-850)}
-.coin-view #ticker{display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;padding:4px;font-size:12px}
-.coin-view #watchTools,.coin-view #grid>.columns{display:none}
-.coin-view #grid{grid-template-rows:1fr}
-.coin-view #grid #levels .line{grid-template-columns:1fr 1.3fr 1fr;text-align:center;align-items:center;background:var(--surface);font-size:11px}
+/* 실시간 코인 뷰(본 화면 시세 보기): 상단 티커 · 스피드 호가 · 우측 패널을 선택 종목으로 통일한다. */
+.coin-view #watchTools{display:none}
+.coin-view #ticker{display:flex;align-items:stretch;gap:6px;padding:5px 6px;overflow:hidden;scroll-snap-type:none}
+.coin-view #ticker .coinMain{flex:0 1 242px;min-width:200px;display:grid;align-content:center;gap:2px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-xs);background:var(--surface-2)}
+.coinHead{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.coinHead b{font-size:13px;letter-spacing:-.01em}
+.coinVenue{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;padding:1px 6px;border-radius:var(--r-pill);background:var(--accent-soft);color:var(--accent);font-size:10px;font-weight:800;line-height:1.45}
+.coinVenue:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.coinPrice{display:flex;align-items:baseline;gap:3px;font-size:20px;line-height:1.05;letter-spacing:-.03em;color:var(--text)}
+.coinPrice small{font-size:11px;font-weight:600}
+.coinPrice em{margin-left:auto;font-style:normal;font-size:10px;font-weight:600;letter-spacing:0;color:var(--quiet);white-space:nowrap}
+.coinKpis{flex:1 1 0;min-width:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.coinKpi{min-width:0;display:grid;align-content:center;gap:1px;padding:0 7px;border:1px solid var(--line);border-radius:var(--r-xs);background:var(--surface-2);white-space:nowrap;overflow:hidden}
+.coinKpi small{font-size:9.5px;line-height:1.15;letter-spacing:.01em;overflow:hidden;text-overflow:ellipsis}
+.coinKpi b{display:flex;align-items:baseline;gap:3px;min-width:0;font-size:12px;line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:-.01em;overflow:hidden}
+.coinKpi b span{overflow:hidden;text-overflow:ellipsis}
+.coinKpi b em{flex:0 0 auto;font-style:normal;font-size:9px;font-weight:600;color:var(--quiet)}
+.coinKpi.sell b span{color:var(--info)}
+.coinKpi.buy b span{color:var(--danger)}
+.coin-view #ticker .coinExit{flex:0 0 auto;align-self:center;display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 12px;border:1px solid var(--accent);border-radius:var(--r-xs);background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:800;white-space:nowrap}
+.coin-view #ticker .coinExit:hover{border-color:var(--accent);background:var(--accent-soft-2)}
+.coin-view #grid{grid-template-rows:24px minmax(0,1fr)}
+.coin-view #grid>.columns{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:1px;background:var(--line)}
+.coin-view #grid>.columns span{display:grid;place-items:center;min-width:0;background:var(--surface-2);color:var(--quiet);font-size:10px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.coin-view #grid>.columns span:first-child{color:var(--info)}
+.coin-view #grid>.columns span:last-child{color:var(--danger)}
+.coin-view #levels{gap:1px}
+.coin-view #grid #levels .line{grid-template-columns:1fr 1.25fr 1fr;align-items:stretch;background:var(--line);font-size:11px}
+.coin-view #grid #levels .line>*{display:grid;place-items:center;min-width:0;height:100%;background:var(--surface);font-size:11px;white-space:nowrap}
+.coin-view #grid #levels .line>b{background:var(--bg-elev);font-family:var(--font-num),Arial,sans-serif;font-size:12px;font-weight:750;letter-spacing:.01em}
+.coin-view #grid #levels .line>span{position:relative;overflow:hidden;font-variant-numeric:tabular-nums}
+.coin-view #grid #levels .line>span em{position:relative;z-index:1;padding:0 4px;font-style:normal}
+.coin-view #grid #levels .line>span i{position:absolute;top:0;bottom:0;width:0;background:currentColor;opacity:.26}
 .coin-view #levels .line.sell{color:var(--info)}
 .coin-view #levels .line.buy{color:var(--danger)}
-.coin-view #orderPanel form{opacity:.45}
-.coin-view #orderPanel .bar h2{font-size:12px}
-.coin-view #ticker button{flex:0 0 auto;background:var(--surface-2);border-color:var(--line)}
-.coin-view #grid #levels .line>span{visibility:visible}
+.coin-view #grid #levels .line.sell>span:first-child i{right:0}
+.coin-view #grid #levels .line.buy>span:last-child i{left:0}
+.coin-view #grid #levels .line.split{box-shadow:inset 0 -2px var(--line-strong)}
+.coin-view #grid.no-svp .line>:first-child,.coin-view #grid.no-counts .line>:nth-child(3){visibility:visible}
+.coin-view #ladder em{font-style:normal}
+.coin-view #speed>.triplet,.coin-view #speed>#matrix>#rail,.coin-view #speed>.bar:not(:first-child),.coin-view #speed>.bar:first-child button{opacity:.42}
+.coin-view #orderPanel form{opacity:1}
+.coin-view #orderPanel #pad .switch,.coin-view #orderPanel #pad label,.coin-view #orderPanel #guide{opacity:.62}
+.coin-view #orderPanel #submit:disabled{opacity:1;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text-2)}
+.coin-view #prints{opacity:.45}
+.coin-view #intensity progress{opacity:.4}
+.coin-view #perSec{opacity:.5}
+@media(min-width:1200px) and (max-height:850px){
+  .coin-view #ticker{gap:5px;padding:3px 5px}
+  .coinPrice{font-size:17px}
+  .coinKpi b{font-size:11.5px}
+}
+@media(max-width:1199px){
+  .coin-view #ticker{flex-wrap:wrap}
+  .coin-view #ticker .coinMain{flex:1 1 100%}
+  .coinKpis{flex:1 1 100%;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .coin-view #ticker .coinExit{width:100%}
+}
+@media(max-width:700px){
+  .coinKpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 #localDesk .bar{flex-wrap:wrap}
 #speed .line button.pending.buy{background:var(--danger);color:var(--surface)}
 #speed .line button.pending.sell{background:var(--info);color:var(--surface)}
