@@ -321,18 +321,26 @@ th+th,td+td{border-left:1px solid var(--line)}
 
 /* 주문 영역만 구분하고 조회 카드와 호가 숫자의 바탕은 유지한다. */
 #speed,#depth,#prefs{
-  --desk-tint:color-mix(in srgb,var(--slate-400) 21%,var(--surface));
   --desk-heading:color-mix(in srgb,var(--slate-400) 34%,var(--surface));
 }
-#speed{background:var(--desk-tint)}
+/* 주문 카드만 강조한다. 상단 바는 헤더를 덮지 않도록 테두리로 그린다. */
+#strategyPanel,#speed,#orderPanel{
+  border:2px solid var(--edge);
+  border-top-width:3px;
+  box-shadow:0 0 6px color-mix(in srgb,var(--edge) 23%,transparent);
+}
+#speed{
+  --edge:hsl(from var(--sky-400) 198 s 46%);
+  background:color-mix(in srgb,var(--sky-400) 18%,var(--surface));
+}
 #speed>.bar:first-child,#depth>.bar,#prefs>.bar{background:var(--desk-heading)}
 #speed>.bar:first-child{background:color-mix(in srgb,var(--slate-400) 39%,var(--surface))}
 #strategyPanel{
-  background:color-mix(in srgb,var(--emerald-400) 9%,var(--surface));
-  border-color:color-mix(in srgb,var(--emerald-500) 68%,var(--surface));
+  --edge:var(--emerald-400);
+  background:color-mix(in srgb,var(--emerald-400) 15%,var(--surface));
 }
-#strategyPanel>.bar{background:color-mix(in srgb,var(--emerald-400) 19%,var(--surface))}
-#strategyPanel th{background:color-mix(in srgb,var(--emerald-400) 13%,var(--surface))}
+#strategyPanel>.bar{background:color-mix(in srgb,var(--emerald-400) 26%,var(--surface))}
+#strategyPanel th{background:color-mix(in srgb,var(--emerald-400) 20%,var(--surface))}
 #strategyPanel,#orderPanel,#speed,#depth{
   --quiet:color-mix(in srgb,var(--text-2) 90%,var(--surface));
 }
@@ -358,9 +366,18 @@ th+th,td+td{border-left:1px solid var(--line)}
 #orderPanel{
   --direction:var(--sky-400);
   background:color-mix(in srgb,var(--direction) 22%,var(--surface));
-  border-color:color-mix(in srgb,var(--direction) 85%,var(--surface));
+  --edge:hsl(from var(--direction) h s 51%);
 }
 #orderPanel[data-side="매도"]{--direction:var(--red-400)}
+@media(prefers-color-scheme:dark){
+  #strategyPanel,#speed,#orderPanel{
+    box-shadow:0 0 8px color-mix(in srgb,var(--edge) 45%,transparent),
+               inset 0 0 8px color-mix(in srgb,var(--edge) 14%,transparent);
+  }
+  #strategyPanel{--edge:var(--emerald-300);--accent:var(--emerald-300)}
+  #speed{--edge:hsl(from var(--sky-400) 197 s 62%)}
+  #orderPanel{--edge:var(--direction)}
+}
 #orderPanel>.bar{background:color-mix(in srgb,var(--direction) 9%,transparent)}
 #orderPanel #submit{background:var(--info);color:var(--surface)}
 #orderPanel[data-side="매도"] #submit{background:var(--danger)}
@@ -373,7 +390,7 @@ th+th,td+td{border-left:1px solid var(--line)}
 }
 #speed[data-mode="single"] #feedback{color:var(--danger);font-weight:700}
 @media(prefers-reduced-motion:no-preference){
-  #orderPanel,#orderPanel #submit{transition:background-color .16s,border-color .16s}
+  #orderPanel,#orderPanel #submit{transition:background-color .16s,border-color .16s,box-shadow .16s}
 }
 
 /* DOM 가격대별 거래량과 주문 상태 */
