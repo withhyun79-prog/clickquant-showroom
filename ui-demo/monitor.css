@@ -13,8 +13,8 @@ nav a{color:var(--text-2)}
 a,nav b,.positive,#return{color:var(--accent)}
 a{text-decoration:none;font-weight:700}
 a:hover{text-decoration:underline}
-.negative,.sell,#notice{color:var(--danger)}
-.buy{color:var(--info)}
+.negative,.buy,#notice{color:var(--danger)}
+.sell{color:var(--info)}
 small,footer,time,.labels,th,label{color:var(--quiet);font-size:12px;font-weight:500}
 button,input{font:inherit;font-weight:650;border:1px solid var(--line-strong);background:var(--bg-elev);color:var(--text);border-radius:var(--r-xs);padding:4px 9px;cursor:pointer}
 button:hover:not(:disabled),input:focus{border-color:var(--accent)}
@@ -164,8 +164,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto}
 #speed input[type=checkbox],[popover] input[type=checkbox]{display:inline;width:auto;vertical-align:middle;accent-color:var(--accent)}
 .triplet{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;align-items:center;gap:3px}
 .triplet button{height:28px}
-#speed .sell{background:var(--danger-soft)}
-#speed .buy{background:var(--info-soft)}
+#speed .sell{background:var(--info-soft)}
+#speed .buy{background:var(--danger-soft)}
 #matrix{display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:5px;padding-right:3px;flex:1;min-height:0}
 #rail,#chips,#levels{display:grid;gap:2px;min-height:0}
 #rail{min-width:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 3.7fr repeat(5,1fr);text-align:center}
@@ -197,7 +197,10 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto}
 #ledger .switch button{flex:auto;padding:5px 1px;font-size:12px}
 #ledger th,#ledger td{font-size:11.5px;line-height:15px;padding:3px 4px;white-space:nowrap}
 #ledger td button{font-size:11.5px;padding:0 3px;margin-left:2px;min-height:17px}
-#balance{grid-template-columns:1fr 1fr;padding:5px;gap:4px}
+#balance{grid-template-columns:repeat(2,minmax(0,1fr));padding:0;gap:0;border:1px solid var(--line)}
+#balance small{padding:2px 6px;line-height:1.2}
+#balance small:nth-child(odd){border-right:1px solid var(--line)}
+#balance small:nth-child(n+3){border-top:1px solid var(--line)}
 #balance b{font-size:12px}
 .total{display:flex;justify-content:space-between;background:var(--surface-2);padding:4px;font-size:11.5px;position:sticky;bottom:0}
 #levels .line b{font-family:Arial,sans-serif;line-height:1;align-content:center;position:relative}
@@ -331,21 +334,21 @@ th+th,td+td{border-left:1px solid var(--line)}
   }
 }
 @media(prefers-color-scheme:dark){
-  #speed .sell{color:color-mix(in srgb,var(--danger) 70%,var(--text))}
-  #speed .buy{color:color-mix(in srgb,var(--info) 70%,var(--text))}
+  #speed .sell{color:color-mix(in srgb,var(--info) 70%,var(--text))}
+  #speed .buy{color:color-mix(in srgb,var(--danger) 70%,var(--text))}
   #speed #rail [aria-pressed=true],#speed #chips .active,#speed #atm[aria-pressed=true]{color:var(--emerald-200)}
 }
 #speed .line .sell,#speed .line .buy{
   background:color-mix(in srgb,currentColor 14%,var(--surface));
 }
-#speed .line button.sell{background:color-mix(in srgb,var(--danger) 18%,var(--surface))}
-#speed .line button.buy{background:color-mix(in srgb,var(--info) 18%,var(--surface))}
+#speed .line button.sell{background:color-mix(in srgb,var(--info) 18%,var(--surface))}
+#speed .line button.buy{background:color-mix(in srgb,var(--danger) 18%,var(--surface))}
 #orderPanel{
-  --direction:var(--sky-400);
+  --direction:var(--red-400);
   background:color-mix(in srgb,var(--direction) 22%,var(--surface));
   --edge:hsl(from var(--direction) h s 51%);
 }
-#orderPanel[data-side="매도"]{--direction:var(--red-400)}
+#orderPanel[data-side="매도"]{--direction:var(--sky-400)}
 @media(prefers-color-scheme:dark){
   #strategyPanel,#speed,#orderPanel{
     box-shadow:0 0 8px color-mix(in srgb,var(--edge) 45%,transparent),
@@ -356,8 +359,7 @@ th+th,td+td{border-left:1px solid var(--line)}
   #orderPanel{--edge:var(--direction)}
 }
 #orderPanel>.bar{background:color-mix(in srgb,var(--direction) 9%,transparent)}
-#orderPanel #submit{background:var(--info);color:var(--surface)}
-#orderPanel[data-side="매도"] #submit{background:var(--danger)}
+#orderPanel #submit,#side button[aria-pressed=true]{background:color-mix(in srgb,var(--direction) 62%,black);color:white;font-weight:800}
 #speed button.armed{
   outline:2px solid var(--accent);outline-offset:-2px;
   box-shadow:inset 0 0 0 4px var(--surface);
@@ -537,16 +539,16 @@ th+th,td+td{border-left:1px solid var(--line)}
 
 /* 선택 방향은 패널 색과 관계없이 흰 글씨와 진한 배경으로 표시한다. */
 #side button[aria-pressed=false]{background:var(--slate-100);color:var(--navy-850)}
-#side button[aria-pressed=true]{background:color-mix(in srgb,var(--sky-400) 62%,black);color:white;font-weight:800}
-#side button:last-child[aria-pressed=true]{background:color-mix(in srgb,var(--red-400) 66%,black)}
 .coin-view #ticker{display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;padding:4px;font-size:12px}
 .coin-view #watchTools,.coin-view #grid>.columns{display:none}
 .coin-view #grid{grid-template-rows:1fr}
 .coin-view #grid #levels .line{grid-template-columns:1fr 1.3fr 1fr;text-align:center;align-items:center;background:var(--surface);font-size:11px}
-.coin-view #levels .line.sell{color:var(--danger)}
-.coin-view #levels .line.buy{color:var(--info)}
+.coin-view #levels .line.sell{color:var(--info)}
+.coin-view #levels .line.buy{color:var(--danger)}
 .coin-view #orderPanel form{opacity:.45}
 .coin-view #orderPanel .bar h2{font-size:12px}
 .coin-view #ticker button{flex:0 0 auto;background:var(--surface-2);border-color:var(--line)}
 .coin-view #grid #levels .line>span{visibility:visible}
 #localDesk .bar{flex-wrap:wrap}
+#speed .line button.pending.buy{background:var(--danger);color:var(--surface)}
+#speed .line button.pending.sell{background:var(--info);color:var(--surface)}

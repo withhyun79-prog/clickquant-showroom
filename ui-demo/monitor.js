@@ -462,6 +462,17 @@ function closePosition(symbol) {
   el("closeQty").required = true;
 }
 el("dismiss").onclick = ()=>el("modal").close();
+// 바깥 배경(backdrop) 클릭으로 대화상자를 닫는다. 대화상자 여백(패딩) 안쪽 클릭은 닫지 않는다.
+for(const dialog of document.querySelectorAll("dialog")){
+  let pressedDialog=false;
+  dialog.addEventListener("pointerdown",e=>{pressedDialog=e.target===dialog;});
+  dialog.addEventListener("click",e=>{
+    if(!pressedDialog||e.target!==dialog)return;
+    const box=dialog.getBoundingClientRect();
+    if(e.clientX>=box.left&&e.clientX<=box.right&&e.clientY>=box.top&&e.clientY<=box.bottom)return;
+    dialog.close();
+  });
+}
 el("action").onsubmit = e=>{
   e.preventDefault();
   el("modal").close();
@@ -941,7 +952,7 @@ function paintVolumes(){
     if(!volume)continue;
     cell.textContent=number(volume);
     const sell=cell.classList.contains("sell");
-    cell.style.backgroundImage="linear-gradient(to "+(sell?"left":"right")+",var(--"+(sell?"danger":"info")+"-soft) "+Math.min(100,volume/40)+"%,transparent 0)";
+    cell.style.backgroundImage="linear-gradient(to "+(sell?"left":"right")+",var(--"+(sell?"info":"danger")+"-soft) "+Math.min(100,volume/40)+"%,transparent 0)";
   }
 }
 const openOrders=()=>book.orders.filter(o=>o.symbol===symbol && o.state==="미체결");
@@ -1018,7 +1029,7 @@ function drawSpeed(){
           modal("대기 주문 취소",symbol+" "+direction+" "+qty+unit+" · "+priceText(price)+quoteUnit()+" · "+n+"건",()=>cancelOrders(orders));
         }else cancelOrders(orders);
       });
-      action.className=n?"pending":sell?"sell":"buy";
+      action.className=(n?"pending ":"")+(sell?"sell":"buy");
       action.setAttribute("aria-label",direction+" "+display(price)+quoteUnit()+" "+(n?n+"건 취소":"주문"));
       if(n){
         action.draggable=true;
@@ -1358,7 +1369,7 @@ function chart(){
   const levels=[["현재",quotes[symbol],"accent"]];
   const pos=book.holdings[symbol];
   if(pos)levels.push(["평단",average(symbol,pos),"info"]);
-  for(const o of openOrders())levels.push([o.side==="매수"?"매수":"매도",o.price,o.side==="매수"?"info":"danger"]);
+  for(const o of openOrders())levels.push([o.side==="매수"?"매수":"매도",o.price,o.side==="매수"?"danger":"info"]);
   for(const s of activeATM(symbol))if(["TP","SL","TS"].includes(s.type))levels.push([s.type,s.price,"danger"]);
   const lo=Math.min(...bars.map(b=>b.low),...levels.map(l=>l[1]));
   const hi=Math.max(...bars.map(b=>b.high),...levels.map(l=>l[1]));
