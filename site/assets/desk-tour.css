@@ -1,0 +1,35 @@
+.desk-tour {
+  --pin: #0049b8;
+  width: min(92%, 1120px);
+  margin: clamp(36px, 6vw, 88px) auto;
+  text-align: center;
+}
+.desk-tour small { font: bold 12px system-ui; letter-spacing: .16em; }
+.desk-tour h2 { margin: 10px 0 24px; font-size: clamp(19px, 4vw, 38px); text-wrap: balance; }
+.desk-tour a { display: block; color: inherit; text-decoration: none; }
+.desk-view {
+  position: relative;
+  border-radius: 14px;
+  box-shadow: 0 12px 36px #10213526, 0 0 0 1px #8495a944;
+}
+.desk-view img { display: block; width: 100%; height: auto; border-radius: inherit; }
+.desk-view b {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: .55em .85em;
+  border-radius: 1.4em;
+  font: 750 clamp(11px, 1.65vw, 18px)/1.15 system-ui, sans-serif;
+  color: white;
+  background: var(--pin);
+  white-space: nowrap;
+  filter: drop-shadow(0 3px 5px #03122866);
+}
+.desk-view b::after {
+  content: "";
+  position: absolute;
+  top: 98%; left: 50%; transform: translateX(-50%);
+  border: .48em solid transparent;
+  border-top-color: var(--pin);
+}
+.desk-tour strong { display: inline-block; margin-top: 18px; font-size: 14px; }
+.desk-tour a:hover strong { text-decoration: underline; }
