@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="../design/tokens.css">
 <link rel="stylesheet" href="assets/site.css">
 <script defer src="assets/site.js"></script>
+<link rel="stylesheet" href="assets/desk-tour.css">
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
@@ -39,13 +40,26 @@
     </div><figcaption>전략 빌더 화면 구성 예시 · 아래 시연에서 클릭 흐름 확인</figcaption></figure>
   <p class="hero-notice">기본은 모의 시연입니다. 실계좌 연결은 별도 로컬 설정이 필요합니다.</p>
 </section>
+<section class="desk-tour" aria-labelledby="desk-heading">
+  <small>CLICKQUANT / PAPER &nbsp; · &nbsp; SIMULATION</small>
+  <h2 id="desk-heading">내 전략이 움직이는 운용보드</h2>
+  <a href="assets/cq-desk-light.jpg">
+    <div class="desk-view">
+      <img loading="lazy" src="assets/cq-desk-light.jpg" width="1280" height="800" alt="ClickQuant · Demo">
+      <b style="left:23%;top:32%">평가자산 추이</b>
+      <b style="left:60%;top:52%">스피드주문</b>
+      <b style="left:82%;top:74%">일반주문</b>
+    </div>
+    <strong>화면 크게 보기 ↗</strong>
+  </a>
+</section>
 <section id="builder" class="section wrap">
   <div class="section-heading"><div><h2>내 전략 만들기</h2><p>설치 없는 웹 화면에서 전략을 단계별로 조립하고 전략 파일로 검증 흐름을 확인합니다. 아래는 독립 데모이며 기관 인증·주문 서버는 연결되지 않았습니다.</p></div><a class="cs-btn cs-btn--secondary" href="../ui-demo/monitor.html" target="_blank" rel="noopener">운용보드 열기</a></div>
   <iframe id="builder-frame" class="cs-card" src="../ui-demo/click-strategy-builder-demo.html" title="클릭퀀트 인터랙티브 전략 빌더" loading="lazy" sandbox="allow-scripts allow-same-origin allow-downloads"></iframe>
   <ol class="steps"><li><b>지표 클릭</b><span>전략 유형과 파라미터 선택</span></li><li><b>6대 프로 옵션 조립</b><span>리스크·진입·청산 구성</span></li><li><b class="num">전략 파일 내보내기</b><span>coin-strategy/v1</span></li></ol>
 </section>
 <section id="venues" class="section wrap">
-  <div class="section-heading"><div><h2>기존 8곳 + 연동 예정 3곳 · 총 11곳</h2><p>증권사 5곳 어댑터 연결 준비 · 코인 3곳 현물 모의 검증. 체결된 제휴 또는 실계좌 연결을 의미하지 않습니다.</p></div></div>
+  <div class="section-heading"><div><h2>증권사 8곳 · 국내 코인 거래소 3곳</h2><p>증권사 8곳 중 3곳은 연동 예정입니다. 코인 거래소 3곳은 현물 모의 검증을 마쳤습니다. 체결된 제휴 또는 실계좌 연결을 의미하지 않습니다.</p></div></div>
   <div class="table-wrap cs-card" role="region" tabindex="0" aria-label="기관별 시장과 주문 안전장치 표">
   <table><thead><tr><th scope="col">구분</th><th scope="col">기관</th><th scope="col">시장</th><th scope="col">주문 안전장치</th><th scope="col">상태</th></tr></thead><tbody>
   <tr><td>증권사</td><th scope="row">DB증권</th><td>국내·해외 주식/파생</td><td>시장가 구조적 차단 옵션, 지정가 우선</td><td><span class="cs-badge cs-badge--quiet">어댑터 연결 준비</span></td></tr>
