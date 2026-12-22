@@ -2,7 +2,7 @@
 const el = id => document.getElementById(id);
 // 모의 전용 상품 규격. 가격은 정수 호가, 장부는 원 또는 센트로 보관한다.
 const venueLabel=name=>({"한국투자":"한투","NH투자증권":"NH나무","KB증권":"KB"})[name] || name;
-const pendingVenues=["유안타","키움","KB증권","NH투자증권"];
+const pendingVenues=["키움","KB증권","NH투자증권"];
 const planned=["NH투자증권","KB증권"];
 const brokers=["유안타","DB","토스증권","한국투자","키움",...planned];
 const exchanges=["업비트","빗썸","코인원"];
@@ -69,10 +69,10 @@ function switchMarket(){
   const checks={
     국내주식:{DB:"모의 주문·취소",토스증권:"조회 6/6",한국투자:"모의 10호가"},
     해외주식:{DB:"시세·5호가 확인",토스증권:"시세·환율 확인",한국투자:"시세 확인"},
-    국내선물옵션:{DB:"종목·호가 확인 대기",한국투자:"호가·모의주문 대기"},
-    해외선물:{DB:"거래소 유료 시세 필요",한국투자:"CME 유료 시세 필요"}
+    국내선물옵션:{DB:"시세·5호가 확인",한국투자:"시세·호가 확인"},
+    해외선물:{DB:"HKE 무료 시세 확인",한국투자:"HKE 무료 시세 확인"}
   };
-  const status=coin ? "조회·호가" : checks[market]?.[venue] || "연결 중";
+  const status=coin ? "조회·호가" : venue==="유안타" ? "실서버 COM 연결 확인" : checks[market]?.[venue] || "연결 중";
   el("paper").textContent="시연 · "+status;
   el("venue").value=venue;
   el("market").replaceChildren(...choices.map(m=>new Option(m,m)));

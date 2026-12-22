@@ -1715,7 +1715,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     function checkLabel(k){
       if (!EXCHANGES[k]) return "직접 선택";
       if (EXCHANGES[k].group === '코인거래소') return '현물 조회·호가';
-      return {dbsec:'국내주식 모의 주문·취소',kis:'국내주식 모의 10호가'}[k] || '연결 중';
+      return {dbsec:'국내주식 모의 주문·취소',kis:'국내주식 모의 10호가',yuanta:'실서버 COM 연결 확인'}[k] || '연결 중';
     }
     function venueCard(k){
       var e = EXCHANGES[k];
@@ -1844,7 +1844,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     return '<div class="bld-stephead"><h3><span class="n">STEP 6</span>리스크·안전장치 · 확인 · 전략 파일 출력</h3><span class="meta">미리보기·복사·다운로드</span></div>' +
       '<p class="bld-lead">거래소·종목·봉 주기와 <b>자금관리·리스크·시간청산·트레일링·분할매수·분할청산</b>을 설정하세요. 서로 충돌하는 조합은 입력란이 숨겨지거나 경고로 막힙니다.</p>' +
       '<div class="bld-section"><h4>기관·상품 · 방향 · 종목 · 봉 주기 · 주문 방식</h4><p class="sdesc"><b>빌더 선택기(증권사 4곳 + 국내 코인 거래소 3사)</b>입니다. 기관을 고르면 그 기관이 실제로 여는 상품(국내주식·해외주식·국내파생·해외파생·코인 현물)만 표시되고, 상품을 고르면 <b>허용 방향·주문 방식·종목 예시</b>가 시연 기준에 맞춰 자동으로 필터링·가드됩니다.</p>' +
-      '<div class="bld-subhead"><h5>증권사 4곳</h5><span class="meta">국내주식 · 한투 모의 10호가 · DB 모의 주문·취소</span></div><div class="bld-grid">' + secCards + '</div><p class="sdesc">운용보드 전용 3곳 · 토스 국내주식 조회 6/6 · 토스·한투·DB 미국주식 시세 확인 · KB·NH나무 연결 중</p>' +
+      '<div class="bld-subhead"><h5>증권사 4곳</h5><span class="meta">국내주식 · 한투 모의 10호가 · DB 모의 주문·취소</span></div><div class="bld-grid">' + secCards + '</div><p class="sdesc">한투·DB 국내파생 호가 및 HKE 무료 시세 확인 · 운용보드 전용 3곳 · 토스 국내주식 조회 6/6 · 토스·한투·DB 미국주식 시세 확인 · KB·NH나무 연결 중</p>' +
       '<div class="bld-subhead"><h5>국내 코인 거래소 3사</h5><span class="meta">KRW 현물 롱 전용 · 공매도/레버리지 자동 차단</span></div><div class="bld-grid">' + coinCards + '</div>' +
       '<div class="bld-fee' + feeClass + '"><b>' + esc(venue.name) + ' · ' + esc(mkt.label) + '</b><br>' + esc(venue.group === '증권사' && mktId !== 'kr_stock' ? '연결 중' : checkLabel(exId)) + '<br><span class="bld-note">전략 설정 예시 · 실제 주문은 전송되지 않습니다.' + '</span></div>' + guardBadges +
       '<div class="bld-subhead"><h5>지원 상품</h5><span class="meta">' + esc(venue.name) + ' · ' + venue.marketOrder.length + '개 상품</span></div><div class="bld-seg" role="group" aria-label="지원 상품">' + mktSeg + '</div>' +
