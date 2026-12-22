@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <title>클릭퀀트 · 운용보드</title>
 <link rel="stylesheet" href="../design/tokens.css">
-<link rel="stylesheet" href="monitor.css?v=t046_f30415f">
-<script defer src="monitor.js?v=t046_f30415f"></script>
+<link rel="stylesheet" href="monitor.css?v=v19_t068">
+<script defer src="monitor.js?v=v19_t068"></script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -38,14 +38,14 @@
       <option value="upbit">업비트 KRW</option><option value="bithumb">빗썸 KRW</option><option value="coinone">코인원 KRW</option>
       <option selected value="kr_stock">DB 국내주식</option><option value="kr_deriv">DB 국내 지수선물</option><option value="option">DB 국내 지수옵션</option>
     </select>
-    <select id="localMode" aria-label="계좌 구분"><option value="paper">로컬 모의</option><option value="live" disabled>실계좌</option></select>
+    <select id="localMode" aria-label="거래 환경"><option value="paper">로컬 모의</option><option value="live" disabled>실거래</option></select>
   </div>
-  <div class="pair"><label>종목 코드<input id="localSymbol" value="005930" maxlength="12"></label><select hidden id="localPair" aria-label="코인 종목"><option>KRW-BTC</option><option>KRW-ETH</option><option>KRW-XRP</option><option>KRW-SOL</option><option>KRW-ADA</option><option>KRW-ALGO</option></select><button id="localRefresh">조회</button></div>
+  <div class="pair"><label>종목 코드<input id="localSymbol" value="" maxlength="12"></label><select hidden id="localPair" aria-label="코인 종목"><option>KRW-BTC</option><option>KRW-ETH</option><option>KRW-XRP</option><option>KRW-SOL</option><option>KRW-ADA</option><option>KRW-ALGO</option></select><button id="localRefresh">조회</button></div>
   <strong id="localQuote"></strong>
   <div id="localDepth" class="pair"></div>
   <div id="localBalance"></div>
   <form id="localOrder">
-    <div class="pair"><label>지정가<input id="localPrice" type="number" required step="any" min="0"></label><label>수량<input id="localQty" type="number" value="1" required min="1"></label></div>
+    <div class="pair"><label>지정가<input id="localPrice" type="number" required step="any" min="0"></label><label>수량<input id="localQty" type="number" value="" required min="1"></label></div>
     <div class="pair"><button class="buy" value="buy">매수</button><button class="sell" value="sell">매도</button></div>
   </form>
   <b>미체결</b><div id="localOrders"></div>
@@ -71,7 +71,7 @@
     <b id="watchTitle"></b>
     <input type="search" id="watchSearch" aria-label="종목명 또는 코드 검색" placeholder="종목명 또는 코드 검색" autofocus>
     <div id="watchList"></div>
-    <div class="bar"><small id="watchStatus" role="status"></small><button id="watchReset">기본값 복원</button></div>
+    <div class="bar"><small id="watchStatus" role="status"></small><button id="watchReset">목록 초기화</button></div>
   </div>
   <div id="desk">
     <div class="left">
@@ -120,7 +120,7 @@
           <div id="levels"></div>
         </div>
         <div id="rail">
-          <label>수량<input type="number" id="units" value="1" min="1"></label>
+          <label>수량<input type="number" id="units" value="" min="1"></label>
           <div id="chips"></div>
           <button id="mode" title="주문 방식 전환">더블클릭</button>
           <button id="stopBtn">STOP</button>
@@ -128,7 +128,7 @@
           <button id="oco">OCO</button><button id="oso">OSO</button>
         </div>
       </div>
-      <div class="bar"><label>STOP Ticks <input type="number" min="1" max="50" value="3" id="ticks"></label><button popovertarget="history" id="historyBtn">STOP 내역</button><span id="free"></span></div>
+      <div class="bar"><label>STOP Ticks <input type="number" min="1" max="50" value="" id="ticks"></label><button popovertarget="history" id="historyBtn">STOP 내역</button><span id="free"></span></div>
       <div class="triplet" id="cancel"><button class="sell">매도 취소</button><button>일괄취소</button><button class="buy">매수 취소</button></div>
       <output id="feedback" aria-live="polite">더블클릭 · 한 번 선택 · 같은 칸 더블클릭으로 접수 또는 취소</output>
     </section>
@@ -142,16 +142,16 @@
         <div class="bar"><h2>일반주문</h2><span id="buying"></span></div>
         <form id="pad" novalidate>
           <div class="pair">
-            <div class="switch" id="side" role="group" aria-label="거래 방향"><button type="button" aria-pressed="true">매수</button><button type="button" aria-pressed="false">매도</button></div>
-            <div class="switch" id="kind" role="group" aria-label="주문 유형"><button type="button" aria-pressed="true">지정가</button><button type="button" aria-pressed="false">시장가</button></div>
+            <div class="switch" id="side" role="group" aria-label="거래 방향"><button type="button" aria-pressed="false">매수</button><button type="button" aria-pressed="false">매도</button></div>
+            <div class="switch" id="kind" role="group" aria-label="주문 유형"><button type="button" aria-pressed="false">지정가</button><button type="button" aria-pressed="false">시장가</button></div>
           </div>
           <div class="pair">
-            <label>수량 (주)<input id="qty" type="number" min="1" step="1" required value="1"></label>
+            <label>수량 (주)<input id="qty" type="number" min="1" step="1" required value=""></label>
             <label>가격 (원)<input id="price" type="number" min="1" step="1" required></label>
           </div>
           <div class="bar"><small>주문 총액</small><strong id="amount"></strong></div>
           <div id="guide" aria-live="polite"></div>
-          <button id="submit" class="cs-btn cs-btn--primary">매수 접수 (모의)</button>
+          <button id="submit" disabled class="cs-btn cs-btn--primary">매수 접수 (모의)</button>
         </form>
         <div role="status" id="status"></div>
       </section>
@@ -169,7 +169,7 @@
         </div>
         <div id="ratio" class="scroll" hidden>
           <div id="levelsInput">
-            <label>위험<select id="riskRate"><option>0.5%</option><option>1%</option><option>2%</option></select></label>
+            <label>위험<select id="riskRate"><option value="">미설정</option><option>0.5%</option><option>1%</option><option>2%</option></select></label>
             <label>진입<input type="number" id="entry"></label>
             <label>손절 SL<input type="number" id="loss"></label>
             <label>목표 TP<input type="number" id="target"></label>
@@ -179,7 +179,7 @@
       </section>
     </aside>
   </div>
-  <footer id="rules">화이트방식 · 실계좌 미연동 · 실주문 없음 · 고정 시세와 가상 잔량 · 전량 체결 가정 · 수수료·세금 0원 · 한 시연 세션을 하루로 계산</footer>
+  <footer id="rules">화이트방식 · 실거래 미연동 · 실주문 없음 · 고정 시세와 가상 잔량 · 전량 체결 가정 · 수수료·세금 0원 · 한 시연 세션을 하루로 계산</footer>
 </main>
 <dialog id="modal" aria-labelledby="question">
   <form method="dialog" id="action">
@@ -205,22 +205,22 @@
     <fieldset><legend>주문 보호 · 모의 장부</legend>
       <label>최대 수량<input id="maxQty" type="number" min="1" max="100000" required></label>
       <label>허용 거리 (틱)<input id="slip" type="number" min="1" max="100" required></label>
-      <label>불균형 배수<input id="whale" type="number" min="1" max="10" step=".1" required></label>
-      <label>자동 중앙 복귀 (틱)<input id="recenter" type="number" min="1" max="5" required></label>
+      <label>불균형 배수<input id="whale" type="number" min="1" max="10" step=".1"></label>
+      <label>자동 중앙 복귀 (틱)<input id="recenter" type="number" min="1" max="5"></label>
       <label>체결·불균형 효과음<input type="checkbox" id="sound"></label>
     </fieldset>
     <fieldset><legend>ATM · 매수 체결 후 자동 청산</legend>
-      <label>적용 템플릿<select id="template"><option value="0">OFF</option><option value="1">기본</option><option value="2">사용자</option></select></label>
-      <p>기본 TP 6 · SL 4 · TS 3틱. 사용자 값은 아래에서 편집합니다. 시세 재생 중 조건 도달 시 모의 매도합니다.</p>
-      <label>익절 TP<input type="number" id="tp" min="1" max="50" required></label>
-      <label>손절 SL<input type="number" id="sl" min="1" max="50" required></label>
-      <label>추적 TS<input type="number" id="ts" min="1" max="50" required></label>
+      <label>적용 템플릿<select id="template"><option value="0">OFF</option><option value="2">사용자</option></select></label>
+      <p>자동 청산을 사용할 때 직접 입력하세요. 시세 재생 중 조건 도달 시 모의 매도합니다.</p>
+      <label>익절 TP<input type="number" id="tp" min="1" max="50"></label>
+      <label>손절 SL<input type="number" id="sl" min="1" max="50"></label>
+      <label>추적 TS<input type="number" id="ts" min="1" max="50"></label>
     </fieldset>
     <fieldset><legend>호가 열 · 가격 우클릭 또는 더블클릭으로 메모</legend>
       <div id="columns"></div>
       <p>SVP 막대는 누적 거래량, 붉은선은 VPOC, 파란선은 VWAP입니다. Q는 모의 대기 순번입니다.</p>
     </fieldset>
-    <label>수량 칩 7개<input id="presets" required></label>
+    <label>수량 칩 7개<input id="presets"></label>
     <label>중앙 / 취소 / 고정 / 방향 반전<input id="keys" required></label>
     <p>쉼표로 구분 · Space, Esc 또는 영문 한 글자. 반전은 일반주문 방향만 변경합니다.</p>
   </div>
