@@ -46,8 +46,19 @@ header{position:static;padding:8px}header small,#toc{margin:0}header small{displ
 body{background:white;print-color-adjust:exact}header,main,dialog{display:none!important}#prints{display:block}
 article{width:398mm;margin:0;break-after:page;break-inside:avoid}article:last-child{break-after:auto}footer{font-size:12pt}
 }
+@media print{
+:root,body,article,.top,footer{background:#fff!important;color:#172b42!important;color-scheme:light}
+.frame{background:#f6faff}
+.board .call{background:#edf6ff;color:#163650;border-color:#a6c0d8}
+.board .call strong,.board .call i,footer b,.top span,.top small,.top em{color:#15496a!important}
+.top em{background:#e1f7f0}
+.board svg path:nth-of-type(odd){stroke:#fff;stroke-width:3}
+.board svg path:nth-of-type(even){stroke:#305a80}
+.board svg polygon{fill:#305a80}
+article,footer,.top{border-color:#bad3df}
+}
 </style>
-<header><b>ATL</b><small>클릭퀀트 · 화면 설명서</small><button id="toc">목차 · 검색</button><button id="prev">← 이전</button><span id="num"></span><button id="next">다음 →</button>
+<header><b>ClickQuant</b><small>클릭퀀트 · 화면 설명서</small><button id="toc">목차 · 검색</button><button id="prev">← 이전</button><span id="num"></span><button id="next">다음 →</button>
 <button class="push" id="full">전체 화면</button><button id="fit">폭 맞춤</button><button id="zoom">확대 ＋</button><button id="raw">원본 보기</button><button id="print">인쇄</button></header>
 <main><div id="book"><div id="stack"></div></div></main>
 <dialog id="menu"><div class="top"><b>화면 목차 · 11장</b><button class="push" onclick="this.closest('dialog').close()">닫기</button></div>
