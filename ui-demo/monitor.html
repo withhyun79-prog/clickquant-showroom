@@ -7,12 +7,22 @@
 <title>클릭퀀트 · 운용보드</title>
 <link rel="stylesheet" href="../design/tokens.css">
 <link rel="stylesheet" href="monitor.css?v=v20_t067">
+<link rel="stylesheet" href="../design/site-nav.css?v=20261223">
 <script defer src="monitor.js?v=v20_t067"></script>
 </head>
 <body>
-<header><div class="wrap bar">
-  <a class="brand" href="../site/index.html"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" d="M1 14h6v12H1zM11 7h6v19h-6zM21 1h6v25h-6z"/></svg>클릭퀀트</a>
-  <nav><a href="../site/index.html">메인</a><a href="click-strategy-builder-demo.html">전략 빌더</a><b aria-current="page">운용보드</b></nav>
+<header class="cq-nav">
+  <div class="cq-nav__inner">
+    <a class="cq-brand" href="../site/index.html" aria-label="클릭퀀트 메인 홈"><span class="cq-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>클릭퀀트 (ClickQuant)</span></a>
+    <nav class="cq-menu" aria-label="주 메뉴">
+      <a href="../site/index.html">메인</a>
+      <a href="monitor.html" aria-current="page">운용보드</a>
+      <a href="click-strategy-builder-demo.html">전략클릭</a>
+      <a href="pnl.html">수익분석</a>
+    </nav>
+  </div>
+</header>
+<header class="monitor-bar"><div class="wrap bar">
   <div id="venueBar">
     <select id="venue" aria-label="기관 선택"></select>
     <span class="cs-badge" id="fixedVenue" hidden></span>

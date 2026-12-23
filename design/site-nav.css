@@ -1,0 +1,64 @@
+/* ============================================================================
+   ClickQuant 쇼룸 공용 상단 헤더 (2026-12-23 4페이지 분리)
+   ----------------------------------------------------------------------------
+   · 메인(site/index.html) · 운용보드(ui-demo/monitor.html) ·
+     전략클릭(ui-demo/click-strategy-builder-demo.html) · 수익분석(ui-demo/pnl.html)
+     네 화면이 같은 헤더를 쓴다.
+   · 왼쪽 브랜드 로고 + 오른쪽에 4개 메뉴(메인 · 운용보드 · 전략클릭 · 수익분석).
+     현재 페이지는 aria-current="page" 로 표시한다.
+   · design/tokens.css 다음에 불러온다. 다른 페이지 CSS의 header/nav/a 규칙보다
+     우선하도록 모든 규칙을 .cq-nav 범위로 한정한다.
+   ========================================================================== */
+.cq-nav{
+  position:relative;z-index:60;display:block;width:100%;
+  margin:0;padding:0;background:var(--bg-elev);color:var(--text);
+  border-bottom:1px solid var(--line);
+  font-family:var(--font-ui);line-height:1.2;text-align:left;
+}
+.cq-nav *{box-sizing:border-box}
+.cq-nav__inner{
+  width:min(var(--wrap),calc(100% - 2 * var(--sp-5)));
+  min-height:var(--nav-h);margin:0 auto;padding:0;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:var(--sp-3) var(--sp-6);flex-wrap:wrap;
+}
+.cq-nav .cq-brand{
+  display:inline-flex;align-items:center;gap:var(--sp-2);flex:none;
+  margin:0;padding:0;border:0;background:none;
+  color:var(--text);font-size:16px;font-weight:800;letter-spacing:-.01em;
+  white-space:nowrap;text-decoration:none;
+}
+.cq-nav .cq-brand:hover{color:var(--text);text-decoration:none}
+.cq-nav .cq-brand:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--r-xs)}
+.cq-nav .cq-mark{display:inline-flex;align-items:flex-end;gap:3px;height:20px;flex:none}
+.cq-nav .cq-mark i{display:block;width:4px;height:50%;border-radius:2px;background:var(--accent)}
+.cq-nav .cq-mark i:nth-child(2){height:75%}
+.cq-nav .cq-mark i:nth-child(3){height:100%}
+.cq-nav .cq-menu{
+  display:flex;flex:0 0 auto;flex-wrap:nowrap;align-items:center;justify-content:flex-end;
+  gap:var(--sp-1);margin:0 0 0 auto;padding:0;list-style:none;
+  font-size:14.5px;color:var(--text-2);
+}
+.cq-nav .cq-menu a{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:38px;margin:0;padding:0 var(--sp-4);
+  border:1px solid transparent;border-radius:var(--r-pill);background:transparent;
+  color:var(--text-2);font-size:14.5px;font-weight:700;letter-spacing:-.01em;
+  line-height:1;white-space:nowrap;text-decoration:none;
+  transition:color var(--dur-fast) var(--ease),background var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease);
+}
+.cq-nav .cq-menu a:hover{color:var(--accent);background:var(--accent-soft-2);text-decoration:none}
+.cq-nav .cq-menu a:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.cq-nav .cq-menu a[aria-current="page"]{
+  color:var(--accent);background:var(--accent-soft);border-color:var(--line-accent);font-weight:800;
+}
+@media (max-width:760px){
+  .cq-nav__inner{
+    width:calc(100% - 2 * var(--sp-4));
+    flex-direction:column;align-items:stretch;justify-content:center;
+    gap:6px;padding:9px 0 8px;
+  }
+  .cq-nav .cq-brand{font-size:15px}
+  .cq-nav .cq-menu{width:100%;margin:0;justify-content:space-between;gap:2px}
+  .cq-nav .cq-menu a{flex:1 1 0;min-width:0;min-height:36px;padding:0 4px;font-size:13.5px}
+}

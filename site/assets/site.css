@@ -15,14 +15,10 @@ p{color:var(--text-2)}
 .wrap{width:min(var(--wrap),calc(100% - 2 * var(--sp-5)));margin-inline:auto}
 .skip{position:absolute;top:0;left:var(--sp-4);transform:translateY(-150%);background:var(--surface);padding:var(--sp-3);z-index:10}
 .skip:focus{transform:none}
-.nav-shell{background:var(--bg-elev);border-bottom:1px solid var(--line)}
-.nav{min-height:var(--nav-h);display:flex;align-items:center;gap:var(--sp-5);justify-content:space-between}
-.brand{display:flex;align-items:center;gap:var(--sp-2);font-weight:800;white-space:nowrap}
+/* 상단 헤더는 4페이지 공통 design/site-nav.css(.cq-nav)가 담당한다. */
 .mark{display:inline-flex;align-items:flex-end;gap:var(--sp-1);height:var(--sp-5);flex-shrink:0}
 .mark i{width:var(--sp-1);height:50%;border-radius:var(--r-xs);background:var(--accent)}
 .mark i:nth-child(2){height:75%}.mark i:nth-child(3){height:100%}
-nav{display:flex;gap:var(--sp-4);color:var(--text-2);font-size:var(--fs-small);flex-wrap:wrap}
-nav a:hover{color:var(--accent)}
 .hero{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--sp-6);align-items:center;padding-block:var(--sp-8) var(--sp-6)}
 .hero-copy{grid-column:span 6}.product{grid-column:span 6;overflow:hidden}
 .lead{font-size:var(--fs-h3);max-width:var(--wrap-narrow)}
@@ -76,8 +72,8 @@ tbody td{color:var(--text-2)}tbody tr:last-child>*{border-bottom:0}
 .footer{background:var(--bg-elev);border-top:1px solid var(--line);padding-block:var(--sp-6);color:var(--quiet);font-size:var(--fs-small)}
 .foot-top{display:flex;justify-content:space-between;gap:var(--sp-4);flex-wrap:wrap}.foot-top b{color:var(--text);font-size:var(--fs-body)}
 .footer ul{padding-left:var(--sp-5);margin:var(--sp-4) 0 0}
-@media(max-width:1023px){.nav{flex-wrap:wrap;padding-block:var(--sp-3);gap:var(--sp-3)}.nav-action{display:none}.hero{gap:var(--sp-5)}.hero-copy,.product{grid-column:1/-1}.product{max-width:var(--wrap-narrow)}}
-@media(max-width:767px){.wrap{width:calc(100% - 2 * var(--sp-4))}.hero{padding-block:var(--sp-7) var(--sp-5)}.section{padding-block:var(--sp-7)}.section-heading{align-items:start;flex-direction:column}.feature-grid,.pricing-grid,.security-grid,.partner,.steps{grid-template-columns:1fr}.section-heading>.cs-btn{white-space:normal}.metrics{gap:var(--sp-5);justify-content:space-between}.actions .cs-btn{flex:1;padding-inline:var(--sp-3)}.nav{align-items:flex-start;flex-direction:column}.nav nav{gap:var(--sp-3)}.guard-list{display:block}.product-bar{font-size:var(--fs-small)}}
+@media(max-width:1023px){.hero{gap:var(--sp-5)}.hero-copy,.product{grid-column:1/-1}.product{max-width:var(--wrap-narrow)}}
+@media(max-width:767px){.wrap{width:calc(100% - 2 * var(--sp-4))}.hero{padding-block:var(--sp-7) var(--sp-5)}.section{padding-block:var(--sp-7)}.section-heading{align-items:start;flex-direction:column}.feature-grid,.pricing-grid,.security-grid,.partner,.steps{grid-template-columns:1fr}.section-heading>.cs-btn{white-space:normal}.metrics{gap:var(--sp-5);justify-content:space-between}.actions .cs-btn{flex:1;padding-inline:var(--sp-3)}.guard-list{display:block}.product-bar{font-size:var(--fs-small)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 
 /* T-007: four-layer safety and account-based pricing. All colors use shared tokens. */
@@ -131,3 +127,17 @@ tbody td{color:var(--text-2)}tbody tr:last-child>*{border-bottom:0}
 @media(max-width:767px){.venue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lock-grid{grid-template-columns:1fr}.lock-card{padding:var(--sp-4)}}
 @media(max-width:640px){.hidden-grid{grid-template-columns:1fr}}
 @media(max-width:430px){.venue-grid{grid-template-columns:1fr}}
+
+/* 2026-12-23 4페이지 분리: 체험 화면 바로가기 카드 · 운용보드 체험 버튼 */
+#screens{scroll-margin-top:90px}
+.screen-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-4)}
+.screen-card{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-5);min-width:0}
+.screen-card__no{font:800 var(--fs-micro)/1 var(--font-num);letter-spacing:.08em;color:var(--accent)}
+.screen-card h3{font-size:var(--fs-h3)}
+.screen-card p{font-size:var(--fs-small);line-height:1.6}
+.screen-card ul{margin:0;padding-left:var(--sp-5);color:var(--text-2);font-size:var(--fs-small);line-height:1.6}
+.screen-card .cs-btn{margin-top:auto;align-self:flex-start}
+.desk-cta{margin-top:var(--sp-4)}
+.desk-cta .cs-btn{margin-top:0}
+@media(max-width:1023px){.screen-grid{grid-template-columns:1fr}}
+@media(max-width:767px){.desk-cta .cs-btn{width:100%}}
