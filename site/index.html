@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="../design/tokens.css">
 <link rel="stylesheet" href="assets/site.css">
 <script defer src="assets/site.js"></script>
-<link rel="stylesheet" href="assets/desk-tour.css">
+<link rel="stylesheet" href="assets/desk-tour.css?v=20261223">
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
@@ -43,15 +43,19 @@
 <section class="desk-tour" aria-labelledby="desk-heading">
   <small>CLICKQUANT / PAPER &nbsp; · &nbsp; SIMULATION</small>
   <h2 id="desk-heading">내 전략이 움직이는 운용보드</h2>
-  <a href="assets/cq-desk-light.jpg">
-    <div class="desk-view">
-      <img loading="lazy" src="assets/cq-desk-light.jpg" width="1280" height="800" alt="ClickQuant · Demo">
-      <b style="left:23%;top:32%">평가자산 추이</b>
-      <b style="left:60%;top:52%">스피드주문</b>
-      <b style="left:82%;top:74%">일반주문</b>
+  <div class="desk-stage">
+    <div class="desk-notes">
+      <span class="desk-note desk-note--chart">평가자산 추이</span>
+      <span class="desk-note desk-note--speed">스피드주문</span>
+      <span class="desk-note desk-note--order">일반주문</span>
     </div>
-    <strong>화면 크게 보기 ↗</strong>
-  </a>
+    <figure class="desk-view">
+      <a href="assets/cq-desk-light.jpg?v=20261223" aria-label="운용보드 시연 화면 크게 보기">
+        <img loading="lazy" src="assets/cq-desk-light.jpg?v=20261223" width="1280" height="800" alt="클릭퀀트 운용보드 시연 화면 — 왼쪽 평가자산 추이 차트, 가운데 스피드주문 호가, 오른쪽 일반주문 입력창">
+      </a>
+    </figure>
+  </div>
+  <a class="desk-zoom" href="assets/cq-desk-light.jpg?v=20261223"><strong>화면 크게 보기 ↗</strong></a>
 </section>
 <div class="wrap" style="text-align:right;margin-block:14px">
   <a href="../manual/" style="display:inline-block;padding:9px 14px;border:1px solid #acd6d1;color:#08645c;border-radius:9px;font-size:14px;font-weight:700">클릭퀀트 사용 설명서 · 11화면 ↗</a>
