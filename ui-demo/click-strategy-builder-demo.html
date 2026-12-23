@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>클릭퀀트 (ClickQuant) — 전략 빌더 데모</title>
 <link rel="stylesheet" href="../design/tokens.css">
+<link rel="stylesheet" href="../design/site-nav.css?v=20261223">
 <style>
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -215,10 +216,20 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
 </style>
 </head>
 <body>
+<header class="cq-nav">
+  <div class="cq-nav__inner">
+    <a class="cq-brand" href="../site/index.html" aria-label="클릭퀀트 메인 홈"><span class="cq-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>클릭퀀트 (ClickQuant)</span></a>
+    <nav class="cq-menu" aria-label="주 메뉴">
+      <a href="../site/index.html">메인</a>
+      <a href="monitor.html">운용보드</a>
+      <a href="click-strategy-builder-demo.html" aria-current="page">전략클릭</a>
+      <a href="pnl.html">수익분석</a>
+    </nav>
+  </div>
+</header>
 <div class="demo-wrap">
   <div class="demo-bar">
-    <nav id="demo-links" hidden><a class="cs-btn cs-btn--ghost" href="../site/index.html">메인</a> <a class="cs-btn cs-btn--primary" href="../ui-demo/monitor.html">운용보드</a></nav>
-    <span class="dt">클릭퀀트 (ClickQuant) · 기관 웹 시연</span>
+    <span class="dt">클릭퀀트 · 전략클릭 웹 시연</span>
   </div>
   <div class="bld" id="bldApp">
   <div class="bld-head cs-card">
@@ -2541,7 +2552,6 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     _storageKeyPrefix: LS
   };
   if (typeof window !== 'undefined') window.CoinStrategyBuilder = api;
-  if (window.self === window.top) document.getElementById("demo-links")?.removeAttribute("hidden");
   if (window.parent !== window && typeof ResizeObserver !== 'undefined'){
     new ResizeObserver(function(){
       window.parent.postMessage({type:'clickquant:height',height:Math.ceil(document.querySelector('.demo-wrap').getBoundingClientRect().bottom + 40)}, location.protocol === 'file:' ? '*' : location.origin);

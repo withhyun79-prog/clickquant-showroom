@@ -1,0 +1,1464 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>클릭퀀트 · 수익분석</title>
+<meta name="description" content="체결 CSV를 브라우저 안에서만 계산하는 클릭퀀트 수익분석 — 수익분석 · 성과 시뮬레이터 · 누적수익곡선·평가지표.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="../design/tokens.css">
+<style>
+  /* 클릭퀀트 공용 토큰(design/tokens.css)에 이 화면의 색 이름을 연결한다. */
+  :root{
+    --card:var(--surface); --line-soft:color-mix(in srgb, var(--line) 55%, transparent);
+    --ink:var(--text); --sub:var(--quiet); --muted:var(--faint);
+    --blue:var(--accent); --blue-soft:var(--accent-soft); --teal:var(--info); --amber:var(--warn); --amber-soft:var(--warn-soft);
+    --rose:var(--danger); --violet:var(--info); --green:var(--accent); --green-soft:var(--accent-soft);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
+    font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3,p{margin:0}
+  button,input,select{font-family:inherit}
+  .num{font-variant-numeric:tabular-nums}
+
+  .hero{background:radial-gradient(1100px 260px at 12% -20%, color-mix(in srgb, var(--accent) 14%, transparent) 0%, transparent 62%),
+                radial-gradient(900px 240px at 92% -30%, color-mix(in srgb, var(--info) 10%, transparent) 0%, transparent 60%), var(--bg-elev);
+        border-bottom:1px solid var(--line)}
+  .hero-in{max-width:1280px;margin:0 auto;padding:22px 20px 0}
+  .hero-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .eyebrow{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--blue)}
+  h1{font-size:27px;font-weight:800;letter-spacing:-.03em;margin-top:4px}
+  h1 .arrow{color:var(--muted);font-weight:700}
+  .hero-sub{font-size:13px;color:var(--sub);margin-top:5px}
+  .badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-top:4px}
+  .badge-sample{display:inline-block;background:var(--amber-soft);color:var(--warn);border:1px solid color-mix(in srgb, var(--warn) 55%, transparent);
+    font-weight:800;font-size:13px;padding:7px 13px;border-radius:999px;white-space:nowrap}
+  .badge-file{display:inline-block;background:var(--accent-soft);color:var(--accent);border:1px solid var(--line-accent);
+    font-weight:700;font-size:12.5px;padding:6px 12px;border-radius:999px;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+  .tabs-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab{appearance:none;border:1px solid transparent;border-bottom:none;background:transparent;
+       padding:11px 16px;border-radius:12px 12px 0 0;font-size:14px;font-weight:700;color:var(--quiet);
+       cursor:pointer;display:inline-flex;align-items:center;gap:8px;position:relative;top:1px}
+  .tab .tab-note{font-size:11.5px;font-weight:600;color:var(--faint)}
+  .tab .tab-dot{width:8px;height:8px;border-radius:50%;background:var(--line-strong);display:inline-block}
+  .tab.is-active{background:var(--surface);border-color:var(--line);color:var(--accent)}
+  .tab.is-active .tab-dot{background:var(--blue)}
+  .tab.is-active .tab-note{color:var(--quiet)}
+
+  .wrap{max-width:1280px;margin:0 auto;padding:18px 20px 36px;display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;
+        box-shadow:var(--shadow-card);min-width:0}
+  .card-head h2{font-size:16.5px;font-weight:800;letter-spacing:-.02em}
+  .card-head.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .card-sub{font-size:12.5px;color:var(--sub);margin-top:4px}
+  .tag-user{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;color:var(--violet);
+    background:var(--info-soft);border:1px solid color-mix(in srgb, var(--info) 40%, transparent);border-radius:999px;padding:2px 9px;vertical-align:2px;white-space:nowrap}
+  .tag-sample{display:inline-block;margin-left:4px;font-size:10.5px;font-weight:800;color:var(--warn);
+    background:var(--amber-soft);border:1px solid color-mix(in srgb, var(--warn) 55%, transparent);border-radius:999px;padding:1px 7px;white-space:nowrap}
+
+  .upload-card{padding:14px 16px 12px}
+  .dropzone{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1.5px dashed var(--line-strong);border-radius:14px;
+    background:var(--surface-2);padding:14px 16px;cursor:pointer;transition:background .15s,border-color .15s;outline:none}
+  .dropzone:hover,.dropzone:focus-visible{border-color:var(--accent);background:var(--accent-soft)}
+  .dropzone.over{border-color:var(--blue);background:var(--accent-soft)}
+  .dz-icon{width:38px;height:38px;border-radius:50%;background:var(--accent-soft);color:var(--blue);display:flex;
+    align-items:center;justify-content:center;font-size:18px;font-weight:800;flex:0 0 auto}
+  .dz-text{flex:1 1 240px;min-width:200px}
+  .dz-text b{display:block;font-size:14px}
+  .dz-text span{display:block;font-size:12px;color:var(--sub);margin-top:2px}
+  .dz-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{appearance:none;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);padding:8px 13px;
+    border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .btn:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-primary{background:var(--blue);border-color:var(--blue);color:var(--accent-ink)}
+  .btn-primary:hover:not(:disabled){background:var(--accent);border-color:var(--accent)}
+  .btn-ghost{background:transparent;border-color:transparent;color:var(--quiet)}
+  .btn-ghost:hover:not(:disabled){background:var(--surface-2)}
+  .data-meta{margin-top:9px;font-size:12.5px;color:var(--text-2);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;min-height:18px}
+  .data-meta .dot-ok{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;margin-right:6px}
+  .data-meta .dot-sample{width:8px;height:8px;border-radius:50%;background:var(--warn);display:inline-block;margin-right:6px}
+  .data-meta .err{color:var(--rose);font-weight:700}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;min-width:0}
+  .kpi .k-label{font-size:12px;color:var(--sub);font-weight:700}
+  .kpi .k-value{font-size:21px;font-weight:800;letter-spacing:-.02em;margin-top:5px;white-space:nowrap;
+    font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+  .kpi .k-sub{font-size:11.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi.pos .k-value{color:var(--accent)}.kpi.neg .k-value{color:var(--rose)}
+
+  .filters{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .filter-group{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .chip{appearance:none;border:1px solid var(--line-strong);background:var(--surface);color:var(--text-2);padding:6px 12px;border-radius:999px;
+    font-size:12px;font-weight:700;cursor:pointer}
+  .chip.is-active{background:var(--blue);border-color:var(--blue);color:var(--accent-ink)}
+  .mini-label{font-size:12px;font-weight:700;color:var(--sub)}
+  select,input[type="number"]{border:1px solid var(--line-strong);border-radius:9px;padding:7px 10px;font-size:13px;color:var(--ink);background:var(--surface);max-width:100%}
+  input[type="number"]{width:100%}
+
+  .charts{display:flex;flex-direction:column;gap:14px}
+  .chart2-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+  .chart{width:100%;min-width:0}
+  .chart-svg{display:block;width:100%;height:auto}
+  .empty-chart{border:1px dashed var(--line-strong);border-radius:12px;padding:28px 14px;text-align:center;color:var(--muted);font-size:12.5px;background:var(--surface-2)}
+  .legend{display:flex;gap:8px 16px;flex-wrap:wrap;margin:8px 0 2px;font-size:12px;color:var(--text-2)}
+  .lg{display:inline-flex;align-items:center;gap:6px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+  .dot-actual{background:var(--blue)}.dot-sim{background:var(--amber)}
+  .dot-win{background:var(--blue)}.dot-loss{background:var(--rose)}
+  .dot-dd{background:var(--rose)}.dot-roll{background:var(--teal)}
+
+  .scroll-x{overflow-x:auto;max-width:100%;padding-bottom:4px}
+  .heat-block{margin-top:10px}
+  .heat-title{font-size:12.5px;font-weight:800;color:var(--text-2);margin-bottom:6px}
+  .hm-grid{display:grid;gap:3px;min-width:720px}
+  .hm-grid.hm-24{grid-template-columns:repeat(24,minmax(0,1fr))}
+  .hm-grid.hm-7{grid-template-columns:repeat(7,minmax(0,1fr));min-width:0}
+  .hm-cell{border-radius:7px;padding:6px 2px;text-align:center;background:var(--surface-2);color:var(--faint);min-width:0}
+  .hm-cell b{display:block;font-size:11px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hm-cell small{display:block;font-size:10px;opacity:.85;margin-top:2px}
+  .hm-cell .hm-pnl{display:block;font-size:10.5px;font-weight:800;margin-top:2px;white-space:nowrap}
+  .hm-session{display:flex;flex-direction:column;gap:6px}
+  .hm-srow{display:grid;grid-template-columns:150px 1fr 130px;gap:10px;align-items:center;font-size:12px}
+  .hm-strack{height:12px;border-radius:999px;background:var(--surface-2);overflow:hidden;display:flex}
+  .hm-sbar{height:100%}
+  .hm-snumbers{display:flex;justify-content:space-between;gap:6px;font-variant-numeric:tabular-nums}
+
+  .cost-row{display:grid;grid-template-columns:90px 1fr 120px;gap:10px;align-items:center;margin-top:8px;font-size:12.5px}
+  .cost-track{height:14px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+  .cost-fill{height:100%;border-radius:999px}
+  .cost-sum{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+  .cost-sum b{font-variant-numeric:tabular-nums}
+
+  .table-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .table-wrap{overflow-x:auto;margin-top:10px;max-width:100%}
+  table{border-collapse:collapse;width:100%;font-size:12px;min-width:760px}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line-soft);text-align:left;white-space:nowrap}
+  th{color:var(--sub);font-weight:800;font-size:11.5px;background:var(--surface-2);position:sticky;top:0}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.win td.net{color:var(--accent)}tr.loss td.net{color:var(--rose)}
+  .flag-fail{display:inline-block;font-size:10.5px;font-weight:800;color:var(--warn);background:var(--amber-soft);border:1px solid color-mix(in srgb, var(--warn) 45%, transparent);border-radius:999px;padding:1px 7px}
+
+  /* ── 성과 시뮬레이터: 2열 컴팩트 그리드 (입력 2×2 · 카드 2열) ── */
+  .param-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin-top:10px}
+  .param{display:grid;grid-template-columns:132px minmax(0,1fr);column-gap:10px;row-gap:1px;align-items:center;min-width:0}
+  .param label{font-size:12px;font-weight:700;color:var(--text-2);line-height:1.3}
+  .param small{grid-column:2;font-size:10.5px;color:var(--muted);line-height:1.3}
+  .sim-params{padding:13px 16px 12px}
+  .sim-params .card-head h2{font-size:15.5px}
+  .sim-params .card-sub{font-size:12px;margin-top:2px}
+  .sim-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  .sim-card{padding:13px 16px 14px;min-width:0}
+  .sim-card .card-head h2{font-size:15px}
+  .sim-card .card-sub{font-size:12px;margin-top:2px}
+  .sim-card .sim-summary{margin-top:10px}
+  .sim-span2{grid-column:1 / -1}
+  .sim-grid .table-wrap{margin-top:6px}
+  .sim-grid .param-grid{margin-top:8px}
+  .sim-grid .stress-grid{grid-template-columns:1fr;gap:8px}
+  .sim-card #mcResult{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+  .sim-card #mcResult > p{grid-column:1 / -1;margin-top:2px}
+  /* ── 누적수익곡선·평가지표 전용 탭 ── */
+  .eq-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start}
+  .eq-head{margin:2px 2px 0}
+  .eq-head h2{font-size:17px}
+  .eq-head .card-sub{font-size:12.5px;margin-top:3px}
+  .eq-summary{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--text-2)}
+  .eq-summary b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .eq-summary .pos{color:var(--accent)}.eq-summary .neg{color:var(--rose)}
+  .eq-kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+  .eq-kpi-grid .kpi{padding:7px 10px;border-radius:12px}
+  .eq-kpi-grid .kpi .k-label{font-size:10.5px}
+  .eq-kpi-grid .kpi .k-value{font-size:16px;margin-top:2px}
+  .eq-kpi-grid .kpi .k-sub{font-size:9.5px;margin-top:1px}
+  .sim-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .gate-msg{font-size:12px;color:var(--warn);background:var(--amber-soft);border:1px solid color-mix(in srgb, var(--warn) 40%, transparent);border-radius:9px;padding:6px 10px}
+  .gate-msg.ok{color:var(--accent);background:var(--green-soft);border-color:var(--line-accent)}
+  .sim-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+  .ss-box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface-2);min-width:0}
+  .ss-box .l{font-size:11.5px;color:var(--sub);font-weight:700}
+  .ss-box .v{font-size:16px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wf-table{min-width:0}
+  .wf-table table{min-width:0}
+  .wf-table td,.wf-table th{white-space:normal}
+  .sens-grid{display:grid;gap:3px;margin-top:10px;min-width:380px}
+  .sens-cell{border-radius:7px;padding:7px 3px;text-align:center;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;min-width:0}
+  .sens-head{font-size:10.5px;color:var(--sub);font-weight:700;text-align:center}
+  .stress-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+  .stress-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface-2);min-width:0}
+  .stress-item label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--text-2);gap:6px}
+  .stress-item input[type="range"]{width:100%;margin-top:8px;accent-color:var(--blue)}
+  .stress-item output{font-size:11.5px;color:var(--sub)}
+  .stress-item input[type=range]:disabled{opacity:.4}
+
+  .foot{font-size:11.5px;color:var(--muted);text-align:center;padding:8px 4px 2px;line-height:1.6}
+
+  @media (max-width:1050px){
+    .kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .eq-grid{grid-template-columns:1fr}
+    .eq-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .sim-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:820px){
+    .chart2-grid{grid-template-columns:1fr}
+    .sim-grid{grid-template-columns:1fr}
+    .sim-span2{grid-column:auto}
+    .stress-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    .hero-in{padding:16px 14px 0}
+    .wrap{padding:14px 12px 28px;gap:12px}
+    h1{font-size:22px}
+    .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .kpi{padding:11px 12px}
+    .kpi .k-value{font-size:18px}
+    .card{padding:14px 13px}
+    .sim-grid{grid-template-columns:1fr}
+    .sim-params{padding:12px 13px}
+    .param-grid{grid-template-columns:1fr}
+    .param{grid-template-columns:112px minmax(0,1fr)}
+    .eq-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .eq-kpi-grid .kpi{padding:8px 10px}
+    .eq-kpi-grid .kpi .k-value{font-size:15.5px}
+    .hm-srow{grid-template-columns:110px 1fr 106px;font-size:11px}
+    .cost-row{grid-template-columns:70px 1fr 96px;font-size:11.5px}
+    .sim-summary{grid-template-columns:1fr 1fr}
+    .dz-actions{width:100%}
+    .dz-actions .btn{flex:1 1 auto}
+  }
+</style>
+<link rel="stylesheet" href="../design/site-nav.css?v=20261223">
+</head>
+<body>
+<header class="cq-nav">
+  <div class="cq-nav__inner">
+    <a class="cq-brand" href="../site/index.html" aria-label="클릭퀀트 메인 홈"><span class="cq-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>클릭퀀트 (ClickQuant)</span></a>
+    <nav class="cq-menu" aria-label="주 메뉴">
+      <a href="../site/index.html">메인</a>
+      <a href="monitor.html">운용보드</a>
+      <a href="click-strategy-builder-demo.html">전략클릭</a>
+      <a href="pnl.html" aria-current="page">수익분석</a>
+    </nav>
+  </div>
+</header>
+<div class="hero">
+  <div class="hero-in">
+    <div class="hero-row">
+      <div>
+        <div class="eyebrow">CLICKQUANT · LOCAL PNL</div>
+        <h1>수익분석 <span class="arrow">↔</span> 시뮬레이터</h1>
+        <p class="hero-sub">성과 시뮬레이터 · 누적수익곡선·평가지표 — 체결 CSV를 이 브라우저 안에서만 계산합니다 · 외부 전송 0 · 주문 기능 없음</p>
+      </div>
+      <div class="badges">
+        <span id="sampleBadge" class="badge-sample" hidden>샘플(가상 예시)</span>
+        <span id="fileBadge" class="badge-file" hidden></span>
+      </div>
+    </div>
+    <div class="tabs-row">
+      <div class="tabs" role="tablist" aria-label="화면 전환">
+        <button type="button" id="tabAnalytics" class="tab is-active" role="tab" aria-selected="true" data-view="analytics"><span class="tab-dot"></span>수익분석</button>
+        <button type="button" id="tabSimulator" class="tab" role="tab" aria-selected="false" data-view="simulator"><span class="tab-dot"></span>성과 시뮬레이터</button>
+        <button type="button" id="tabEquity" class="tab" role="tab" aria-selected="false" data-view="equity"><span class="tab-dot"></span>누적수익곡선·평가지표</button>
+      </div>
+      <div class="tabs" role="tablist" aria-label="데이터 모드">
+        <button type="button" id="modeTest" class="tab is-active" role="tab" aria-selected="true" data-mode="test"><span class="tab-dot"></span>테스트 <span class="tab-note">모의·검증 체결</span></button>
+        <button type="button" id="modeLive" class="tab" role="tab" aria-selected="false" data-mode="live"><span class="tab-dot"></span>실거래 <span class="tab-note">실제 체결</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <section class="card upload-card" aria-label="CSV 업로드">
+    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="CSV 파일 업로드 — 끌어다 놓거나 누르세요">
+      <div class="dz-icon" aria-hidden="true">⬆</div>
+      <div class="dz-text">
+        <b>CSV 파일을 여기로 드래그&amp;드롭</b>
+        <span>또는 버튼으로 선택 — 모든 계산은 이 브라우저 안에서만 처리합니다 (외부 전송 0).</span>
+      </div>
+      <div class="dz-actions">
+        <button type="button" id="btnPick" class="btn btn-primary">CSV 파일 선택</button>
+        <button type="button" id="btnSample" class="btn" aria-pressed="false">샘플(가상 예시)</button>
+        <button type="button" id="btnTemplate" class="btn btn-ghost">템플릿 CSV 받기</button>
+      </div>
+      <input type="file" id="fileInput" accept=".csv,.txt,text/csv" hidden>
+    </div>
+    <div class="data-meta" id="dataMeta"></div>
+  </section>
+
+  <!-- ───────────────────────── 수익분석 ───────────────────────── -->
+  <div id="viewAnalytics" class="charts">
+    <section aria-label="핵심 지표">
+      <div id="kpiGrid" class="kpi-grid"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head row">
+        <div>
+          <h2>거래 필터 · 목록 정리</h2>
+          <p class="card-sub">표시 중인 행만 CSV로 내보냅니다 · 아래 상세 테이블과 차트·지표에 같은 필터가 적용됩니다.</p>
+        </div>
+        <button type="button" id="btnExport" class="btn btn-primary">표시 행 CSV 내보내기</button>
+      </div>
+      <div class="filters">
+        <div class="filter-group" id="filterOneWay" role="group" aria-label="원웨이 실패 필터">
+          <button type="button" class="chip is-active" data-ow="all">전체</button>
+          <button type="button" class="chip" data-ow="only">원웨이 실패만</button>
+          <button type="button" class="chip" data-ow="exclude">원웨이 실패 제외</button>
+        </div>
+        <div class="filter-group">
+          <label for="rollingWindow" class="mini-label">롤링 표시 창</label>
+          <select id="rollingWindow" aria-label="롤링 표시 창">
+            <option value="" selected>선택</option>
+            <option value="10">10거래</option>
+            <option value="20">20거래</option>
+            <option value="30">30거래</option>
+            <option value="50">50거래</option>
+          </select>
+        </div>
+        <button type="button" id="btnToSim" class="btn">시뮬레이터로 보내기 →</button>
+      </div>
+    </section>
+
+    <section class="charts" aria-label="수익분석 차트">
+      <article class="card">
+        <div class="card-head">
+          <h2>누적 손익 곡선</h2>
+          <p class="card-sub">청산 순서 기준 누적 순손익 · 실측 체결 CSV</p>
+        </div>
+        <div id="chartEquity" class="chart"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>언더워터 (낙폭 지속) 곡선</h2>
+          <p class="card-sub">직전 고점 대비 하락폭(원) — 0 아래로 깊게·길게 머물수록 회복이 오래 걸렸습니다.</p>
+        </div>
+        <div class="legend"><span class="lg"><i class="dot dot-dd"></i>고점 대비 낙폭</span></div>
+        <div id="chartUnderwater" class="chart"></div>
+      </article>
+
+      <div class="chart2-grid">
+        <article class="card">
+          <div class="card-head">
+            <h2>MAE / MFE 산점도</h2>
+            <p class="card-sub">x = 최대 역행폭(MAE) · y = 최대 유리폭(MFE) · 파랑=이익 거래, 빨강=손실 거래</p>
+          </div>
+          <div class="legend"><span class="lg"><i class="dot dot-win"></i>이익 거래</span><span class="lg"><i class="dot dot-loss"></i>손실 거래</span></div>
+          <div id="chartMaeMfe" class="chart"></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <h2>수익 분포 히스토그램</h2>
+            <p class="card-sub">건당 순손익(원) 분포 · 구간 20개</p>
+          </div>
+          <div id="chartHist" class="chart"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>시간대 · 요일 · 세션별 손익 히트맵</h2>
+          <p class="card-sub">진입 시각(KST) 기준 · 파랑=이익, 빨강=손실, 농도는 금액 크기</p>
+        </div>
+        <div id="heatHour" class="heat-block"></div>
+        <div id="heatDow" class="heat-block"></div>
+        <div id="heatSession" class="heat-block"></div>
+      </article>
+
+      <div class="chart2-grid">
+        <article class="card">
+          <div class="card-head">
+            <h2>롤링 승률</h2>
+            <p class="card-sub">선택한 표시 창 안의 이익 거래 비율</p>
+          </div>
+          <div id="chartRollWin" class="chart"></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <h2>롤링 샤프</h2>
+            <p class="card-sub">표시 창 안 건당 수익의 평균 ÷ 표준편차</p>
+          </div>
+          <div id="chartRollSharpe" class="chart"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>3중 비용 분해</h2>
+          <p class="card-sub">수수료 · 슬리피지 · 펀딩비 — 총손익(차감 전)에서 빼면 순손익</p>
+        </div>
+        <div id="costBreakdown"></div>
+      </article>
+    </section>
+
+    <section class="card">
+      <div class="card-head table-head">
+        <div>
+          <h2>상세 거래 <span id="detailTitle"></span></h2>
+          <p class="card-sub">표시 행 기준 · 시각은 KST · 금액은 CSV 기록 단위</p>
+        </div>
+        <div id="detailCount" class="mini-label"></div>
+      </div>
+      <div class="table-wrap">
+        <table id="detailTable">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ───────────────────────── 시뮬레이터 (2열 컴팩트) ───────────────────────── -->
+  <div id="viewSimulator" class="charts" hidden>
+    <section class="card sim-params">
+      <div class="card-head row">
+        <div>
+          <h2>모의 실행 파라미터 <span class="tag-user">사용자 직접 입력 — 추천값 아님</span></h2>
+          <p class="card-sub">모든 값이 공란에서 시작합니다. 직접 입력하기 전에는 실행 버튼이 잠깁니다. 초기 자본을 넣으면 수익분석의 % 지표에도 반영됩니다.</p>
+        </div>
+        <button type="button" id="btnToAnalytics" class="btn">← 수익분석으로 보내기</button>
+      </div>
+      <div class="param-grid">
+        <div class="param">
+          <label for="sp-capital">초기 자본 (원) <span class="tag-sample" id="sampleTagCapital" hidden>샘플(가상 예시)</span></label>
+          <input id="sp-capital" class="param-input sim-core-input" type="number" inputmode="decimal" min="0" step="1" value="" placeholder="직접 입력" autocomplete="off">
+          <small>낙폭 %, 칼마, 파산 확률에 사용</small>
+        </div>
+        <div class="param">
+          <label for="sp-fee">왕복 수수료 (bp) <span class="tag-sample" id="sampleTagFee" hidden>샘플(가상 예시)</span></label>
+          <input id="sp-fee" class="param-input sim-core-input" type="number" inputmode="decimal" min="0" step="0.1" value="" placeholder="직접 입력" autocomplete="off">
+          <small>명목금액 × bp ÷ 10,000</small>
+        </div>
+        <div class="param">
+          <label for="sp-slip">슬리피지 (bp) <span class="tag-sample" id="sampleTagSlip" hidden>샘플(가상 예시)</span></label>
+          <input id="sp-slip" class="param-input sim-core-input" type="number" inputmode="decimal" min="0" step="0.1" value="" placeholder="직접 입력" autocomplete="off">
+          <small>명목금액 × bp ÷ 10,000</small>
+        </div>
+        <div class="param">
+          <label for="sp-funding">펀딩비 (bp) <span class="tag-sample" id="sampleTagFunding" hidden>샘플(가상 예시)</span></label>
+          <input id="sp-funding" class="param-input sim-core-input" type="number" inputmode="decimal" min="0" step="0.1" value="" placeholder="직접 입력" autocomplete="off">
+          <small>명목금액 × bp ÷ 10,000 (건당)</small>
+        </div>
+      </div>
+      <div class="sim-actions">
+        <button type="button" id="btnRunSim" class="btn btn-primary" disabled>모의 실행</button>
+        <button type="button" id="mcRun" class="btn" disabled>몬테카를로 1,000회</button>
+        <span id="simGateMsg" class="gate-msg" role="status"></span>
+      </div>
+    </section>
+
+    <div class="sim-grid">
+    <article class="card sim-card sim-span2">
+      <div class="card-head">
+        <h2>실측 vs 시뮬레이션 오버레이 — 자산 곡선</h2>
+        <p class="card-sub">같은 거래 순서에 사용자가 입력한 비용만 다시 적용한 가상 결과 · 누적 순손익</p>
+      </div>
+      <div class="legend"><span class="lg"><i class="dot dot-actual"></i>실측 (CSV 순손익)</span><span class="lg"><i class="dot dot-sim"></i>시뮬레이션 (입력 비용)</span></div>
+      <div id="chartOverlay" class="chart"></div>
+      <div id="simSummary" class="sim-summary"></div>
+    </article>
+
+    <article class="card sim-card">
+      <div class="card-head row">
+        <div>
+          <h2>워크포워드 / 아웃오브샘플 평가</h2>
+          <p class="card-sub">앞 구간(안쪽 표본)에서 뒤 구간(바깥 표본)으로 시간 순서대로 분할해 비교합니다.</p>
+        </div>
+        <div class="filter-group">
+          <label for="wfSelect" class="mini-label">분할 비율</label>
+          <select id="wfSelect">
+            <option value="" selected>선택</option>
+            <option value="0.5">50 : 50</option>
+            <option value="0.6">60 : 40</option>
+            <option value="0.7">70 : 30</option>
+            <option value="0.8">80 : 20</option>
+          </select>
+        </div>
+      </div>
+      <div id="wfResult"></div>
+    </article>
+
+    <article class="card sim-card">
+      <div class="card-head row">
+        <div>
+          <h2>몬테카를로 — 거래 순서 무작위 셔플 1,000회</h2>
+          <p class="card-sub">거래 순서만 무작위로 섞어 최악 낙폭과 파산 확률을 봅니다(고정 시드 · 결과 재현 가능).</p>
+        </div>
+      </div>
+      <div class="filter-group" style="margin-top:6px">
+        <label for="mcRuin" class="mini-label">파산 기준 자산 (원, 선택)</label>
+        <input id="mcRuin" class="param-input" type="number" inputmode="decimal" min="0" step="1" value="" placeholder="직접 입력 (선택)" autocomplete="off" style="width:170px">
+      </div>
+      <div id="mcResult"></div>
+    </article>
+
+    <article class="card sim-card">
+      <div class="card-head">
+        <h2>파라미터 민감도 히트맵</h2>
+        <p class="card-sub">기준 수수료(bp) × 기준 슬리피지(bp)에 배수를 곱한 5×5 격자 — 칸 값은 총 순손익</p>
+      </div>
+      <div class="scroll-x"><div id="chartSens"></div></div>
+    </article>
+
+    <article class="card sim-card">
+      <div class="card-head">
+        <h2>스트레스 테스트</h2>
+        <p class="card-sub">입력한 기준 비용에 배수를 곱했을 때의 순손익과 최대 낙폭 · 배수 1.0 = 원래 입력값</p>
+      </div>
+      <div class="stress-grid">
+        <div class="stress-item"><label for="stFee">수수료 배수 <output id="stFeeOut">×1.0</output></label><input id="stFee" type="range" min="0.5" max="4" step="0.5" value="1" disabled></div>
+        <div class="stress-item"><label for="stSlip">슬리피지 배수 <output id="stSlipOut">×1.0</output></label><input id="stSlip" type="range" min="0.5" max="4" step="0.5" value="1" disabled></div>
+        <div class="stress-item"><label for="stFund">펀딩비 배수 <output id="stFundOut">×1.0</output></label><input id="stFund" type="range" min="0.5" max="6" step="0.5" value="1" disabled></div>
+      </div>
+      <div id="stressResult" class="sim-summary"></div>
+    </article>
+    </div>
+  </div>
+
+  <!-- ───────────────────────── 누적수익곡선 · 평가지표 (전용 탭) ───────────────────────── -->
+  <div id="viewEquity" class="charts" hidden>
+    <div class="eq-grid">
+    <article class="card">
+      <div class="card-head row">
+        <div>
+          <h2>누적 수익곡선</h2>
+          <p class="card-sub">청산 순서 기준 누적 순손익 · 초기 자본을 입력하면 시작 자본 + 누적 손익을 자산 곡선으로 표시합니다.</p>
+        </div>
+        <div class="filter-group">
+          <button type="button" id="btnEquityToAnalytics" class="btn">← 수익분석으로 보내기</button>
+          <button type="button" id="btnEquityToSim" class="btn">성과 시뮬레이터로 보내기 →</button>
+        </div>
+      </div>
+      <div class="legend"><span class="lg"><i class="dot dot-actual"></i>누적 순손익 (청산 순서)</span><span class="lg" id="equityCapitalLegend" hidden><i class="dot dot-sim"></i>초기 자본 포함 자산 곡선</span></div>
+      <div id="chartEquityMain" class="chart"></div>
+      <div id="equitySummary" class="eq-summary"></div>
+    </article>
+
+    <section class="card" aria-label="수익 평가 지표">
+      <div class="eq-head card-head row">
+        <div>
+          <h2>수익 평가 지표</h2>
+          <p class="card-sub">현재 표시 중인 거래 기준 — 필터·초기 자본 반영 (전체 16개 지표는 수익분석 탭)</p>
+        </div>
+      </div>
+      <div id="equityKpiGrid" class="eq-kpi-grid"></div>
+    </section>
+    </div>
+
+    <div class="chart2-grid">
+      <article class="card">
+        <div class="card-head">
+          <h2>낙폭 지속(언더워터) 곡선</h2>
+          <p class="card-sub">직전 고점 대비 하락폭(원) — 0 아래로 깊게·길게 머물수록 회복이 오래 걸렸습니다.</p>
+        </div>
+        <div class="legend"><span class="lg"><i class="dot dot-dd"></i>고점 대비 낙폭</span></div>
+        <div id="chartEquityDd" class="chart"></div>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <h2>낙폭 · 연속 손실 요약</h2>
+          <p class="card-sub">최대 낙폭과 연속 승·패 — 수익 곡선과 함께 한 화면에서 확인합니다.</p>
+        </div>
+        <div id="equityRiskList" class="sim-summary"></div>
+      </article>
+    </div>
+  </div>
+
+  <footer class="foot">
+    모든 계산은 이 브라우저 안에서만 처리됩니다 — CSV는 외부로 전송되지 않습니다. · 주문·전송 기능 없음 · 투자 권유·추천값 없음.<br>
+    샘플 데이터는 실제 시세가 아닌 가상 예시이며, `샘플(가상 예시)` 버튼을 눌렀을 때만 사용합니다.
+  </footer>
+</main>
+
+<script src="pnl-sim-core.js"></script>
+<script>
+(function () {
+  'use strict';
+  var C = window.PnlSimCore;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  /* ── 숫자·시간 표기 ─────────────────────────────────────────── */
+  function fmtNum(v, d) {
+    if (v === null || v === undefined || !isFinite(v)) return '—';
+    var neg = v < 0;
+    var s = Math.abs(v).toFixed(d == null ? 0 : d);
+    var p = s.split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + p.join('.');
+  }
+  function fmtWon(v, d) {
+    if (v === null || v === undefined || !isFinite(v)) return '—';
+    var s = fmtNum(Math.abs(v), d == null ? 0 : d);
+    return (v > 0 ? '+' : (v < 0 ? '-' : '')) + s + '원';
+  }
+  function fmtCompactWon(v) {
+    if (v === null || v === undefined || !isFinite(v)) return '—';
+    var a = Math.abs(v), sign = v > 0 ? '+' : (v < 0 ? '-' : '');
+    if (a >= 100000000) return sign + (a / 100000000).toFixed(1) + '억';
+    if (a >= 10000) return sign + fmtNum(Math.round(a / 1000) / 10, 1) + '만';
+    return sign + fmtNum(Math.round(a));
+  }
+  function fmtPct(v, d) {
+    if (v === null || v === undefined || !isFinite(v)) return '—';
+    return fmtNum(v, d == null ? 1 : d) + '%';
+  }
+  function fmtRatio(v, d) {
+    if (v === null || v === undefined) return '—';
+    if (!isFinite(v)) return '∞';
+    return fmtNum(v, d == null ? 2 : d);
+  }
+  function fmtDur(sec) {
+    if (sec === null || sec === undefined || !isFinite(sec)) return '—';
+    if (sec < 60) return Math.round(sec) + '초';
+    if (sec < 3600) return Math.round(sec / 60) + '분';
+    return (sec / 3600).toFixed(1) + '시간';
+  }
+  function fmtDate(ms) {
+    if (ms === null || ms === undefined) return '';
+    var p = C.kstParts(ms);
+    return p.y + '-' + (p.mo < 10 ? '0' : '') + p.mo + '-' + (p.d < 10 ? '0' : '') + p.d;
+  }
+  function fmtDateTime(ms) {
+    if (ms === null || ms === undefined) return '—';
+    var p = C.kstParts(ms);
+    return fmtDate(ms) + ' ' + (p.h < 10 ? '0' : '') + p.h + ':' + (p.mi < 10 ? '0' : '') + p.mi;
+  }
+
+  /* ── 상태 ───────────────────────────────────────────────────── */
+  var state = {
+    view: 'analytics',
+    mode: 'test',
+    datasets: { test: null, live: null },   /* {name, text, parsed, isSample} */
+    oneWay: 'all',
+    rollingWindow: null,
+    sim: null,          /* simulateWithCosts 결과 */
+    wf: null,
+    mc: null,
+    sens: null,
+    stress: null
+  };
+
+  function dataset() { return state.datasets[state.mode]; }
+  function tradesAll() { var d = dataset(); return d ? d.parsed.trades : []; }
+  function filteredTrades() { return C.filterTrades(tradesAll(), { oneWay: state.oneWay }); }
+
+  function simParams() {
+    return {
+      initialCapital: C.parseNumberInput($('#sp-capital').value),
+      feeBp: C.parseNumberInput($('#sp-fee').value),
+      slipBp: C.parseNumberInput($('#sp-slip').value),
+      fundingBp: C.parseNumberInput($('#sp-funding').value)
+    };
+  }
+
+  /* ── 탭 · 모드 ──────────────────────────────────────────────── */
+  function setView(view) {
+    state.view = view;
+    $$('[data-view]').forEach(function (b) {
+      var on = b.getAttribute('data-view') === view;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $('#viewAnalytics').hidden = view !== 'analytics';
+    $('#viewSimulator').hidden = view !== 'simulator';
+    $('#viewEquity').hidden = view !== 'equity';
+    if (view === 'simulator') { updateSimGate(); renderSimAll(); }
+    else if (view === 'equity') renderEquityTab();
+    else renderAnalytics();
+  }
+
+  function setMode(mode) {
+    if (state.mode === mode) return;
+    /* 샘플 예시 입력이 남아 있으면 모드를 옮길 때 비운다(기본값처럼 남지 않게). */
+    var d = state.datasets[mode];
+    if (!(d && d.isSample) && !(state.datasets.test && state.datasets.test.isSample && state.mode === 'test')) {
+      clearSampleInputs();
+    }
+    state.mode = mode;
+    $$('[data-mode]').forEach(function (b) {
+      var on = b.getAttribute('data-mode') === mode;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    state.sim = null; state.wf = null; state.mc = null; state.sens = null; state.stress = null;
+    renderAll();
+  }
+
+  /* ── 샘플(가상 예시) 토글 ───────────────────────────────────── */
+  function clearSampleInputs() {
+    $$('.param-input[data-sample="1"]').forEach(function (el) { el.value = ''; delete el.dataset.sample; });
+    $$('.tag-sample[data-sample-tag]').forEach(function (el) { el.hidden = true; });
+  }
+
+  function applySampleInputs(on) {
+    var vals = { 'sp-capital': C.SAMPLE_VALUES.initialCapital, 'sp-fee': C.SAMPLE_VALUES.feeBp, 'sp-slip': C.SAMPLE_VALUES.slipBp, 'sp-funding': C.SAMPLE_VALUES.fundingBp };
+    var tags = { 'sp-capital': 'sampleTagCapital', 'sp-fee': 'sampleTagFee', 'sp-slip': 'sampleTagSlip', 'sp-funding': 'sampleTagFunding' };
+    Object.keys(vals).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (on) { el.value = String(vals[id]); el.dataset.sample = '1'; $('#' + tags[id]).hidden = false; }
+      else if (el.dataset.sample === '1') { el.value = ''; delete el.dataset.sample; $('#' + tags[id]).hidden = true; }
+    });
+  }
+
+  function toggleSample() {
+    var d = dataset();
+    if (d && d.isSample) {
+      state.datasets[state.mode] = null;
+      clearSampleInputs();
+      state.sim = null; state.wf = null; state.mc = null; state.sens = null; state.stress = null;
+      renderAll();
+      return;
+    }
+    if (state.mode !== 'test') setMode('test');
+    var csv = C.buildSampleCsv();
+    var parsed = C.parseTrades(csv);
+    state.datasets[state.mode] = { name: '샘플(가상 예시)', text: csv, parsed: parsed, isSample: true };
+    applySampleInputs(true);
+    state.sim = null; state.wf = null; state.mc = null; state.sens = null; state.stress = null;
+    renderAll();
+  }
+
+  /* ── 파일 불러오기 ──────────────────────────────────────────── */
+  function loadCsvText(name, text, isSample) {
+    var parsed = C.parseTrades(text);
+    state.datasets[state.mode] = { name: name || 'CSV', text: text, parsed: parsed, isSample: !!isSample };
+    if (!isSample) clearSampleInputs();
+    state.sim = null; state.wf = null; state.mc = null; state.sens = null; state.stress = null;
+    renderAll();
+  }
+
+  function readFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () { loadCsvText(file.name, String(reader.result || ''), false); };
+    reader.onerror = function () { setDataMetaError('파일을 읽지 못했습니다.'); };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function setDataMetaError(msg) {
+    var el = $('#dataMeta');
+    el.innerHTML = '<span class="err">' + esc(msg) + '</span>';
+  }
+
+  function downloadText(filename, text, mime) {
+    try {
+      var blob = new Blob([text], { type: (mime || 'text/csv') + ';charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = filename; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 400);
+    } catch (e) { setDataMetaError('다운로드를 시작하지 못했습니다.'); }
+  }
+
+  /* ── 배지 · 메타 ────────────────────────────────────────────── */
+  function renderBadges() {
+    var d = dataset();
+    var sb = $('#sampleBadge'), fb = $('#fileBadge');
+    if (!d) { sb.hidden = true; fb.hidden = true; $('#btnSample').setAttribute('aria-pressed', 'false'); $('#btnSample').classList.remove('btn-primary'); return; }
+    if (d.isSample) {
+      sb.hidden = false; sb.textContent = '샘플(가상 예시)';
+      fb.hidden = true;
+      $('#btnSample').setAttribute('aria-pressed', 'true'); $('#btnSample').classList.add('btn-primary');
+    } else {
+      sb.hidden = true;
+      fb.hidden = false; fb.textContent = '📄 ' + d.name;
+      $('#btnSample').setAttribute('aria-pressed', 'false'); $('#btnSample').classList.remove('btn-primary');
+    }
+  }
+
+  function renderMeta() {
+    var d = dataset();
+    var el = $('#dataMeta');
+    if (!d) {
+      el.innerHTML = '<span>데이터 없음 — CSV를 올리거나 <b>샘플(가상 예시)</b> 버튼을 누르면 화면이 채워집니다.</span>';
+      return;
+    }
+    var p = d.parsed;
+    var parts = [];
+    parts.push('<span>' + (d.isSample ? '<i class="dot-sample"></i>샘플(가상 예시) — 실제 시세 아님' : '<i class="dot-ok"></i>' + esc(d.name)) + '</span>');
+    parts.push('<span>전체 행 <b>' + p.rowsTotal + '</b></span>');
+    parts.push('<span>거래 <b>' + p.trades.length + '</b>건</span>');
+    if (p.skipped) parts.push('<span class="err">건너뜀 ' + p.skipped + '행</span>');
+    if (p.warnings && p.warnings.length) parts.push('<span>경고 ' + p.warnings.length + '건</span>');
+    var a = C.computeAnalytics(filteredTrades(), { initialCapital: simParams().initialCapital });
+    if (a.firstTs !== null && a.lastTs !== null) parts.push('<span>' + fmtDate(a.firstTs) + ' ~ ' + fmtDate(a.lastTs) + '</span>');
+    el.innerHTML = parts.join('');
+  }
+
+  /* ── 차트 도우미 (순수 SVG) ─────────────────────────────────── */
+  function emptyBox(msg) { return '<div class="empty-chart">' + esc(msg) + '</div>'; }
+  function svgWrap(w, h, label, inner) {
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" class="chart-svg" role="img" aria-label="' + esc(label) + '">' + inner + '</svg>';
+  }
+  function yGrid(x0, x1, y, ticks, fmt) {
+    var out = '';
+    for (var i = 0; i < ticks.length; i++) {
+      out += '<line x1="' + x0 + '" y1="' + y(ticks[i]) + '" x2="' + x1 + '" y2="' + y(ticks[i]) + '" stroke="var(--line)" stroke-width="1"/>' +
+        '<text x="' + (x0 - 6) + '" y="' + (y(ticks[i]) + 4) + '" text-anchor="end" font-size="10.5" fill="var(--faint)">' + esc(fmt(ticks[i])) + '</text>';
+    }
+    return out;
+  }
+  function niceTicks(min, max, n) {
+    if (min === max) { min -= 1; max += 1; }
+    var out = [];
+    for (var i = 0; i <= n; i++) out.push(min + (max - min) * i / n);
+    return out;
+  }
+
+  function lineChart(opts) {
+    var w = opts.w || 800, h = opts.h || 250;
+    var padL = opts.padL || 58, padR = 14, padT = 12, padB = 24;
+    var vals = opts.values || [];
+    if (vals.length < 1) return emptyBox(opts.empty || '표시할 데이터가 없습니다.');
+    var all = vals.slice();
+    if (opts.includeZero) all.push(0);
+    var min = Math.min.apply(null, all), max = Math.max.apply(null, all);
+    if (min === max) { min -= 1; max += 1; }
+    var span = max - min; min -= span * 0.05; max += span * 0.05;
+    var y = function (v) { return padT + (max - v) / (max - min) * (h - padT - padB); };
+    var x = function (i) { return vals.length === 1 ? (padL + (w - padL - padR) / 2) : padL + (w - padL - padR) * i / (vals.length - 1); };
+    var inner = '';
+    inner += yGrid(padL, w - padR, y, niceTicks(min, max, 4), opts.yfmt || function (v) { return fmtNum(v, 0); });
+    if (min < 0 && max > 0) inner += '<line x1="' + padL + '" y1="' + y(0) + '" x2="' + (w - padR) + '" y2="' + y(0) + '" stroke="var(--faint)" stroke-dasharray="4 3" stroke-width="1"/>';
+    var pts = vals.map(function (v, i) { return x(i).toFixed(1) + ',' + y(v).toFixed(1); });
+    if (opts.area) {
+      inner += '<polygon points="' + padL + ',' + y(Math.max(min, 0)) + ' ' + pts.join(' ') + ' ' + x(vals.length - 1).toFixed(1) + ',' + y(Math.max(min, 0)) + '" fill="' + (opts.color || 'var(--accent)') + '" fill-opacity="0.10"/>';
+    }
+    inner += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + (opts.color || 'var(--accent)') + '" stroke-width="2" stroke-linejoin="round"/>';
+    if (vals.length <= 60) {
+      for (var i = 0; i < vals.length; i++) {
+        inner += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(vals[i]).toFixed(1) + '" r="2.2" fill="' + (opts.color || 'var(--accent)') + '"><title>' + esc((opts.tipPrefix || '') + fmtNum(vals[i], 0)) + '</title></circle>';
+      }
+    }
+    if (opts.labels && opts.labels.length) {
+      inner += '<text x="' + padL + '" y="' + (h - 6) + '" font-size="10.5" fill="var(--faint)">' + esc(opts.labels[0]) + '</text>';
+      inner += '<text x="' + (w - padR) + '" y="' + (h - 6) + '" text-anchor="end" font-size="10.5" fill="var(--faint)">' + esc(opts.labels[opts.labels.length - 1]) + '</text>';
+    }
+    return svgWrap(w, h, opts.label || 'chart', inner);
+  }
+
+  /* ── 수익분석 렌더 ──────────────────────────────────────────── */
+  function kpiCard(label, value, sub, cls) {
+    return '<div class="kpi ' + (cls || '') + '"><div class="k-label">' + esc(label) + '</div><div class="k-value num">' + esc(value) + '</div><div class="k-sub">' + esc(sub || '') + '</div></div>';
+  }
+
+  function renderKpis(a) {
+    var box = $('#kpiGrid');
+    if (!a || !a.count) {
+      var labels = ['순손익', '승률', 'Profit Factor', '기대값', '손익비', '샤프', '소르티노', '칼마', '회복계수', '최대 낙폭', '최대 연속 승', '최대 연속 패', '평균 보유', '총 비용', '원웨이 실패', '총손익(차감 전)'];
+      box.innerHTML = labels.map(function (l) { return kpiCard(l, '—', 'CSV 또는 샘플을 불러오면 표시'); }).join('');
+      return;
+    }
+    var clsNet = a.netPnl > 0 ? 'pos' : (a.netPnl < 0 ? 'neg' : '');
+    var cards = [];
+    cards.push(kpiCard('순손익', fmtWon(a.netPnl), '거래 ' + a.count + '건', clsNet));
+    cards.push(kpiCard('승률', fmtPct(a.winRate === null ? null : a.winRate * 100), '이익 ' + a.wins + ' · 손실 ' + a.losses));
+    cards.push(kpiCard('Profit Factor', fmtRatio(a.profitFactor), '총이익 ÷ |총손실|'));
+    cards.push(kpiCard('기대값 (건당)', fmtWon(a.expectancy), '거래 1건 평균 순손익'));
+    cards.push(kpiCard('손익비 (Payoff)', fmtRatio(a.payoffRatio), '평균 이익 ÷ |평균 손실|'));
+    cards.push(kpiCard('샤프', fmtRatio(a.sharpe), a.sharpeBasis === 'daily_annualized' ? '일간 수익률 × √252' : '거래당 평균 ÷ 표준편차'));
+    cards.push(kpiCard('소르티노', fmtRatio(a.sortino), '하방 편차 기준'));
+    cards.push(kpiCard('칼마', fmtRatio(a.calmar), '연환산 수익률 ÷ 최대 낙폭% · 초기 자본 필요'));
+    cards.push(kpiCard('회복계수', fmtRatio(a.recoveryFactor), '순손익 ÷ 최대 낙폭'));
+    cards.push(kpiCard('최대 낙폭', fmtWon(-Math.abs(a.maxDrawdown)), (a.maxDrawdownPct === null ? '초기 자본 입력 시 % 표시' : fmtPct(a.maxDrawdownPct) + ' (초기 자본 대비)'), 'neg'));
+    cards.push(kpiCard('최대 연속 승', a.maxConsecWins + '회', '연속 이익 거래'));
+    cards.push(kpiCard('최대 연속 패', a.maxConsecLosses + '회', '연속 손실 거래'));
+    cards.push(kpiCard('평균 보유', fmtDur(a.avgHoldSec), '진입~청산 (기록 있는 거래)'));
+    cards.push(kpiCard('총 비용', fmtWon(-Math.abs(a.totalCost)), '수수료+슬리피지+펀딩비'));
+    cards.push(kpiCard('원웨이 실패', a.oneWayFailCount + '건', '순손익 ' + fmtWon(a.oneWayFailPnl), a.oneWayFailCount ? 'neg' : ''));
+    cards.push(kpiCard('총손익 (차감 전)', fmtWon(a.grossPnl), '비용 전 기록값', a.grossPnl >= 0 ? 'pos' : 'neg'));
+    box.innerHTML = cards.join('');
+  }
+
+  function renderEquity(a) {
+    var el = $('#chartEquity');
+    if (!a || !a.count) { el.innerHTML = emptyBox('CSV 또는 샘플을 불러오면 누적 손익 곡선이 그려집니다.'); return; }
+    var vals = a.equityCurve.map(function (e) { return e.equity - (a.initialCapital || 0); });
+    var first = a.firstTs, last = a.lastTs;
+    el.innerHTML = lineChart({
+      values: vals, label: '누적 손익 곡선', includeZero: true, area: true, color: a.netPnl >= 0 ? 'var(--accent)' : 'var(--danger)',
+      yfmt: function (v) { return fmtCompactWon(v); }, tipPrefix: '누적 ',
+      labels: first !== null && last !== null ? [fmtDate(first), fmtDate(last)] : null
+    });
+  }
+
+  function renderUnderwater(a) {
+    var el = $('#chartUnderwater');
+    if (!a || !a.count) { el.innerHTML = emptyBox('CSV 또는 샘플을 불러오면 낙폭 지속 곡선이 그려집니다.'); return; }
+    var vals = a.equityCurve.map(function (e) { return -e.dd; });
+    if (Math.min.apply(null, vals) === 0) { el.innerHTML = emptyBox('낙폭 구간이 없습니다 (고점 대비 하락 없음).'); return; }
+    var first = a.firstTs, last = a.lastTs;
+    el.innerHTML = lineChart({
+      values: vals, label: '언더워터 낙폭 곡선', color: 'var(--danger)', area: true, yfmt: function (v) { return fmtCompactWon(v); }, tipPrefix: '낙폭 ',
+      labels: first !== null && last !== null ? [fmtDate(first), fmtDate(last)] : null
+    });
+  }
+
+  function renderMaeMfe(a) {
+    var el = $('#chartMaeMfe');
+    if (!a || !a.count) { el.innerHTML = emptyBox('MAE·MFE 열이 있는 CSV를 불러오면 산점도가 그려집니다.'); return; }
+    var pts = a.maeMfe;
+    if (!pts.length) { el.innerHTML = emptyBox('이 CSV에는 mae / mfe 값이 없습니다.'); return; }
+    var w = 520, h = 260, padL = 52, padR = 14, padT = 12, padB = 30;
+    var xs = pts.map(function (p) { return p.mae; }), ys = pts.map(function (p) { return p.mfe; });
+    var minX = Math.min.apply(null, xs.concat([0])), maxX = Math.max.apply(null, xs.concat([0]));
+    var minY = Math.min.apply(null, ys.concat([0])), maxY = Math.max.apply(null, ys.concat([0]));
+    if (minX === maxX) { minX -= 1; maxX += 1; }
+    if (minY === maxY) { minY -= 1; maxY += 1; }
+    var px = function (v) { return padL + (v - minX) / (maxX - minX) * (w - padL - padR); };
+    var py = function (v) { return padT + (maxY - v) / (maxY - minY) * (h - padT - padB); };
+    var inner = yGrid(padL, w - padR, py, niceTicks(minY, maxY, 4), function (v) { return fmtCompactWon(v); });
+    inner += '<line x1="' + px(0) + '" y1="' + padT + '" x2="' + px(0) + '" y2="' + (h - padB) + '" stroke="var(--faint)" stroke-dasharray="4 3"/>';
+    inner += '<line x1="' + padL + '" y1="' + py(0) + '" x2="' + (w - padR) + '" y2="' + py(0) + '" stroke="var(--faint)" stroke-dasharray="4 3"/>';
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      inner += '<circle cx="' + px(p.mae).toFixed(1) + '" cy="' + py(p.mfe).toFixed(1) + '" r="4" fill="' + (p.win ? 'var(--accent)' : 'var(--danger)') + '" fill-opacity="0.75">' +
+        '<title>' + esc(p.symbol + ' · MAE ' + fmtNum(p.mae, 0) + ' · MFE ' + fmtNum(p.mfe, 0) + ' · 순손익 ' + fmtNum(p.netPnl, 0)) + '</title></circle>';
+    }
+    inner += '<text x="' + (w - padR) + '" y="' + (h - 6) + '" text-anchor="end" font-size="10.5" fill="var(--faint)">MAE (최대 역행) →</text>';
+    inner += '<text x="' + padL + '" y="' + (padT + 10) + '" font-size="10.5" fill="var(--faint)">↑ MFE (최대 유리)</text>';
+    el.innerHTML = svgWrap(w, h, 'MAE MFE 산점도', inner);
+  }
+
+  function renderHist(a) {
+    var el = $('#chartHist');
+    if (!a || !a.count) { el.innerHTML = emptyBox('CSV 또는 샘플을 불러오면 수익 분포가 그려집니다.'); return; }
+    var bins = a.histogram;
+    if (!bins.length) { el.innerHTML = emptyBox('분포를 그릴 거래가 없습니다.'); return; }
+    var w = 420, h = 260, padL = 46, padR = 12, padT = 12, padB = 28;
+    var maxC = Math.max.apply(null, bins.map(function (b) { return b.count; })) || 1;
+    var bw = (w - padL - padR) / bins.length;
+    var inner = '';
+    for (var i = 0; i <= 3; i++) {
+      var gy = padT + (h - padT - padB) * i / 3;
+      inner += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (w - padR) + '" y2="' + gy + '" stroke="var(--line)"/>';
+      inner += '<text x="' + (padL - 6) + '" y="' + (gy + 4) + '" text-anchor="end" font-size="10.5" fill="var(--faint)">' + Math.round(maxC * (1 - i / 3)) + '</text>';
+    }
+    for (var k = 0; k < bins.length; k++) {
+      var b = bins[k];
+      var bh = b.count / maxC * (h - padT - padB);
+      var x = padL + k * bw + 1;
+      var col = (b.lo + b.hi) / 2 >= 0 ? 'var(--accent)' : 'var(--danger)';
+      inner += '<rect x="' + x.toFixed(1) + '" y="' + (h - padB - bh).toFixed(1) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2" fill="' + col + '" fill-opacity="0.85"><title>' + esc(fmtNum(b.lo, 0) + ' ~ ' + fmtNum(b.hi, 0) + ' · ' + b.count + '건') + '</title></rect>';
+    }
+    inner += '<text x="' + padL + '" y="' + (h - 6) + '" font-size="10.5" fill="var(--faint)">' + esc(fmtCompactWon(bins[0].lo)) + '</text>';
+    inner += '<text x="' + (w - padR) + '" y="' + (h - 6) + '" text-anchor="end" font-size="10.5" fill="var(--faint)">' + esc(fmtCompactWon(bins[bins.length - 1].hi)) + '</text>';
+    el.innerHTML = svgWrap(w, h, '수익 분포 히스토그램', inner);
+  }
+
+  function heatStyle(pnl, maxAbs) {
+    if (!pnl) return 'background:var(--surface-2);color:var(--faint)';
+    var t = Math.min(1, Math.abs(pnl) / (maxAbs || 1));
+    var pct = Math.round((0.14 + 0.72 * t) * 100);
+    var dark = t > 0.5;
+    return 'background:color-mix(in srgb, var(' + (pnl > 0 ? '--accent)' : '--danger)') + ' ' + pct + '%, transparent);color:' + (dark ? 'var(--accent-ink)' : 'var(--text)');
+  }
+
+  function renderHeat(a) {
+    var elH = $('#heatHour'), elD = $('#heatDow'), elS = $('#heatSession');
+    if (!a || !a.count) {
+      elH.innerHTML = emptyBox('시간대별 손익 히트맵 — 진입 시각(KST)이 있는 CSV가 필요합니다.');
+      elD.innerHTML = ''; elS.innerHTML = '';
+      return;
+    }
+    var hm = a.heatmap;
+    var maxAbs = 0;
+    hm.hour.forEach(function (h) { if (Math.abs(h.pnl) > maxAbs) maxAbs = Math.abs(h.pnl); });
+    hm.dow.forEach(function (d) { if (Math.abs(d.pnl) > maxAbs) maxAbs = Math.abs(d.pnl); });
+    hm.session.forEach(function (s) { if (Math.abs(s.pnl) > maxAbs) maxAbs = Math.abs(s.pnl); });
+
+    var htmlH = '<div class="heat-title">시간대별 (KST 진입 시각 · 24시간)</div><div class="scroll-x"><div class="hm-grid hm-24">';
+    hm.hour.forEach(function (h) {
+      htmlH += '<div class="hm-cell" style="' + heatStyle(h.pnl, maxAbs) + '" title="' + h.hour + '시 · 순손익 ' + esc(fmtNum(h.pnl, 0)) + '원 · ' + h.count + '건 · 승률 ' + (h.count ? Math.round(h.winRate * 100) + '%' : '—') + '">' +
+        '<b>' + (h.hour < 10 ? '0' : '') + h.hour + '</b>' +
+        '<span class="hm-pnl">' + (h.count ? esc(fmtCompactWon(h.pnl)) : '·') + '</span>' +
+        '<small>' + (h.count ? h.count + '건' : '') + '</small></div>';
+    });
+    htmlH += '</div></div>';
+    elH.innerHTML = htmlH;
+
+    var htmlD = '<div class="heat-title">요일별 (KST · 월~일)</div><div class="hm-grid hm-7">';
+    hm.dow.forEach(function (d) {
+      htmlD += '<div class="hm-cell" style="' + heatStyle(d.pnl, maxAbs) + '" title="' + d.label + '요일 · 순손익 ' + esc(fmtNum(d.pnl, 0)) + '원 · ' + d.count + '건">' +
+        '<b>' + d.label + '</b><span class="hm-pnl">' + (d.count ? esc(fmtCompactWon(d.pnl)) : '·') + '</span><small>' + (d.count ? d.count + '건' : '') + '</small></div>';
+    });
+    htmlD += '</div>';
+    elD.innerHTML = htmlD;
+
+    var htmlS = '<div class="heat-title">세션별 (KST 시각 기준)</div><div class="hm-session">';
+    var maxS = 1;
+    hm.session.forEach(function (s) { if (Math.abs(s.pnl) > maxS) maxS = Math.abs(s.pnl); });
+    hm.session.forEach(function (s) {
+      var pctBar = Math.abs(s.pnl) / maxS * 50;
+      var left = s.pnl >= 0 ? 50 : 50 - pctBar;
+      htmlS += '<div class="hm-srow"><b>' + esc(s.short) + ' <small style="color:var(--faint);font-weight:600">' + esc(s.label.split(' ')[1] || '') + '</small></b>' +
+        '<div class="hm-strack"><div class="hm-sbar" style="margin-left:' + left.toFixed(1) + '%;width:' + pctBar.toFixed(1) + '%;background:' + (s.pnl >= 0 ? 'var(--accent)' : 'var(--danger)') + '"></div></div>' +
+        '<div class="hm-snumbers"><b>' + esc(fmtCompactWon(s.pnl)) + '</b><span>' + s.count + '건 · 승률 ' + (s.count ? Math.round(s.winRate * 100) + '%' : '—') + '</span></div></div>';
+    });
+    htmlS += '</div>';
+    elS.innerHTML = htmlS;
+  }
+
+  function renderRolling(a) {
+    var winEl = $('#chartRollWin'), shEl = $('#chartRollSharpe');
+    if (!a || !a.count) { winEl.innerHTML = emptyBox('롤링 승률 — CSV를 불러오면 표시됩니다.'); shEl.innerHTML = emptyBox('롤링 샤프 — CSV를 불러오면 표시됩니다.'); return; }
+    if (!state.rollingWindow) {
+      winEl.innerHTML = emptyBox('롤링 표시 창(10·20·30·50거래)을 선택하면 그려집니다.');
+      shEl.innerHTML = emptyBox('롤링 표시 창을 선택하면 그려집니다.');
+      return;
+    }
+    if (!a.rolling.length) { var m = '거래 수(' + a.count + ')가 표시 창보다 적어 롤링 표시를 그릴 수 없습니다.'; winEl.innerHTML = emptyBox(m); shEl.innerHTML = emptyBox(m); return; }
+    winEl.innerHTML = lineChart({
+      values: a.rolling.map(function (r) { return r.winRate * 100; }), w: 520, h: 200, color: 'var(--info)', area: true,
+      yfmt: function (v) { return fmtNum(v, 0) + '%'; }, label: '롤링 승률', tipPrefix: '승률 '
+    });
+    shEl.innerHTML = lineChart({
+      values: a.rolling.map(function (r) { return r.sharpe === null ? 0 : r.sharpe; }), w: 520, h: 200, color: 'var(--info)', includeZero: true,
+      yfmt: function (v) { return fmtNum(v, 2); }, label: '롤링 샤프', tipPrefix: '샤프 '
+    });
+  }
+
+  function renderCosts(a) {
+    var el = $('#costBreakdown');
+    if (!a || !a.count) { el.innerHTML = emptyBox('CSV 또는 샘플을 불러오면 비용 3중 분해가 표시됩니다.'); return; }
+    var rows = [
+      { k: '수수료', v: a.commission, c: 'var(--accent)' },
+      { k: '슬리피지', v: a.slippage, c: 'var(--info)' },
+      { k: '펀딩비', v: a.funding, c: 'var(--warn)' }
+    ];
+    var maxV = Math.max.apply(null, rows.map(function (r) { return Math.abs(r.v); })) || 1;
+    var tot = a.totalCost || 0;
+    var html = '';
+    rows.forEach(function (r) {
+      var wPct = Math.min(100, Math.abs(r.v) / maxV * 100);
+      html += '<div class="cost-row"><b>' + r.k + '</b><div class="cost-track"><div class="cost-fill" style="width:' + wPct.toFixed(1) + '%;background:' + r.c + '"></div></div>' +
+        '<div class="num" style="text-align:right">' + esc(fmtWon(-Math.abs(r.v))) + '<small style="color:var(--faint)"> · ' + (tot > 0 ? Math.round(Math.abs(r.v) / tot * 100) + '%' : '—') + '</small></div></div>';
+    });
+    html += '<div class="cost-sum"><span>총손익(차감 전) <b>' + esc(fmtWon(a.grossPnl)) + '</b></span><span>− 총 비용 <b>' + esc(fmtWon(-Math.abs(tot))) + '</b></span><span>= 순손익 <b>' + esc(fmtWon(a.netPnl)) + '</b></span>' +
+      '<span>원웨이 실패 <b>' + a.oneWayFailCount + '건</b> (' + esc(fmtWon(a.oneWayFailPnl)) + ')</span></div>';
+    if (!tot) html += '<p class="card-sub" style="margin-top:8px">비용 기록값이 모두 0입니다 — CSV의 수수료·슬리피지·펀딩비 열을 확인하세요.</p>';
+    el.innerHTML = html;
+  }
+
+  function renderTable(a) {
+    var list = filteredTrades();
+    var head = '<tr><th>#</th><th>종목</th><th>방향</th><th>진입 (KST)</th><th>청산 (KST)</th><th class="num">수량</th><th class="num">순손익</th><th class="num">수수료</th><th class="num">슬리피지</th><th class="num">펀딩비</th><th class="num">MAE</th><th class="num">MFE</th><th>원웨이</th><th>메모</th></tr>';
+    $('#detailTable thead').innerHTML = head;
+    var body = '';
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      var cls = t.netPnl > 0 ? 'win' : (t.netPnl < 0 ? 'loss' : '');
+      body += '<tr class="' + cls + '"><td>' + (i + 1) + '</td><td>' + esc(t.symbol) + '</td><td>' + esc(t.side || '—') + '</td><td>' + esc(fmtDateTime(t.entryTs)) + '</td><td>' + esc(fmtDateTime(t.exitTs)) + '</td>' +
+        '<td class="num">' + (t.qty === null ? '—' : fmtNum(t.qty, 0)) + '</td><td class="num net">' + esc(fmtWon(t.netPnl, 0)) + '</td>' +
+        '<td class="num">' + (t.commission === null ? '—' : fmtNum(t.commission, 0)) + '</td><td class="num">' + (t.slippage === null ? '—' : fmtNum(t.slippage, 0)) + '</td><td class="num">' + (t.funding === null ? '—' : fmtNum(t.funding, 0)) + '</td>' +
+        '<td class="num">' + (t.mae === null ? '—' : fmtNum(t.mae, 0)) + '</td><td class="num">' + (t.mfe === null ? '—' : fmtNum(t.mfe, 0)) + '</td>' +
+        '<td>' + (t.oneWayFail ? '<span class="flag-fail">원웨이 실패</span>' : '—') + '</td><td>' + esc(t.note || '') + '</td></tr>';
+    }
+    if (!list.length) body = '<tr><td colspan="14" style="text-align:center;color:var(--faint)">표시할 거래가 없습니다.</td></tr>';
+    $('#detailTable tbody').innerHTML = body;
+    $('#detailCount').textContent = '표시 ' + list.length + ' / 전체 ' + tradesAll().length + '건';
+    $('#detailTitle').textContent = state.oneWay === 'only' ? '(원웨이 실패만)' : (state.oneWay === 'exclude' ? '(원웨이 실패 제외)' : '');
+  }
+
+  function renderAnalytics() {
+    var list = filteredTrades();
+    var capital = simParams().initialCapital;
+    var a = C.computeAnalytics(list, { initialCapital: capital, rollingWindow: state.rollingWindow });
+    renderKpis(a); renderEquity(a); renderUnderwater(a); renderMaeMfe(a); renderHist(a); renderHeat(a); renderRolling(a); renderCosts(a); renderTable(a);
+    /* 필터 칩 상태 */
+    $$('#filterOneWay .chip').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-ow') === state.oneWay); });
+  }
+
+  /* ── 누적수익곡선 · 평가지표 (전용 탭) ─────────────────────────── */
+  var EQUITY_KPI_LABELS = ['순손익', '총 수익률', '최대 낙폭 (MDD)', '승률', '손익비 (Payoff)', 'Profit Factor',
+    '샤프', '소르티노', '칼마', '기대값 (건당)', '회복계수', '최대 연속 승 / 패'];
+
+  function renderEquityTab(a) {
+    var list = filteredTrades();
+    var capital = simParams().initialCapital;
+    a = a || C.computeAnalytics(list, { initialCapital: capital, rollingWindow: state.rollingWindow });
+    var kpiEl = $('#equityKpiGrid');
+    var chartEl = $('#chartEquityMain');
+    var ddEl = $('#chartEquityDd');
+    var riskEl = $('#equityRiskList');
+    var capLegend = $('#equityCapitalLegend');
+    if (!a || !a.count) {
+      chartEl.innerHTML = emptyBox('CSV 또는 샘플을 불러오면 누적 수익곡선과 평가 지표가 함께 표시됩니다.');
+      $('#equitySummary').innerHTML = '';
+      ddEl.innerHTML = emptyBox('CSV 또는 샘플을 불러오면 낙폭 지속 곡선이 그려집니다.');
+      riskEl.innerHTML = '';
+      capLegend.hidden = true;
+      kpiEl.innerHTML = EQUITY_KPI_LABELS.map(function (l) { return kpiCard(l, '—', 'CSV 또는 샘플을 불러오면 표시'); }).join('');
+      return;
+    }
+    var hasCap = capital !== null && capital > 0;
+    var curveVals = a.equityCurve.map(function (e) { return e.equity; });
+    var vals = hasCap ? [capital].concat(curveVals) : [0].concat(curveVals);
+    var first = a.firstTs, last = a.lastTs;
+    var fmtEq = function (v) { return hasCap ? (fmtNum(v, 0) + '원') : fmtWon(v); };
+    chartEl.innerHTML = lineChart({
+      values: vals, label: '누적 수익곡선', includeZero: !hasCap, area: true,
+      color: a.netPnl >= 0 ? 'var(--accent)' : 'var(--danger)', w: 800, h: 230,
+      yfmt: function (v) { return fmtCompactWon(v); },
+      tipPrefix: hasCap ? '자산 ' : '누적 ',
+      labels: first !== null && last !== null ? [fmtDate(first), fmtDate(last)] : null
+    });
+    capLegend.hidden = !hasCap;
+
+    var peak = Math.max.apply(null, vals), low = Math.min.apply(null, vals);
+    var endEq = vals[vals.length - 1];
+    var clsNet = a.netPnl > 0 ? 'pos' : (a.netPnl < 0 ? 'neg' : '');
+    var bits = [];
+    if (hasCap) {
+      bits.push('<span>초기 자본 <b>' + esc(fmtNum(capital, 0) + '원') + '</b></span>');
+      bits.push('<span>평가 자산 <b class="' + clsNet + '">' + esc(fmtNum(endEq, 0) + '원') + '</b></span>');
+      bits.push('<span>총 수익률 <b class="' + clsNet + '">' + esc(fmtPct(a.totalReturnPct)) + '</b></span>');
+    } else {
+      bits.push('<span>누적 순손익 <b class="' + clsNet + '">' + esc(fmtWon(a.netPnl)) + '</b></span>');
+      bits.push('<span>초기 자본을 입력하면 자산 곡선·총 수익률·% 낙폭이 표시됩니다.</span>');
+    }
+    bits.push('<span>최고 <b>' + esc(fmtEq(peak)) + '</b> · 최저 <b>' + esc(fmtEq(low)) + '</b></span>');
+    bits.push('<span>최대 낙폭 <b class="neg">' + esc(fmtWon(-Math.abs(a.maxDrawdown))) + '</b>' + (a.maxDrawdownPct === null ? '' : ' (' + esc(fmtPct(a.maxDrawdownPct)) + ')') + '</span>');
+    bits.push('<span>거래 <b>' + a.count + '건</b>' + (first !== null ? ' · ' + esc(fmtDate(first)) + ' ~ ' + esc(fmtDate(last)) : '') + '</span>');
+    $('#equitySummary').innerHTML = bits.join('');
+
+    var retCls = a.totalReturnPct === null ? '' : (a.totalReturnPct > 0 ? 'pos' : (a.totalReturnPct < 0 ? 'neg' : ''));
+    var cards = [];
+    cards.push(kpiCard('순손익', fmtWon(a.netPnl), '거래 ' + a.count + '건 · 총손익 ' + fmtWon(a.grossPnl), clsNet));
+    cards.push(kpiCard('총 수익률', a.totalReturnPct === null ? '—' : fmtPct(a.totalReturnPct), a.totalReturnPct === null ? '초기 자본 입력 시 표시' : '초기 자본 대비', retCls));
+    cards.push(kpiCard('최대 낙폭 (MDD)', fmtWon(-Math.abs(a.maxDrawdown)), a.maxDrawdownPct === null ? '초기 자본 입력 시 % 표시' : fmtPct(a.maxDrawdownPct) + ' (초기 자본 대비)', 'neg'));
+    cards.push(kpiCard('승률', fmtPct(a.winRate === null ? null : a.winRate * 100), '이익 ' + a.wins + ' · 손실 ' + a.losses));
+    cards.push(kpiCard('손익비 (Payoff)', fmtRatio(a.payoffRatio), '평균 이익 ÷ |평균 손실|'));
+    cards.push(kpiCard('Profit Factor', fmtRatio(a.profitFactor), '총이익 ÷ |총손실|'));
+    cards.push(kpiCard('샤프', fmtRatio(a.sharpe), a.sharpeBasis === 'daily_annualized' ? '일간 수익률 × √252' : '거래당 평균 ÷ 표준편차'));
+    cards.push(kpiCard('소르티노', fmtRatio(a.sortino), '하방 편차 기준'));
+    cards.push(kpiCard('칼마', fmtRatio(a.calmar), '연환산 수익률 ÷ 최대 낙폭% · 초기 자본 필요'));
+    cards.push(kpiCard('기대값 (건당)', fmtWon(a.expectancy), '거래 1건 평균 순손익'));
+    cards.push(kpiCard('회복계수', fmtRatio(a.recoveryFactor), '순손익 ÷ 최대 낙폭'));
+    cards.push(kpiCard('최대 연속 승 / 패', a.maxConsecWins + ' / ' + a.maxConsecLosses + '회', '연속 이익 / 연속 손실'));
+    kpiEl.innerHTML = cards.join('');
+
+    var ddVals = a.equityCurve.map(function (e) { return -e.dd; });
+    if (Math.min.apply(null, ddVals) === 0) {
+      ddEl.innerHTML = emptyBox('낙폭 구간이 없습니다 (고점 대비 하락 없음).');
+    } else {
+      ddEl.innerHTML = lineChart({
+        values: ddVals, label: '낙폭 지속 곡선', color: 'var(--danger)', area: true, w: 520, h: 210,
+        yfmt: function (v) { return fmtCompactWon(v); }, tipPrefix: '낙폭 ',
+        labels: first !== null && last !== null ? [fmtDate(first), fmtDate(last)] : null
+      });
+    }
+    function box(l, v, sub) { return '<div class="ss-box"><div class="l">' + esc(l) + '</div><div class="v">' + esc(v) + '</div><div class="k-sub">' + esc(sub || '') + '</div></div>'; }
+    riskEl.innerHTML = box('최대 낙폭 (MDD)', fmtWon(-Math.abs(a.maxDrawdown)), a.maxDrawdownPct === null ? '초기 자본 입력 시 % 표시' : fmtPct(a.maxDrawdownPct) + ' (초기 자본 대비)') +
+      box('최대 연속 손실', a.maxConsecLosses + '회', '최대 연속 승 ' + a.maxConsecWins + '회') +
+      box('회복계수', fmtRatio(a.recoveryFactor), '순손익 ÷ 최대 낙폭') +
+      box('기대값 (건당)', fmtWon(a.expectancy), '거래 1건 평균 순손익');
+  }
+
+  /* ── 시뮬레이터 렌더 ────────────────────────────────────────── */
+  function updateSimGate() {
+    var p = simParams();
+    var hasData = tradesAll().length > 0;
+    var missing = [];
+    if (C.isBlank(p.feeBp) || p.feeBp < 0) missing.push('수수료');
+    if (C.isBlank(p.slipBp) || p.slipBp < 0) missing.push('슬리피지');
+    if (C.isBlank(p.fundingBp) || p.fundingBp < 0) missing.push('펀딩비');
+    if (C.isBlank(p.initialCapital) || p.initialCapital <= 0) missing.push('초기 자본');
+    var msg = $('#simGateMsg');
+    var ready = hasData && !missing.length;
+    $('#btnRunSim').disabled = !ready;
+    $('#mcRun').disabled = !ready;
+    ['stFee', 'stSlip', 'stFund'].forEach(function (id) { document.getElementById(id).disabled = !ready; });
+    msg.classList.toggle('ok', ready);
+    if (!hasData) msg.textContent = '데이터 없음 — CSV를 올리거나 샘플(가상 예시)을 누르세요.';
+    else if (missing.length) msg.textContent = '직접 입력 필요: ' + missing.join(' · ') + ' (추천값 없음)';
+    else msg.textContent = '입력 완료 — 모의 실행이 열렸습니다.';
+  }
+
+  function clearSimOutputs() {
+    $('#chartOverlay').innerHTML = emptyBox('파라미터를 직접 입력하고 "모의 실행"을 누르면 실측 vs 시뮬레이션 곡선이 그려집니다.');
+    $('#simSummary').innerHTML = '';
+    $('#wfResult').innerHTML = '<p class="card-sub" style="margin-top:10px">분할 비율을 선택하면 안쪽 표본 · 바깥 표본 지표가 표시됩니다.</p>';
+    $('#mcResult').innerHTML = '<p class="card-sub" style="margin-top:10px">초기 자본을 입력하고 "몬테카를로 1,000회"를 누르면 결과가 표시됩니다.</p>';
+    $('#chartSens').innerHTML = emptyBox('기준 수수료·슬리피지(bp)를 입력하고 "모의 실행"을 누르면 민감도 히트맵이 그려집니다.');
+    $('#stressResult').innerHTML = '';
+  }
+
+  function renderOverlay(sim) {
+    var el = $('#chartOverlay');
+    if (!sim || !sim.ready) { el.innerHTML = emptyBox('파라미터를 직접 입력하고 "모의 실행"을 누르면 실측 vs 시뮬레이션 곡선이 그려집니다.'); $('#simSummary').innerHTML = ''; return; }
+    var act = [0].concat(sim.actualCurve), sm = [0].concat(sim.simCurve);
+    var all = act.concat(sm);
+    var min = Math.min.apply(null, all), max = Math.max.apply(null, all);
+    if (min === max) { min -= 1; max += 1; }
+    var w = 800, h = 250, padL = 58, padR = 14, padT = 12, padB = 24;
+    var y = function (v) { return padT + (max - v) / (max - min) * (h - padT - padB); };
+    var x = function (i) { return act.length === 1 ? padL : padL + (w - padL - padR) * i / (act.length - 1); };
+    var inner = yGrid(padL, w - padR, y, niceTicks(min, max, 4), function (v) { return fmtCompactWon(v); });
+    if (min < 0 && max > 0) inner += '<line x1="' + padL + '" y1="' + y(0) + '" x2="' + (w - padR) + '" y2="' + y(0) + '" stroke="var(--faint)" stroke-dasharray="4 3"/>';
+    var pa = act.map(function (v, i) { return x(i).toFixed(1) + ',' + y(v).toFixed(1); }).join(' ');
+    var ps = sm.map(function (v, i) { return x(i).toFixed(1) + ',' + y(v).toFixed(1); }).join(' ');
+    inner += '<polyline points="' + pa + '" fill="none" stroke="var(--accent)" stroke-width="2"/>';
+    inner += '<polyline points="' + ps + '" fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="6 3"/>';
+    inner += '<text x="' + padL + '" y="' + (h - 6) + '" font-size="10.5" fill="var(--faint)">거래 1</text>';
+    inner += '<text x="' + (w - padR) + '" y="' + (h - 6) + '" text-anchor="end" font-size="10.5" fill="var(--faint)">거래 ' + sim.rows.length + '</text>';
+    el.innerHTML = svgWrap(w, h, '실측 대 시뮬레이션 자산 곡선', inner);
+    var A = sim.summary.actual, S = sim.summary.simulated;
+    function box(l, a, s, fmt) {
+      return '<div class="ss-box"><div class="l">' + esc(l) + '</div><div class="v">' + esc(fmt(s)) + '</div><div class="k-sub">실측 ' + esc(fmt(a)) + '</div></div>';
+    }
+    var html = box('시뮬 순손익', A.netPnl, S.netPnl, function (v) { return fmtWon(v); }) +
+      box('시뮬 Profit Factor', A.profitFactor, S.profitFactor, function (v) { return fmtRatio(v); }) +
+      box('시뮬 승률', A.winRate, S.winRate, function (v) { return v === null ? '—' : fmtPct(v * 100); }) +
+      box('시뮬 최대 낙폭', A.maxDrawdown, S.maxDrawdown, function (v) { return fmtWon(-Math.abs(v)); });
+    if (sim.missingNotional) html += '<div class="ss-box"><div class="l">명목금액 없음</div><div class="v">' + sim.missingNotional + '건</div><div class="k-sub">기록된 비용으로 대체 계산</div></div>';
+    $('#simSummary').innerHTML = html;
+  }
+
+  function renderWf(wf) {
+    var el = $('#wfResult');
+    if (!state.wfSelectValue) { el.innerHTML = '<p class="card-sub" style="margin-top:10px">분할 비율을 선택하면 안쪽 표본 · 바깥 표본 지표가 표시됩니다.</p>'; return; }
+    if (!wf || !wf.ready) { el.innerHTML = '<p class="card-sub" style="margin-top:10px">' + esc(wf ? wf.reason : '데이터가 필요합니다.') + '</p>'; return; }
+    var rows = [
+      ['거래 수', function (s) { return s.count + '건'; }],
+      ['순손익', function (s) { return fmtWon(s.netPnl); }],
+      ['승률', function (s) { return s.winRate === null ? '—' : fmtPct(s.winRate * 100); }],
+      ['Profit Factor', function (s) { return fmtRatio(s.profitFactor); }],
+      ['손익비', function (s) { return fmtRatio(s.payoffRatio); }],
+      ['최대 낙폭', function (s) { return fmtWon(-Math.abs(s.maxDrawdown)); }],
+      ['샤프', function (s) { return fmtRatio(s.sharpe); }],
+      ['기간', function (s) { return (s.fromTs === null ? '—' : fmtDate(s.fromTs)) + ' ~ ' + (s.toTs === null ? '—' : fmtDate(s.toTs)); }]
+    ];
+    var html = '<div class="table-wrap wf-table"><table><thead><tr><th>구분</th><th class="num">안쪽 표본 (' + Math.round(wf.splitRatio * 100) + '%)</th><th class="num">바깥 표본 (' + (100 - Math.round(wf.splitRatio * 100)) + '%)</th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      html += '<tr><td>' + esc(r[0]) + '</td><td class="num">' + esc(r[1](wf.inSample)) + '</td><td class="num">' + esc(r[1](wf.outOfSample)) + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+    el.innerHTML = html;
+  }
+
+  function renderMc(mc) {
+    var el = $('#mcResult');
+    if (!state.mc || !mc || !mc.ready) {
+      el.innerHTML = '<p class="card-sub" style="margin-top:10px">' + esc(mc && mc.reason ? mc.reason : '초기 자본을 입력하고 "몬테카를로 1,000회"를 누르면 결과가 표시됩니다.') + '</p>';
+      return;
+    }
+    function box(l, v, sub) { return '<div class="ss-box"><div class="l">' + esc(l) + '</div><div class="v">' + esc(v) + '</div><div class="k-sub">' + esc(sub || '') + '</div></div>'; }
+    var html = box('95% 최악 MDD', fmtWon(-Math.abs(mc.mdd.worstMdd95)), 'MDD 분포 95백분위수 (5% 더 나쁨)' + (mc.mddPct.worstMddPct95 !== null ? ' · ' + fmtPct(mc.mddPct.worstMddPct95) : '')) +
+      box('99% 최악 MDD', fmtWon(-Math.abs(mc.mdd.worstMdd99)), 'MDD 분포 99백분위수 (1% 더 나쁨)' + (mc.mddPct.worstMddPct99 !== null ? ' · ' + fmtPct(mc.mddPct.worstMddPct99) : '')) +
+      box('최대 연속 손실 거래 (중앙값 / 95% / 99%)', Math.round(mc.streakLoss.median) + ' / ' + Math.round(mc.streakLoss.p95) + ' / ' + Math.round(mc.streakLoss.p99) + '회', '최악 ' + Math.round(mc.streakLoss.max) + '연속') +
+      box('파산 확률', mc.ruinProbability === null ? '—' : fmtPct(mc.ruinProbability * 100, 2), mc.ruinProbability === null ? '파산 기준 자산을 입력하면 계산' : mc.ruinRuns + ' / ' + mc.runs + '회 · 기준 ' + fmtNum(mc.ruinLevel, 0) + '원');
+    html += '<p class="card-sub" style="margin-top:10px">실행 ' + mc.runs + '회 · 고정 시드 ' + mc.seed + ' · 최악 실행 MDD ' + esc(fmtWon(-Math.abs(mc.mdd.max))) + ' · 최대낙폭 중앙값 ' + esc(fmtWon(-Math.abs(mc.mdd.median))) + ' · 거래 순서만 바꾸므로 최종 순손익 합계는 모든 실행이 같습니다(' + esc(fmtWon(mc.terminal.p50)) + ').</p>';
+    el.innerHTML = html;
+  }
+
+  function renderSens(sens) {
+    var el = $('#chartSens');
+    if (!sens || !sens.ready) { el.innerHTML = emptyBox(sens && sens.reason ? sens.reason : '기준 수수료·슬리피지(bp)를 입력하고 "모의 실행"을 누르면 민감도 히트맵이 그려집니다.'); return; }
+    var mults = sens.multipliers;
+    var n = mults.length;
+    var html = '<div class="sens-grid" style="grid-template-columns:70px repeat(' + n + ',minmax(0,1fr))">';
+    html += '<div class="sens-head">수수료 ↓ / 슬리피지 →</div>';
+    mults.forEach(function (sm) { html += '<div class="sens-head">×' + sm + '<br><small>' + fmtNum(sens.slipBp * sm, 1) + 'bp</small></div>'; });
+    for (var i = 0; i < n; i++) {
+      html += '<div class="sens-head">×' + mults[i] + '<br><small>' + fmtNum(sens.feeBp * mults[i], 1) + 'bp</small></div>';
+      for (var j = 0; j < n; j++) {
+        var c = sens.cells[i][j];
+        var t = sens.maxAbs ? Math.abs(c.netPnl) / sens.maxAbs : 0;
+        var pct = Math.round((0.12 + 0.7 * t) * 100);
+        var bg = 'color-mix(in srgb, var(' + (c.netPnl >= 0 ? '--accent)' : '--danger)') + ' ' + pct + '%, transparent)';
+        var col = t > 0.5 ? 'var(--accent-ink)' : 'var(--text)';
+        html += '<div class="sens-cell" style="background:' + bg + ';color:' + col + '" title="수수료 ' + fmtNum(c.feeBp, 2) + 'bp · 슬리피지 ' + fmtNum(c.slipBp, 2) + 'bp · 순손익 ' + esc(fmtNum(c.netPnl, 0)) + '원">' + esc(fmtCompactWon(c.netPnl)) + '</div>';
+      }
+    }
+    html += '</div>';
+    if (sens.skippedTrades) html += '<p class="card-sub" style="margin-top:8px">명목금액이 없어 제외한 거래 ' + sens.skippedTrades + '건 · 계산 거래 ' + sens.usedTrades + '건</p>';
+    el.innerHTML = html;
+  }
+
+  function readStressMults() {
+    return {
+      feeMult: Number(document.getElementById('stFee').value),
+      slipMult: Number(document.getElementById('stSlip').value),
+      fundMult: Number(document.getElementById('stFund').value)
+    };
+  }
+
+  function renderStress() {
+    var el = $('#stressResult');
+    var m = readStressMults();
+    $('#stFeeOut').textContent = '×' + m.feeMult.toFixed(1);
+    $('#stSlipOut').textContent = '×' + m.slipMult.toFixed(1);
+    $('#stFundOut').textContent = '×' + m.fundMult.toFixed(1);
+    var p = simParams();
+    var st = C.stressTest(tradesAll(), {
+      feeBp: p.feeBp, slipBp: p.slipBp, fundingBp: p.fundingBp,
+      feeMult: m.feeMult, slipMult: m.slipMult, fundMult: m.fundMult, initialCapital: p.initialCapital
+    });
+    if (!st.ready || !state.sim) { el.innerHTML = ''; return; }
+    function box(l, v, sub) { return '<div class="ss-box"><div class="l">' + esc(l) + '</div><div class="v">' + esc(v) + '</div><div class="k-sub">' + esc(sub || '') + '</div></div>'; }
+    el.innerHTML = box('스트레스 순손익', fmtWon(st.stressedNetPnl), '기준(×1) ' + fmtWon(st.baseNetPnl)) +
+      box('기준 대비 변화', fmtWon(st.delta), '배수 ' + m.feeMult.toFixed(1) + ' / ' + m.slipMult.toFixed(1) + ' / ' + m.fundMult.toFixed(1)) +
+      box('스트레스 최대 낙폭', fmtWon(-Math.abs(st.stressedMaxDrawdown)), '기준 ' + fmtWon(-Math.abs(st.baseMaxDrawdown))) +
+      box('스트레스 승률', st.stressedSummary.winRate === null ? '—' : fmtPct(st.stressedSummary.winRate * 100), 'Profit Factor ' + fmtRatio(st.stressedSummary.profitFactor));
+  }
+
+  function renderSimAll() {
+    updateSimGate();
+    renderOverlay(state.sim);
+    renderWf(state.wf);
+    renderMc(state.mc);
+    renderSens(state.sens);
+    renderStress();
+  }
+
+  function runSim() {
+    var p = simParams();
+    var sim = C.simulateWithCosts(tradesAll(), { feeBp: p.feeBp, slipBp: p.slipBp, fundingBp: p.fundingBp });
+    state.sim = sim;
+    state.sens = C.sensitivityGrid(tradesAll(), { feeBp: p.feeBp, slipBp: p.slipBp, fundingBp: p.fundingBp });
+    if (state.wfSelectValue) state.wf = C.walkForward(tradesAll(), { splitRatio: Number(state.wfSelectValue) });
+    state.mc = null;
+    renderSimAll();
+    renderAnalytics();   /* 초기 자본 입력 시 % 지표 갱신 */
+    renderEquityTab();
+    renderMeta();
+  }
+
+  function runMc() {
+    var p = simParams();
+    var ruin = C.parseNumberInput($('#mcRuin').value);
+    state.mc = C.monteCarlo(tradesAll(), { runs: 1000, seed: 20261223, initialCapital: p.initialCapital, ruinLevel: ruin });
+    renderMc(state.mc);
+  }
+
+  /* ── 이벤트 연결 ────────────────────────────────────────────── */
+  state.wfSelectValue = '';
+
+  $$('[data-view]').forEach(function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-view')); }); });
+  $$('[data-mode]').forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); }); });
+  $('#btnToSim').addEventListener('click', function () { setView('simulator'); });
+  $('#btnToAnalytics').addEventListener('click', function () { setView('analytics'); });
+  $('#btnEquityToAnalytics').addEventListener('click', function () { setView('analytics'); });
+  $('#btnEquityToSim').addEventListener('click', function () { setView('simulator'); });
+
+  $('#btnPick').addEventListener('click', function (ev) { ev.stopPropagation(); $('#fileInput').click(); });
+  $('#fileInput').addEventListener('change', function (ev) { var f = ev.target.files && ev.target.files[0]; if (f) readFile(f); ev.target.value = ''; });
+  $('#dropzone').addEventListener('click', function (ev) { if (ev.target.closest('button')) return; $('#fileInput').click(); });
+  $('#dropzone').addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); $('#fileInput').click(); } });
+  ['dragover', 'dragenter'].forEach(function (evt) {
+    $('#dropzone').addEventListener(evt, function (ev) { ev.preventDefault(); $('#dropzone').classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (evt) {
+    $('#dropzone').addEventListener(evt, function (ev) { ev.preventDefault(); $('#dropzone').classList.remove('over'); });
+  });
+  $('#dropzone').addEventListener('drop', function (ev) {
+    var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+    if (f) readFile(f);
+  });
+  $('#btnSample').addEventListener('click', function (ev) { ev.stopPropagation(); toggleSample(); });
+  $('#btnTemplate').addEventListener('click', function (ev) { ev.stopPropagation(); downloadText('pnl_sim_template.csv', C.buildTemplateCsv()); });
+
+  $('#btnExport').addEventListener('click', function () {
+    var list = filteredTrades();
+    if (!list.length) { setDataMetaError('내보낼 거래가 없습니다.'); return; }
+    var headers = ['entry_ts_kst', 'exit_ts_kst', 'symbol', 'side', 'qty', 'entry_price', 'exit_price', 'gross_pnl', 'commission', 'slippage', 'funding', 'net_pnl', 'mae', 'mfe', 'one_way_fail', 'note'];
+    var rows = list.map(function (t) {
+      return {
+        entry_ts_kst: C.fmtKstDateTime(t.entryTs), exit_ts_kst: C.fmtKstDateTime(t.exitTs), symbol: t.symbol, side: t.side,
+        qty: t.qty === null ? '' : t.qty, entry_price: t.entryPrice === null ? '' : t.entryPrice, exit_price: t.exitPrice === null ? '' : t.exitPrice,
+        gross_pnl: t.grossPnl === null ? '' : t.grossPnl, commission: t.commission === null ? '' : t.commission,
+        slippage: t.slippage === null ? '' : t.slippage, funding: t.funding === null ? '' : t.funding, net_pnl: t.netPnl,
+        mae: t.mae === null ? '' : t.mae, mfe: t.mfe === null ? '' : t.mfe, one_way_fail: t.oneWayFail ? '1' : '0', note: t.note || ''
+      };
+    });
+    downloadText('pnl_sim_filtered_' + state.mode + '.csv', C.toCsvText(headers, rows));
+  });
+
+  $$('#filterOneWay .chip').forEach(function (b) {
+    b.addEventListener('click', function () { state.oneWay = b.getAttribute('data-ow'); renderAll(); });
+  });
+  $('#rollingWindow').addEventListener('change', function (ev) {
+    state.rollingWindow = ev.target.value ? Number(ev.target.value) : null;
+    renderAnalytics();
+  });
+
+  $$('.sim-core-input').forEach(function (el) {
+    el.addEventListener('input', function () {
+      if (el.dataset.sample === '1') { /* 사용자가 샘플 값을 고치면 더 이상 샘플 표시가 아니다 */ }
+      state.sim = null; state.wf = null; state.mc = null; state.sens = null; state.stress = null;
+      updateSimGate();
+      if (state.view === 'simulator') renderSimAll();
+      renderAnalytics();
+      renderEquityTab();
+      renderMeta();
+    });
+  });
+
+  $('#btnRunSim').addEventListener('click', runSim);
+  $('#mcRun').addEventListener('click', runMc);
+  $('#wfSelect').addEventListener('change', function (ev) {
+    state.wfSelectValue = ev.target.value;
+    if (!state.wfSelectValue) { state.wf = null; renderWf(null); return; }
+    state.wf = C.walkForward(tradesAll(), { splitRatio: Number(state.wfSelectValue) });
+    renderWf(state.wf);
+  });
+  ['stFee', 'stSlip', 'stFund'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', function () {
+      if (state.sim) renderStress();
+      else { readStressMults(); $('#stFeeOut').textContent = '×' + Number(document.getElementById('stFee').value).toFixed(1); $('#stSlipOut').textContent = '×' + Number(document.getElementById('stSlip').value).toFixed(1); $('#stFundOut').textContent = '×' + Number(document.getElementById('stFund').value).toFixed(1); }
+    });
+  });
+
+  function renderAll() {
+    renderBadges();
+    renderMeta();
+    renderAnalytics();
+    renderEquityTab();
+    updateSimGate();
+    if (state.view === 'simulator') renderSimAll();
+  }
+
+  /* 공개 진단 핸들(검증 스크립트 · 개발용) */
+  window.PnlSimUI = {
+    state: function () {
+      return {
+        view: state.view, mode: state.mode, oneWay: state.oneWay, rollingWindow: state.rollingWindow,
+        hasData: tradesAll().length > 0,
+        isSample: !!(dataset() && dataset().isSample),
+        simReady: !$('#btnRunSim').disabled,
+        mcReady: !$('#mcRun').disabled,
+        sim: state.sim && state.sim.ready ? state.sim.summary : null,
+        mc: state.mc && state.mc.ready ? { runs: state.mc.runs, ruin: state.mc.ruinProbability, mdd95: state.mc.mdd.worstMdd95 } : null,
+        wf: state.wf && state.wf.ready ? { ratio: state.wf.splitRatio, ins: state.wf.inSample.netPnl, oos: state.wf.outOfSample.netPnl } : null,
+        sens: state.sens && state.sens.ready ? state.sens.cells.length : 0,
+        equityKpis: document.querySelectorAll('#equityKpiGrid .kpi').length,
+        equityChart: !!document.querySelector('#chartEquityMain svg'),
+        equityDd: !!document.querySelector('#chartEquityDd svg')
+      };
+    },
+    loadCsvText: loadCsvText,
+    setView: setView
+  };
+
+  /* 초기 상태: 데이터 없음 · 모든 파라미터 공란(T-068) */
+  clearSimOutputs();
+  renderAll();
+})();
+</script>
+</body>
+</html>
