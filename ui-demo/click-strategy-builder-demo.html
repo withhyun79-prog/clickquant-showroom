@@ -796,25 +796,6 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
           note: 'COM/모의 FEP(DSO810001…861001) · CME/EUREX TR · 실접속 미검증 · 롱/숏 허용 · 지정가만' }
       }
     },
-    kyobo: {
-      id: 'kyobo', group: '증권사', name: '교보증권',
-      summary: '국내주식 · 국내파생 · 해외파생 (해외주식 미지원)',
-      transport: 'X-MINI FEP / 일반 OpenAPI 프로파일 · 연동 어댑터 (해외파생은 국제선물부 프리캡 모의 경로)',
-      fee: '수수료: 증권사 계약 조건 확인', feeNote: '위탁·거래 수수료 및 거래세는 증권사 계약 조건에 따름(어댑터 실스펙에 수수료율 없음)',
-      note: 'X-MINI 주문 전문 146B(FEP 소켓) / 일반 OpenAPI 프로파일 경로. 미국주식·해외주식은 미지원(MarketNotSupported)이라 상품 목록에서 제외됩니다. 지정가만(시장가 2차 차단).',
-      marketOrder: ['kr_stock','kr_deriv','ov_deriv'],
-      markets: {
-        kr_stock: { label: '국내주식', dirs: ['long'], orders: ['limit_chase_1tick'],
-          symbols: [{ code: '005930', label: '005930 삼성전자' }],
-          note: 'X-MINI FEP / 일반 OpenAPI 프로파일 · 주식 채널 규격 미확인 → 프로파일 전까지 모의·차단 · 보유 청산 매도만 · 지정가만' },
-        kr_deriv: { label: '국내파생(선물·옵션)', dirs: ['long','short'], orders: ['limit_chase_1tick'],
-          symbols: [{ code: 'mini_kospi200', label: '미니 KOSPI200 선물' }, { code: 'KOSPI200_OPT', label: 'KOSPI200 옵션' }],
-          note: 'X-MINI 주문 전문 146B(FEP 소켓) · 일반 OpenAPI는 프로파일 필요 · 롱/숏 허용 · 지정가만' },
-        ov_deriv: { label: '해외파생(선물·옵션)', dirs: ['long','short'], orders: ['limit_chase_1tick'],
-          symbols: [{ code: 'MESU26', label: 'MESU26 (CME 마이크로 예시)' }],
-          note: '국제선물부 해외선물 API(프리캡) 모의 경로 · X-MINI 실주문은 규격 확보 전 차단 · 롱/숏 허용 · 지정가만' }
-      }
-    },
     kiwoom: {
       id: 'kiwoom', group: '증권사', name: '키움증권',
       summary: '국내주식 · 해외주식(미국) · 국내파생',
