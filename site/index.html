@@ -13,7 +13,8 @@
 <link rel="stylesheet" href="../design/tokens.css">
 <link rel="stylesheet" href="assets/site.css">
 <script defer src="assets/site.js"></script>
-<link rel="stylesheet" href="assets/desk-tour.css?v=20261223">
+<script defer src="assets/desk-tour.js?v=20261223b"></script>
+<link rel="stylesheet" href="assets/desk-tour.css?v=20261223b">
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
@@ -43,23 +44,69 @@
 <section class="desk-tour" aria-labelledby="desk-heading">
   <small>CLICKQUANT / PAPER &nbsp; · &nbsp; SIMULATION</small>
   <h2 id="desk-heading">내 전략이 움직이는 운용보드</h2>
-  <div class="desk-stage">
-    <div class="desk-notes">
-      <span class="desk-note desk-note--chart">평가자산 추이</span>
-      <span class="desk-note desk-note--speed">스피드주문</span>
-      <span class="desk-note desk-note--order">일반주문</span>
-    </div>
+  <div class="desk-stage" data-desk-stage>
+    <ol class="desk-notes desk-notes--top" aria-label="운용보드 상단 설명">
+      <li class="desk-note" data-side="top" data-tx="520" data-ty="22"><b class="desk-note__no">01</b><span class="desk-note__txt"><strong>상단 바</strong><small>기관·시장 선택, 이벤트 카운트다운, 시연·실서버 모드</small></span></li>
+      <li class="desk-note" data-side="top" data-tx="690" data-ty="22"><b class="desk-note__no">02</b><span class="desk-note__txt"><strong>감사 로그 · 체인 일치</strong><small>주문·동의 기록이 바뀌지 않았는지 확인</small></span></li>
+      <li class="desk-note" data-side="top" data-tx="828" data-ty="177"><b class="desk-note__no">03</b><span class="desk-note__txt"><strong>ATM</strong><small>켜면 자동 손절·익절, 수익·손절선 자동 관리</small></span></li>
+      <li class="desk-note" data-side="top" data-tx="1196" data-ty="63"><b class="desk-note__no">04</b><span class="desk-note__txt"><strong>긴급 전체 정지</strong><small>모든 전략·주문을 한 번에 중지</small></span></li>
+    </ol>
+    <ol class="desk-notes desk-notes--left" aria-label="운용보드 왼쪽 설명">
+      <li class="desk-note" data-side="left" data-tx="140" data-ty="66"><b class="desk-note__no">05</b><span class="desk-note__txt"><strong>평가자산 · 오늘 손익</strong><small>총 평가자산, 실현·미실현 손익, 가동 전략 수</small></span></li>
+      <li class="desk-note" data-side="left" data-tx="60" data-ty="177"><b class="desk-note__no">06</b><span class="desk-note__txt"><strong>평가자산 추이 · 일간 손익</strong><small>탭으로 종목 차트 전환, 오른쪽에 일간 손익 막대</small></span></li>
+      <li class="desk-note" data-side="left" data-tx="42" data-ty="388"><b class="desk-note__no">07</b><span class="desk-note__txt"><strong>가동 전략</strong><small>지금 도는 전략·손절·익절, [+ 전략 등록]</small></span></li>
+      <li class="desk-note" data-side="left" data-tx="50" data-ty="552"><b class="desk-note__no">08</b><span class="desk-note__txt"><strong>오픈 포지션 · 미체결 · 체결 내역</strong><small>보유·대기·체결 현황을 한눈에</small></span></li>
+    </ol>
     <figure class="desk-view">
-      <a href="assets/cq-desk-light.jpg?v=20261223" aria-label="운용보드 시연 화면 크게 보기">
-        <img loading="lazy" src="assets/cq-desk-light.jpg?v=20261223" width="1280" height="800" alt="클릭퀀트 운용보드 시연 화면 — 왼쪽 평가자산 추이 차트, 가운데 스피드주문 호가, 오른쪽 일반주문 입력창">
+      <a href="assets/cq-desk-light.jpg?v=20261223" data-desk-open aria-haspopup="dialog" aria-label="운용보드 시연 화면 크게 보기">
+        <img loading="lazy" src="assets/cq-desk-light.jpg?v=20261223" width="1280" height="800" alt="클릭퀀트 운용보드 시연 화면 — 왼쪽 평가자산 추이 차트와 가동 전략, 가운데 스피드주문 호가, 오른쪽 5호가·일반주문·일일 손실한도·체결 테이프">
       </a>
     </figure>
+    <ol class="desk-notes desk-notes--right" aria-label="운용보드 오른쪽 설명">
+      <li class="desk-note" data-side="right" data-tx="1240" data-ty="120"><b class="desk-note__no">09</b><span class="desk-note__txt"><strong>종목 티커 바</strong><small>관심종목 시세·등락, [편집]으로 추가·순서 변경</small></span></li>
+      <li class="desk-note" data-side="right" data-tx="1000" data-ty="180"><b class="desk-note__no">10</b><span class="desk-note__txt"><strong>5호가</strong><small>매도·매수 잔량과 호가 선택</small></span></li>
+      <li class="desk-note" data-side="right" data-tx="985" data-ty="388"><b class="desk-note__no">11</b><span class="desk-note__txt"><strong>일반주문</strong><small>매수·매도 / 지정가·시장가, 수량·가격 입력 (모의 접수)</small></span></li>
+      <li class="desk-note" data-side="right" data-tx="985" data-ty="648"><b class="desk-note__no">12</b><span class="desk-note__txt"><strong>일일 손실 한도 · 킬스위치</strong><small>한도에 닿으면 자동으로 매매 중지</small></span></li>
+      <li class="desk-note" data-side="right" data-tx="1010" data-ty="696"><b class="desk-note__no">13</b><span class="desk-note__txt"><strong>체결 테이프</strong><small>시장에서 체결된 주문 흐름 · 손익비 탭</small></span></li>
+    </ol>
+    <ol class="desk-notes desk-notes--bottom" aria-label="운용보드 하단 설명">
+      <li class="desk-note" data-side="bottom" data-tx="750" data-ty="470"><b class="desk-note__no">14</b><span class="desk-note__txt"><strong>스피드주문 호가</strong><small>칸 더블클릭으로 접수, 같은 칸 재클릭하면 취소</small></span></li>
+      <li class="desk-note" data-side="bottom" data-tx="796" data-ty="744"><b class="desk-note__no">15</b><span class="desk-note__txt"><strong>전량 청산 · 일괄 취소</strong><small>보유 전량 정리 / 걸린 주문 한 번에 취소</small></span></li>
+      <li class="desk-note" data-side="bottom" data-tx="925" data-ty="671"><b class="desk-note__no">16</b><span class="desk-note__txt"><strong>STOP · OCO · OSO</strong><small>조건이 맞으면 자동으로 나가는 예약 주문</small></span></li>
+    </ol>
+    <svg class="desk-leaders" aria-hidden="true" focusable="false"></svg>
   </div>
-  <a class="desk-zoom" href="assets/cq-desk-light.jpg?v=20261223"><strong>화면 크게 보기 ↗</strong></a>
+  <a class="desk-zoom" href="assets/cq-desk-light.jpg?v=20261223" data-desk-open aria-haspopup="dialog"><strong>화면 크게 보기 ↗</strong></a>
 </section>
-<div class="wrap" style="text-align:right;margin-block:14px">
-  <a href="../manual/" style="display:inline-block;padding:9px 14px;border:1px solid #acd6d1;color:#08645c;border-radius:9px;font-size:14px;font-weight:700">클릭퀀트 사용 설명서 · 11화면 ↗</a>
-</div>
+<dialog id="desk-lightbox" class="desk-lightbox" aria-labelledby="desk-lightbox-title">
+  <div class="desk-lightbox__panel">
+    <div class="desk-lightbox__bar">
+      <strong id="desk-lightbox-title">운용보드 시연 화면 · 크게 보기</strong>
+      <button type="button" class="desk-lightbox__close" aria-label="크게 보기 닫기">×</button>
+    </div>
+    <div class="desk-lightbox__scroll">
+      <div class="desk-lightbox__pic">
+        <img src="assets/cq-desk-light.jpg?v=20261223" width="1280" height="800" alt="클릭퀀트 운용보드 시연 화면 확대">
+      </div>
+      <ol class="desk-lightbox__legend" aria-label="운용보드 화면 번호 설명"></ol>
+    </div>
+    <p class="desk-lightbox__hint">화면(이미지) 클릭 · 바깥 클릭 · ESC · × 버튼으로 닫기</p>
+  </div>
+</dialog>
+<section id="hidden-features" class="section wrap" aria-labelledby="hidden-heading">
+  <div class="section-heading"><div><h2 id="hidden-heading">화면에 다 보이지 않는 숨은 기능</h2><p>운용보드 첫 화면에서 눈에 띄지 않지만, 주문과 자산을 지키는 기능까지 쉬운 말로 정리했습니다.</p></div><a class="cs-btn cs-btn--secondary" href="../manual/">추가사용설명서 ↗</a></div>
+  <div class="hidden-grid">
+    <article class="cs-card hidden-card"><h3>호가 더블클릭 접수</h3><p>스피드주문 호가 칸을 한 번 클릭하면 선택, 두 번 클릭하면 그 가격으로 바로 주문이 들어갑니다.</p></article>
+    <article class="cs-card hidden-card"><h3>같은 칸 재클릭 취소</h3><p>방금 더블클릭한 호가 칸을 한 번 더 더블클릭하면 걸어 둔 주문이 바로 취소됩니다.</p></article>
+    <article class="cs-card hidden-card"><h3>ATM 자동 손절·익절</h3><p>ATM을 켜면 오른 수익은 익절 구간에서 챙기고, 손실이 커지면 손절선에서 자동으로 정리합니다.</p></article>
+    <article class="cs-card hidden-card"><h3>STOP · OCO · OSO 예약 주문</h3><p>가격 조건을 미리 걸어 두면 조건이 맞을 때 자동으로 접수됩니다. OCO는 한쪽이 체결되면 다른 쪽을 취소하고, OSO는 다른 쪽을 이어서 접수합니다.</p></article>
+    <article class="cs-card hidden-card"><h3>전량 청산 · 일괄 취소</h3><p>가지고 있는 종목을 한 번에 정리하거나, 걸어 둔 주문을 한 번에 취소하는 버튼입니다.</p></article>
+    <article class="cs-card hidden-card"><h3>긴급 전체 정지 · 일일 손실한도</h3><p>어느 화면에서든 모든 자동매매를 즉시 멈출 수 있고, 하루 손실이 정한 한도에 닿으면 킬스위치가 매매를 자동으로 멈춥니다.</p></article>
+    <article class="cs-card hidden-card"><h3>감사 로그 · 체인 일치</h3><p>고른 전략, 확인 시각, 동의 기록, 주문·차단 이력을 앞뒤로 이어(체인) 중간에 바뀐 곳이 없는지 확인합니다.</p></article>
+    <article class="cs-card hidden-card"><h3>이벤트 카운트다운</h3><p>FOMC처럼 시장을 흔드는 일정까지 남은 시간을 상단에 표시합니다. 발표 시각에 맞춰 매매를 조절할 수 있습니다.</p></article>
+    <article class="cs-card hidden-card"><h3>로컬 실행 · 인증정보 미보관</h3><p>프로그램은 내 PC에서 돌고, 증권사·거래소 키는 내 PC에서만 쓰이며 클릭퀀트나 외부로 보내지 않습니다.</p></article>
+  </div>
+</section>
 
 <section id="builder" class="section wrap">
   <div class="section-heading"><div><h2>내 전략 만들기</h2><p>설치 없는 웹 화면에서 전략을 단계별로 조립하고 전략 파일로 검증 흐름을 확인합니다. 아래는 독립 데모이며 기관 인증·주문 서버는 연결되지 않았습니다.</p></div><a class="cs-btn cs-btn--secondary" href="../ui-demo/monitor.html" target="_blank" rel="noopener">운용보드 열기</a></div>
@@ -68,33 +115,23 @@
 </section>
 <style>
 #venues,#contact{scroll-margin-top:90px}
-#venues table{min-width:0;width:100%}
 @media(max-width:767px){.section-heading>div{flex-basis:auto}}
-@media(max-width:600px){#venues :is(th,td){padding:9px 4px;font-size:12px;white-space:normal}#venues .cs-badge{padding:2px 5px;font-size:11px}}
 </style>
 <section id="venues" class="section wrap">
   <div class="section-heading"><div><h2>증권사 7곳 · 국내 코인 거래소 3곳</h2><p>국내주식 3곳과 국내 코인 현물 3곳에서 아래 기능을 확인했습니다. 토스·한투·DB에서 미국주식 시세를 확인했습니다. DB는 애플 5호가도 확인했습니다. 토스는 국내외 파생 미지원입니다. 한투·DB에서 국내파생 시세와 호가, 해외파생 HKE 무료 시세(HSIG27 등)를 확인했습니다. 다른 거래소는 별도 시세 신청이나 비용이 필요할 수 있습니다.</p></div></div>
-  <div class="table-wrap cs-card" role="region" tabindex="0" aria-label="기관별 시장과 확인한 기능">
-  <table><thead><tr><th>기관</th><th>시장</th><th>확인한 기능 · 진행 상태</th></tr></thead>
-  <tbody>
-  <tr><th scope="row">DB증권</th><td>국내주식</td><td><span class="cs-badge">모의 주문·취소</span></td></tr>
-  <tr><th scope="row">한투</th><td>국내주식</td><td><span class="cs-badge">모의 10호가</span></td></tr>
-  <tr><th scope="row">토스증권</th><td>국내주식</td><td><span class="cs-badge">조회 6/6</span></td></tr>
-  <tr><th scope="row">DB증권</th><td>미국주식</td><td><span class="cs-badge">시세·5호가</span></td></tr>
-  <tr><th scope="row">한투</th><td>미국주식</td><td><span class="cs-badge">시세</span></td></tr>
-  <tr><th scope="row">토스증권</th><td>미국주식</td><td><span class="cs-badge">시세·환율</span></td></tr>
-  <tr><th scope="row">한투</th><td>국내파생</td><td><span class="cs-badge">시세·호가</span></td></tr>
-  <tr><th scope="row">DB증권</th><td>국내파생</td><td><span class="cs-badge">시세·5호가</span></td></tr>
-  <tr><th scope="row">한투·DB</th><td>해외파생</td><td><span class="cs-badge">HKE 무료 시세 확인</span></td></tr>
-  <tr><th scope="row">업비트</th><td>국내 코인 현물</td><td><span class="cs-badge">조회·호가</span></td></tr>
-  <tr><th scope="row">빗썸</th><td>국내 코인 현물</td><td><span class="cs-badge">조회·호가</span></td></tr>
-  <tr><th scope="row">코인원</th><td>국내 코인 현물</td><td><span class="cs-badge">조회·호가</span></td></tr>
-  <tr><th scope="row">유안타</th><td>증권</td><td><span class="cs-badge">실서버 COM 연결 확인</span></td></tr>
-  <tr><th scope="row">키움</th><td>증권</td><td><span class="cs-badge cs-badge--quiet">연결 중</span></td></tr>
-  <tr><th scope="row">KB</th><td>증권</td><td><span class="cs-badge cs-badge--quiet">연결 중</span></td></tr>
-  <tr><th scope="row">NH나무</th><td>증권</td><td><span class="cs-badge cs-badge--quiet">연결 중</span></td></tr>
-  </tbody></table></div>
-  <ul class="guard-list"><li>코인·주식은 롱 전용 (공매도 옵션 거부)</li><li>시장가 금지 기관은 지정가만</li><li>출금 API 미구현</li></ul>
+  <div class="venue-grid" role="list" aria-label="기관별 지원 시장과 확인한 기능">
+    <article class="cs-card venue-card" role="listitem"><div class="venue-card__head"><h3>DB증권</h3><span class="venue-card__kind">증권사</span></div><ul class="venue-card__markets"><li><span>국내주식</span><span class="cs-badge">모의 주문·취소</span></li><li><span>미국주식</span><span class="cs-badge">시세·5호가</span></li><li><span>국내파생</span><span class="cs-badge">시세·5호가</span></li><li><span>해외파생</span><span class="cs-badge">HKE 무료 시세 확인</span></li></ul><p class="venue-card__note">국내주식 모의 주문·취소와 애플 5호가까지 확인했습니다.</p></article>
+    <article class="cs-card venue-card" role="listitem"><div class="venue-card__head"><h3>한투</h3><span class="venue-card__kind">증권사</span></div><ul class="venue-card__markets"><li><span>국내주식</span><span class="cs-badge">모의 10호가</span></li><li><span>미국주식</span><span class="cs-badge">시세</span></li><li><span>국내파생</span><span class="cs-badge">시세·호가</span></li><li><span>해외파생</span><span class="cs-badge">HKE 무료 시세 확인</span></li></ul><p class="venue-card__note">국내주식 모의 10호가와 국내파생 시세·호가를 확인했습니다.</p></article>
+    <article class="cs-card venue-card" role="listitem"><div class="venue-card__head"><h3>토스증권</h3><span class="venue-card__kind">증권사</span></div><ul class="venue-card__markets"><li><span>국내주식</span><span class="cs-badge">조회 6/6</span></li><li><span>미국주식</span><span class="cs-badge">시세·환율</span></li></ul><p class="venue-card__note">국내외 파생은 지원하지 않습니다.</p></article>
+    <article class="cs-card venue-card" role="listitem"><div class="venue-card__head"><h3>유안타</h3><span class="venue-card__kind">증권사</span></div><ul class="venue-card__markets"><li><span>증권</span><span class="cs-badge">실서버 COM 연결 확인</span></li></ul><p class="venue-card__note">실서버 연결을 확인한 단계입니다.</p></article>
+    <article class="cs-card venue-card" role="listitem"><div class="venue-card__head"><h3>키움</h3><span class="venue-card__kind">증권사</span></div><ul class="venue-card__markets"><li><span>증권</span><span class="cs-badge cs-badge--quiet">연결 중</span></li></ul><p class="venue-card__note">연결을 준비하고 있습니다.</p></article>
+    <article class="cs-card venue-card" role="listitem"><div class="venue-card__head"><h3>KB</h3><span class="venue-card__kind">증권사</span></div><ul class="venue-card__markets"><li><span>증권</span><span class="cs-badge cs-badge--quiet">연결 중</span></li></ul><p class="venue-card__note">연결을 준비하고 있습니다.</p></article>
+    <article class="cs-card venue-card" role="listitem"><div class="venue-card__head"><h3>NH나무</h3><span class="venue-card__kind">증권사</span></div><ul class="venue-card__markets"><li><span>증권</span><span class="cs-badge cs-badge--quiet">연결 중</span></li></ul><p class="venue-card__note">연결을 준비하고 있습니다.</p></article>
+    <article class="cs-card venue-card" role="listitem"><div class="venue-card__head"><h3>업비트</h3><span class="venue-card__kind">코인 거래소</span></div><ul class="venue-card__markets"><li><span>국내 코인 현물</span><span class="cs-badge">조회·호가</span></li></ul><p class="venue-card__note">국내 코인 현물 조회·호가를 확인했습니다.</p></article>
+    <article class="cs-card venue-card" role="listitem"><div class="venue-card__head"><h3>빗썸</h3><span class="venue-card__kind">코인 거래소</span></div><ul class="venue-card__markets"><li><span>국내 코인 현물</span><span class="cs-badge">조회·호가</span></li></ul><p class="venue-card__note">국내 코인 현물 조회·호가를 확인했습니다.</p></article>
+    <article class="cs-card venue-card" role="listitem"><div class="venue-card__head"><h3>코인원</h3><span class="venue-card__kind">코인 거래소</span></div><ul class="venue-card__markets"><li><span>국내 코인 현물</span><span class="cs-badge">조회·호가</span></li></ul><p class="venue-card__note">국내 코인 현물 조회·호가를 확인했습니다.</p></article>
+  </div>
+  <ul class="guard-list"><li>코인·주식은 롱 전용 (공매도 옵션 거부)</li><li>시장가 금지 기관은 지정가만</li><li>출금 권한 OFF · 출금 기능 미구현</li></ul>
   <p class="micro">조회·모의 확인은 실제 주문 지원을 의미하지 않습니다. 관심 있는 기관과 시장을 알려 주세요. 문의 <a style="overflow-wrap:anywhere" href="mailto:clickquant.help@gmail.com">clickquant.help@gmail.com</a></p>
 </section>
 <section id="features" class="section wrap">
@@ -137,7 +174,15 @@
     <article class="cs-card feature"><span class="cs-badge cs-badge--quiet">감사 기록 · MVP 검증</span><h3>불변 감사 로그 설계</h3><p>직접 선택한 전략·확인 시각·위험고지 동의를 SHA-256 체인으로 연결해 변경을 탐지합니다. 운영 시 파트너 서버 내 감사 기록·권한 분리를 설계하며, 운영 시 장기 보관 옵션과 파트너 서버 권한 분리를 함께 적용합니다.</p><small>동의 증빙 · 위변조 탐지</small></article>
     <article class="cs-card feature"><span class="cs-badge cs-badge--quiet">책임 원칙 · 계약 기준</span><h3>외부 장애와 책임 구분</h3><p>기관 API·네트워크·서버 장애와 전략 엔진 결함 및 슬리피지의 원인별 귀책을 구분하고 배상 한도 원칙을 검토합니다. 고의·중과실 및 법정 소비자 권리는 제한하지 않습니다.</p><small>제휴 계약 · 이용 약관 검토</small></article>
   </div>
-  <div class="security-principles cs-card"><h3>보안 3원칙</h3><ul class="guard-list"><li>인증정보 미보관 · 연결 정보는 사용자 PC에서 관리 (브라우저·클릭퀀트 외부 서버 전송 금지)</li><li>출금 물리 차단 · 출금 메서드 미구현 · 허용 경로만 사용</li><li>전략·주문·보유 데이터는 파트너 통제 영역 내 처리 · 외부 전송 기본 OFF</li></ul><p class="micro">기존 MVP의 허용 경로·출금 기능 미구현 및 모의 검증을 기반으로 한 운영 설계입니다. 실제 기관 권한 분리와 주문 위험 통제는 PoC 이후 별도 검증합니다.</p></div>
+  <div class="lock-card cs-card" id="lock-card">
+    <div class="lock-card__head"><span class="cs-badge">고객 자산 보호</span><h3>4중 잠금장치</h3><p>돈을 옮기거나 남이 대신 주문할 통로를 아예 열어 두지 않습니다.</p></div>
+    <ol class="lock-grid">
+      <li><span class="lock-no num" aria-hidden="true">1</span><div><h4>출금 권한 OFF</h4><p>조회 + 주문만 켜고 <strong>출금은 아예 막아 둡니다.</strong></p></div></li>
+      <li><span class="lock-no num" aria-hidden="true">2</span><div><h4>본인 IP만 허용</h4><p>고객이 직접 <strong>본인 PC IP만</strong> 증권사·거래소에 등록합니다. 다른 곳에서 접속하면 <strong>자동으로 거부</strong>됩니다.</p></div></li>
+      <li><span class="lock-no num" aria-hidden="true">3</span><div><h4>로컬 분석(외부 전송 0)</h4><p><strong>수익분석 파일도 본인 브라우저 안에서만</strong> 계산됩니다. 밖으로 보내지 않습니다.</p></div></li>
+      <li><span class="lock-no num" aria-hidden="true">4</span><div><h4>원격 제어 없음</h4><p>당사가 고객 전략을 대신 바꾸거나 주문을 넣는 <strong>통로 자체가 없습니다.</strong></p></div></li>
+    </ol>
+  </div>
   <div class="section-heading security-arch-heading"><div><h2>보안·지식재산 설계 기준</h2><p>고객 인증정보과 핵심 전략 자산을 파트너의 기존 환경과 분리해 지키기 위한 다섯 가지 설계 기준입니다.</p></div></div>
   <div class="security-grid">
     <article class="cs-card feature"><span class="cs-badge cs-badge--quiet">격리 · 아키텍처</span><h3>별도 서브도메인 연동</h3><p>기존 홈페이지·HTS 본체와 분리된 전용 서브도메인(예: quant.파트너사.co.kr)에서 독립 운영합니다. 본체 거래 환경과 격리되어 도입과 업데이트가 간단하고, 기존 서비스에는 영향을 주지 않습니다.</p><small>별도 메뉴 · 전용 창</small></article>
@@ -149,9 +194,7 @@
   <p class="micro">위 기준은 기관 시연 단계에서 수립한 보안 아키텍처 설계 원칙이며, 실제 기관 적용 시 파트너 보안 심사와 PoC 검증을 거쳐 확정합니다. 현재 정적 웹 데모 및 개발용 모의 검증 단계에서는 실주문·실제 거래 연동을 제공하지 않습니다.</p>
 </section>
 <section id="partners" class="section wrap">
-  <div class="section-heading"><div><h2>화이트라벨 제휴 모델</h2><p>파트너사 웹/서버 탑재 · 초기 개발비 0원 기본 · 기관 정액 플랫폼 라이선스</p></div></div>
-  <div class="partner cs-card"><div><h3>고객 월 정액 + 기관 플랫폼 이용료</h3><p>고객 월 구독료는 클릭퀀트 정산 기준이며, 기관 대가는 활성 연결(MAU)·API 트래픽 구간별 계단식 정액 플랫폼 라이선스·유지보수료를 제안합니다. 초기 개발비 0원 기본(대규모 커스터마이징 연동 실비 별도 협의). 거래 수수료 % 직연동 없이 준법·법률 검토 후 정산 조건을 확정합니다.</p></div><div><h3>파트너사와 클릭퀀트의 역할</h3><ul><li>파트너사: 네트워크 IP 주소·서버·KYC·주문 체결·준법감시·CS/결제</li><li>클릭퀀트: 원천 지식재산권(IP) 100% 소유·빌더 UI/엔진/검증기 개발·업데이트</li><li>원본 .py 소스 미제공 · 컴파일/난독화 패키지 탑재 예정 · 계약 기간 한정 비독점 사용권(독점은 MG 조건부)</li><li>월 정산 리포트 · 연 1~2회 감사권 · 원인별 귀책 및 과다매매 방지</li></ul></div></div>
-  <p class="micro"><a class="cs-btn cs-btn--secondary" href="pitch.html">임원 제안서 보기 ↗</a></p>
+  <p class="partners-line"><strong>제휴 문의:</strong> <a href="mailto:clickquant.help@gmail.com">clickquant.help@gmail.com</a></p>
 </section>
 </main>
 <footer class="footer"><div class="wrap"><div class="foot-top"><div><b data-brand>클릭퀀트 (ClickQuant)</b><p>개인용 자동매매 전략 도구</p></div><div>이용약관·개인정보처리방침은 파트너사 제휴 계약 시 확정</div></div><ul><li>매매 도구 제공을 목표로 하며 투자 판단을 대리하지 않습니다. 실제 금융 규제 적용 및 약관은 기관 준법·법률 검토 후 확정합니다.</li><li>모의·과거 결과는 미래 수익을 보장하지 않으며 원금 손실이 발생할 수 있습니다.</li><li>거래 수수료·세금은 이용자 부담입니다.</li></ul></div></footer>

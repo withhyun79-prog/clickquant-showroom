@@ -77,7 +77,7 @@ tbody td{color:var(--text-2)}tbody tr:last-child>*{border-bottom:0}
 .foot-top{display:flex;justify-content:space-between;gap:var(--sp-4);flex-wrap:wrap}.foot-top b{color:var(--text);font-size:var(--fs-body)}
 .footer ul{padding-left:var(--sp-5);margin:var(--sp-4) 0 0}
 @media(max-width:1023px){.nav{flex-wrap:wrap;padding-block:var(--sp-3);gap:var(--sp-3)}.nav-action{display:none}.hero{gap:var(--sp-5)}.hero-copy,.product{grid-column:1/-1}.product{max-width:var(--wrap-narrow)}}
-@media(max-width:767px){.wrap{width:calc(100% - 2 * var(--sp-4))}.hero{padding-block:var(--sp-7) var(--sp-5)}.section{padding-block:var(--sp-7)}.section-heading{align-items:start;flex-direction:column}.feature-grid,.pricing-grid,.security-grid,.partner,.steps{grid-template-columns:1fr}.metrics{gap:var(--sp-5);justify-content:space-between}.actions .cs-btn{flex:1;padding-inline:var(--sp-3)}.nav{align-items:flex-start;flex-direction:column}.nav nav{gap:var(--sp-3)}.guard-list{display:block}.product-bar{font-size:var(--fs-small)}}
+@media(max-width:767px){.wrap{width:calc(100% - 2 * var(--sp-4))}.hero{padding-block:var(--sp-7) var(--sp-5)}.section{padding-block:var(--sp-7)}.section-heading{align-items:start;flex-direction:column}.feature-grid,.pricing-grid,.security-grid,.partner,.steps{grid-template-columns:1fr}.section-heading>.cs-btn{white-space:normal}.metrics{gap:var(--sp-5);justify-content:space-between}.actions .cs-btn{flex:1;padding-inline:var(--sp-3)}.nav{align-items:flex-start;flex-direction:column}.nav nav{gap:var(--sp-3)}.guard-list{display:block}.product-bar{font-size:var(--fs-small)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 
 /* T-007: four-layer safety and account-based pricing. All colors use shared tokens. */
@@ -95,3 +95,39 @@ tbody td{color:var(--text-2)}tbody tr:last-child>*{border-bottom:0}
 .apply-bar p{margin-top:var(--sp-1);color:var(--text-2);font-size:var(--fs-small)}
 .apply-bar .cs-btn{flex:none;white-space:nowrap}
 @media(max-width:767px){.apply-bar{align-items:start;flex-direction:column}.apply-bar .cs-btn{white-space:normal}}
+
+/* 2026-12-23 일괄 개편: 지원 기관 카드 그리드 · 숨은 기능 · 4중 잠금장치 · 제휴 문의 1줄 */
+#hidden-features,#contact{scroll-margin-top:90px}
+.venue-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-3)}
+.venue-card{display:flex;flex-direction:column;padding:var(--sp-4);min-width:0}
+.venue-card__head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-bottom:var(--sp-2)}
+.venue-card__head h3{font-size:var(--fs-h3)}
+.venue-card__kind{font-size:var(--fs-micro);font-weight:800;color:var(--quiet);letter-spacing:.02em;white-space:nowrap}
+.venue-card__markets{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.venue-card__markets li{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;color:var(--text-2);font-size:12.5px;line-height:1.35}
+.venue-card__markets li>span:first-child{font-weight:700;white-space:nowrap}
+.venue-card__markets .cs-badge{min-height:0;height:auto;padding:2px 7px;font-size:11px;line-height:1.3;white-space:normal;text-align:right}
+.venue-card__note{margin-top:var(--sp-2);padding-top:var(--sp-2);border-top:1px solid var(--line);color:var(--quiet);font-size:11.5px;line-height:1.45}
+.hidden-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-3)}
+.hidden-card{padding:var(--sp-4);min-width:0}
+.hidden-card h3{font-size:16px}
+.hidden-card p{margin-top:6px;font-size:13.5px;line-height:1.55}
+.lock-card{margin-top:var(--sp-4);padding:var(--sp-5);border-color:var(--line-accent);background:linear-gradient(180deg,var(--accent-soft-2),transparent 60%),var(--surface)}
+.lock-card__head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3)}
+.lock-card__head h3{font-size:clamp(20px,2.4vw,26px)}
+.lock-card__head p{flex-basis:100%;color:var(--text-2);font-size:14px}
+.lock-grid{list-style:none;margin:var(--sp-4) 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
+.lock-grid li{display:flex;gap:var(--sp-3);align-items:flex-start;padding:var(--sp-4);border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg-elev)}
+.lock-no{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:14px}
+.lock-grid h4{margin:0;font-size:16px}
+.lock-grid p{margin-top:4px;font-size:13.5px;line-height:1.5;color:var(--text-2)}
+.lock-grid strong{color:var(--text);font-weight:800}
+.partners-line{margin:0;text-align:center;color:var(--text-2);font-size:var(--fs-body)}
+.partners-line strong{color:var(--text)}
+.partners-line a{color:var(--accent);font-weight:700;overflow-wrap:anywhere}
+.partners-line a:hover{text-decoration:underline}
+#partners.section{padding-block:var(--sp-6)}
+@media(max-width:1023px){.venue-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hidden-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){.venue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lock-grid{grid-template-columns:1fr}.lock-card{padding:var(--sp-4)}}
+@media(max-width:640px){.hidden-grid{grid-template-columns:1fr}}
+@media(max-width:430px){.venue-grid{grid-template-columns:1fr}}
