@@ -15,7 +15,7 @@ article{background:#101c2b;margin:4px auto 0;border:1px solid #233750;border-rad
 .top{padding:3px 14px;border-bottom:1px solid #253650}
 h1,h2{margin:0;font-size:16px}em{font: bold 12px monospace;color:#71ebd2;background:#11373d;border-radius:5px;padding:5px 8px}
 .frame{position:relative;container-type:inline-size;background:radial-gradient(ellipse at center,#1e354e,#0c1625 72%);padding:5px 6px}
-.board{position:relative;display:grid;grid-template-columns:var(--rail) minmax(0,1fr) var(--rail);grid-template-rows:auto auto;gap:6px 7px;--rail:clamp(138px,10.9cqw,162px);--fs:clamp(11px,.86cqw,12.3px)}.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.row.top{grid-column:1/-1;grid-row:1}.rail{grid-row:2;display:flex;flex-direction:column;justify-content:space-between;gap:6px}.rail.l{grid-column:1}.rail.r{grid-column:3}.shot{grid-column:2;grid-row:2}
+.board{position:relative;display:grid;grid-template-columns:var(--rail) minmax(0,1fr) var(--rail);grid-template-rows:auto auto;gap:6px 7px;--rail:clamp(150px,11.4cqw,176px);--fs:clamp(11px,.86cqw,12.3px)}.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.row.top{grid-column:1/-1;grid-row:1}.rail{grid-row:2;display:flex;flex-direction:column;justify-content:space-between;gap:6px}.rail.l{grid-column:1}.rail.r{grid-column:3}.shot{grid-column:2;grid-row:2}.rail .call{flex:1 1 0;display:flex;flex-direction:column;justify-content:center}.shot{display:flex;flex-direction:column;gap:6px;min-width:0}.row.bottom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.row.bottom .call{display:flex;flex-direction:column;justify-content:center}
 .cut{position:relative;overflow:hidden;box-shadow:0 0 0 1px #455975,0 9px 24px #0005;border-radius:5px}
 .cut img{display:block;position:relative;width:100%;height:auto}
 svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}
@@ -126,12 +126,13 @@ function diagram(i,b,j,mobile=false){
  const lo=Math.min(...rows.map(r=>r.y)),hi=Math.max(...rows.map(r=>r.y+r.h))
  const height=Math.min(H,Math.max(hi-lo+80,W*(b.main?.55:.40)))
  const start=bound((lo+hi-height)/2,0,H-height)
- const picture='<div class="shot"><div class="cut" style="aspect-ratio:'+W+'/'+height+'"><img alt="'+escapeText(p[1])+'" style="top:'+(-100*start/height)+'%"></div></div>'
- const topN=n<4?n:Math.max(1,Math.round(n/4)),rightN=n<4?0:Math.floor((n-topN)/2),leftN=n-topN-rightN
- let k=0;const tops=[],lefts=[],rights=[]
+ const bottomN=n>=12?2:0,topN=n<4?n:Math.max(1,Math.round(n/4)),rightN=n<4?0:Math.floor((n-topN-bottomN)/2),leftN=n-topN-bottomN-rightN
+ let k=0;const tops=[],lefts=[],rights=[],bottoms=[]
  for(let a=0;a<topN;a++)tops.push(slot(k++,'top'))
  for(let a=0;a<leftN;a++)lefts.push(slot(k++,'left'))
+ for(let a=0;a<bottomN;a++)bottoms.push(slot(k++,'bottom'))
  for(let a=0;a<rightN;a++)rights.push(slot(k++,'right'))
+ const picture='<div class="shot"><div class="cut" style="aspect-ratio:'+W+'/'+height+'"><img alt="'+escapeText(p[1])+'" style="top:'+(-100*start/height)+'%"></div>'+(bottomN?'<div class="row bottom">'+bottoms.join('')+'</div>':'')+'</div>'
  let mini=[]
  if(mobile){
   rows.forEach(r=>{
@@ -157,6 +158,7 @@ function anchors(board){
   let x=r.left-bb.left,y=r.top-bb.top
   if(side==='top'){x+=r.width/2;y+=r.height}
   else if(side==='left'){x+=r.width;y+=r.height/2}
+  else if(side==='bottom'){x+=r.width/2}
   else{y+=r.height/2}
   return{x,y}
  })
@@ -193,7 +195,7 @@ function monotone(board,res,rows){
  const calls=[...board.querySelectorAll('.call')],bySide={}
  calls.forEach((el,k)=>{(bySide[el.dataset.side]||(bySide[el.dataset.side]=[])).push(k)})
  for(const side in bySide){
-  const idx=bySide[side],horiz=side==='top'
+  const idx=bySide[side],horiz=side==='top'||side==='bottom'
   const sortedIdx=idx.slice().sort((a,b)=>{const ra=calls[a].getBoundingClientRect(),rb=calls[b].getBoundingClientRect();return horiz?ra.left-rb.left:ra.top-rb.top})
   const assigned=idx.map(k=>res[k]).sort((a,b)=>horiz?rows[a].cx-rows[b].cx:rows[a].cy-rows[b].cy)
   sortedIdx.forEach((k,j)=>res[k]=assigned[j])
