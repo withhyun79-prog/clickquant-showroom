@@ -127,7 +127,7 @@ function diagram(i,b,j,mobile=false){
  const height=Math.min(H,Math.max(hi-lo+80,W*(b.main?.55:.40)))
  const start=bound((lo+hi-height)/2,0,H-height)
  const picture='<div class="shot"><div class="cut" style="aspect-ratio:'+W+'/'+height+'"><img alt="'+escapeText(p[1])+'" style="top:'+(-100*start/height)+'%"></div></div>'
- const topN=n<4?n:Math.max(1,Math.round(n/4)),rightN=n<4?0:Math.max(1,Math.round(n/4)),leftN=n-topN-rightN
+ const topN=n<4?n:Math.max(1,Math.round(n/4)),rightN=n<4?0:Math.floor((n-topN)/2),leftN=n-topN-rightN
  let k=0;const tops=[],lefts=[],rights=[]
  for(let a=0;a<topN;a++)tops.push(slot(k++,'top'))
  for(let a=0;a<leftN;a++)lefts.push(slot(k++,'left'))
