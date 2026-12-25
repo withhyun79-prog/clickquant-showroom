@@ -10,12 +10,12 @@ header b{letter-spacing:2px;color:#78ebce;font-size:18px}small,.dim{color:#aabed
 button,input,select{background:#16253a;border:1px solid #32465f;color:inherit;font:inherit;cursor:pointer;padding:7px 11px;border-radius:7px}
 input{width:100%;cursor:text}button:hover,button:focus-visible{border-color:#61e6c5;color:#61e6c5}#toc{margin-left:12px}
 .push{margin-left:auto}#num{font:14px monospace;color:#8eeddb}
-main{max-width:1750px;margin:auto;padding:0 1.5% 60px}
-article{background:#101c2b;margin:14px auto;border:1px solid #233750;border-radius:14px;overflow:hidden}
+main{max-width:1900px;margin:auto;padding:0 .6% 40px}
+article{background:#101c2b;margin:8px auto;border:1px solid #233750;border-radius:14px;overflow:hidden}
 .top{padding:12px 18px;border-bottom:1px solid #253650}
 h1,h2{margin:0;font-size:19px}em{font: bold 12px monospace;color:#71ebd2;background:#11373d;border-radius:5px;padding:5px 8px}
 .frame{position:relative;container-type:inline-size;background:radial-gradient(ellipse at center,#1e354e,#0c1625 72%)}
-.board{position:relative;aspect-ratio:1440/716}
+.board{position:relative;aspect-ratio:1440/760}
 .cut{position:absolute;overflow:hidden;box-shadow:0 0 0 1px #455975,0 9px 24px #0005;border-radius:5px}
 .cut img{display:block;position:absolute;width:100%;left:0}
 svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -29,16 +29,16 @@ dialog{margin:0 0 0 auto;background:#101e30;color:inherit;width:min(410px,98vw);
 dialog::backdrop{background:#020812ab}dialog button{display:block;text-align:left;margin:5px 0;width:100%}dialog .top{padding:0 0 8px}dialog .top button{width:auto}
 #book{overflow:auto}#stack{width:var(--size,100%);margin:auto}#book article{scroll-margin-top:92px}
 .mobile{display:none}.raw{display:block;width:100%}#prints{display:none}
-.board .call{font-size:.93cqw;line-height:1.3;padding:.47cqw .7cqw;border-radius:.6cqw}
+.board .call{font-size:.90cqw;line-height:1.26;padding:.40cqw .60cqw;border-radius:.6cqw}
 .board .call strong{font-size:1.02cqw;margin-bottom:.15cqw}
 .board .call i{font-size:.95cqw}
 @media screen and (max-width:1000px){
 header{position:static;padding:8px}header small,#toc{margin:0}header small{display:none}button,select{padding:6px;font-size:13px}
-.top{padding:10px}h1,h2{font-size:16px}.board{display:none}.mobile{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:14px;padding:12px}
+.top{padding:10px}h1,h2{font-size:16px}.board{display:none}.mobile{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:8px;padding:8px}
 .mobile .cut{position:relative;width:100%;aspect-ratio:3.7}
-.mobile .call{position:relative;transform:none;width:100%;font-size:14px;border-radius:9px;border-left-width:3px;padding:9px 12px;margin-top:13px}
-.mobile .call:before{content:"";position:absolute;top:-13px;left:var(--pin);height:13px;border-left:2px solid var(--c)}
-.mobile .call:after{content:"";position:absolute;top:-14px;left:calc(var(--pin) - 4px);border:5px solid transparent;border-bottom:7px solid var(--c);border-top:0}
+.mobile .call{position:relative;transform:none;width:100%;font-size:14px;border-radius:9px;border-left-width:3px;padding:8px 10px;margin-top:9px}
+.mobile .call:before{content:"";position:absolute;top:-9px;left:var(--pin);height:9px;border-left:2px solid var(--c)}
+.mobile .call:after{content:"";position:absolute;top:-10px;left:calc(var(--pin) - 4px);border:5px solid transparent;border-bottom:7px solid var(--c);border-top:0}
 .mobile strong,.mobile i{font-size:14px}.call i{margin-right:8px}.spot{position:absolute;border:2px solid var(--c);border-radius:4px}
 }
 @page{size:A3 landscape;margin:10mm}
@@ -122,8 +122,8 @@ function diagram(i,b,j,mobile=false){
  const lo=Math.min(...rows.map(r=>r.y)),hi=Math.max(...rows.map(r=>r.y+r.h))
  const height=Math.min(H,Math.max(hi-lo+100,b.main?Math.min(H,W*.64):W*.39))
  const start=bound((lo+hi-height)/2,0,H-height)
- const scale=Math.min(842/W,494/height),sw=W*scale,sh=height*scale,L=(1440-sw)/2,T=(716-sh)/2
- const picture='<div class="cut" style="left:'+L/14.4+'%;top:'+T/7.16+'%;width:'+sw/14.4+'%;height:'+sh/7.16+'%"><img style="top:'+(-100*start/height)+'%" alt="'+escapeText(p[1])+'"></div>'
+ const scale=Math.min(968/W,600/height),sw=W*scale,sh=height*scale,L=(1440-sw)/2,T=(760-sh)/2
+ const picture='<div class="cut" style="left:'+L/14.4+'%;top:'+T/7.6+'%;width:'+sw/14.4+'%;height:'+sh/7.6+'%"><img style="top:'+(-100*start/height)+'%" alt="'+escapeText(p[1])+'"></div>'
  let lines='',boxes='',mini=[]
  const slots=[]
  // Reserve the corners for the horizontal cards. Keep each rail in reading order.
@@ -132,9 +132,9 @@ function diagram(i,b,j,mobile=false){
  counts.forEach((count,side)=>{
   for(let k=0;k<count;k++){
    const top=side===0,bottom=side===2,vert=top||bottom
-   const x=vert?720+(k-(count-1)/2)*354:side===1?1292:148
-   const y=vert?(top?53:663):358+(k-(count-1)/2)*128
-   slots.push({x,y,vert,sx:vert?x:x+(side===1?-129:129),sy:vert?y+(top?18:-18):y,side})
+   const x=vert?720+(k-(count-1)/2)*352:side===1?1316:124
+   const y=vert?(top?46:714):380+(k-(count-1)/2)*140
+   slots.push({x,y,vert,sx:vert?x:x+(side===1?-112:112),sy:vert?y+(top?16:-16):y,side})
   }
  })
  const point=r=>[L+r.cx*scale,T+(r.cy-start)*scale]
@@ -159,7 +159,7 @@ function diagram(i,b,j,mobile=false){
    const path='M'+sx+' '+sy+' L'+x+' '+y
    lines+='<path d="'+path+'" fill="none" stroke="#06131c" stroke-width="4"/><path d="'+path+'" fill="none" stroke="'+c+'" stroke-width="1.8"/><polygon fill="'+c+'" points="'+x+','+y+' '+(ex-uy*5)+','+(ey+ux*5)+' '+(ex+uy*5)+','+(ey-ux*5)+'"/>'
    lines+='<rect x="'+(L+r.x*scale)+'" y="'+(T+(r.y-start)*scale)+'" width="'+Math.max(6,r.w*scale)+'" height="'+Math.max(6,r.h*scale)+'" rx="3" fill="'+c+'" fill-opacity=".09" stroke="'+c+'" stroke-width="1.4"/>'
-   boxes+=card(r,c,'left:'+slot.x/14.4+'%;top:'+slot.y/7.16+'%;width:'+(slot.vert?23.5:18.1)+'%;transform:translate(-50%,-50%);line-height:1.18;')
+   boxes+=card(r,c,'left:'+slot.x/14.4+'%;top:'+slot.y/7.6+'%;width:'+(slot.vert?23.2:14.6)+'%;transform:translate(-50%,-50%);line-height:1.18;')
    if(mobile){
     const width=Math.min(W,Math.max(420,r.w+42)),h=width/3.7
     const mx=bound(r.cx-width/2,0,W-width),my=bound(r.cy-h/2,0,H-h)
@@ -168,7 +168,7 @@ function diagram(i,b,j,mobile=false){
   })
  const extra=j===1?regions[i][0].rows.filter(r=>r.full).map(r=>'<div><b>'+pad(r.id)+' '+escapeText(r.title)+'</b>'+escapeText(r.full)+'</div>').join(''):''
  const title=b.main?'핵심':'상세'
- return '<article data-page="'+i+'"><div class="top"><em>'+groups[p[0]]+'</em><h2>' +escapeText(p[1])+'</h2><span>'+escapeText(p[2])+'</span><small class="push">'+p[8]+' · '+title+' '+(j+1)+' / '+regions[i].length+'</small></div><div class="frame"><div class="board">'+picture+'<svg viewBox="0 0 1440 716">'+lines+'</svg>'+boxes+'</div><div class="mobile">' +mini.join('')+'</div></div>'+(j===0?'<footer><b>읽는 법</b>'+escapeText(p[3])+'</footer>':extra?'<footer>'+extra+'</footer>':'')+'</article>'
+ return '<article data-page="'+i+'"><div class="top"><em>'+groups[p[0]]+'</em><h2>' +escapeText(p[1])+'</h2><span>'+escapeText(p[2])+'</span><small class="push">'+p[8]+' · '+title+' '+(j+1)+' / '+regions[i].length+'</small></div><div class="frame"><div class="board">'+picture+'<svg viewBox="0 0 1440 760">'+lines+'</svg>'+boxes+'</div><div class="mobile">' +mini.join('')+'</div></div>'+(j===0?'<footer><b>읽는 법</b>'+escapeText(p[3])+'</footer>':extra?'<footer>'+extra+'</footer>':'')+'</article>'
 }
 function images(root){
  for(const x of root.querySelectorAll('img'))if(!x.hasAttribute('src')&&(!x.closest('.mobile')||innerWidth<=1000))x.src=urls[x.closest('article').dataset.page]
