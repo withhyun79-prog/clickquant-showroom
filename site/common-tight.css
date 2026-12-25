@@ -1,0 +1,7 @@
+/* common-tight 2026-12-25: mid image large, callout tight, shared by showroom+homepage */
+.mid-figure{margin:24px auto;max-width:1180px;padding:0 8px}
+.mid-figure img{width:100%;height:auto;display:block;border-radius:12px}
+.mid-figure figcaption{font-size:14px;line-height:1.5;margin-top:8px}
+.callout{margin:8px 0;padding:10px 12px;border-radius:10px;line-height:1.45}
+.callout-row{display:grid;gap:8px}
+@media(max-width:640px){.mid-figure{padding:0 4px;margin:16px auto}}
