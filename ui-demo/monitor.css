@@ -21,7 +21,7 @@ button:hover:not(:disabled),input:focus{border-color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 :disabled{opacity:.48;cursor:default}
 section,#strip,#ticker{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);min-width:0;min-height:0}
-main.wrap{display:grid;grid-template-rows:60px 61px minmax(0,1fr) 16px;gap:7px;height:calc(100dvh - var(--nav-h) - 46px);min-height:748px;padding:7px 0}
+main.wrap{display:grid;grid-template-rows:60px auto 61px minmax(0,1fr) 16px;gap:7px;height:calc(100dvh - var(--nav-h) - 46px);min-height:748px;padding:7px 0}
 #strip{padding:0 12px;gap:14px}
 #metrics{flex:1;justify-content:space-between;gap:0}
 #metrics>div{flex:auto;padding:0 16px;border-left:1px solid var(--line)}
@@ -603,3 +603,15 @@ th+th,td+td{border-left:1px solid var(--line)}
 #localDesk .bar{flex-wrap:wrap}
 #speed .line button.pending.buy{background:var(--danger);color:var(--surface)}
 #speed .line button.pending.sell{background:var(--info);color:var(--surface)}
+
+#easyBar{display:flex;align-items:center;gap:14px;padding:6px 12px;flex-wrap:wrap}
+#easySteps{display:flex;gap:6px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+#easySteps li{background:var(--accent-soft);border-radius:999px;padding:3px 10px;font-weight:700}
+#easySteps b{color:var(--accent)}
+#todayCards{display:flex;gap:8px;margin-left:auto}
+#todayCards>div{border:1px solid var(--line);border-radius:var(--r-xs);padding:3px 12px;text-align:center}
+#todayCards strong{display:block;font-size:15px}
+#pnlGo{white-space:nowrap}
+#offReasonBox label{display:grid;gap:6px;margin:10px 0}
+#offReasonBox select{font:inherit;padding:6px}
+@media(max-width:700px){#todayCards{margin-left:0;width:100%}#todayCards>div{flex:1}}

@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex,nofollow">
 <title>클릭퀀트 · 운용보드</title>
 <link rel="stylesheet" href="../design/tokens.css">
-<link rel="stylesheet" href="monitor.css?v=v20_t067">
+<link rel="stylesheet" href="monitor.css?v=20261226_easy5">
 <link rel="stylesheet" href="../design/site-nav.css?v=20261223">
-<script defer src="monitor.js?v=v20_t067"></script>
+<script defer src="monitor.js?v=20261226_easy5"></script>
 </head>
 <body>
 <header class="cq-nav">
@@ -67,6 +67,17 @@
     <div id="metrics"></div>
     <button id="kill" class="stop">긴급 전체 정지</button>
   </div>
+  <section id="easyBar" aria-label="처음 쓰는 사람 안내와 오늘 요약">
+    <ol id="easySteps">
+      <li><b>1</b> 계좌 연결</li><li><b>2</b> 전략 선택</li><li><b>3</b> 모의 실행</li><li><b>4</b> 실제 전환</li>
+    </ol>
+    <div id="todayCards">
+      <div><small>오늘 손익 · 모의</small><strong id="todayPnl">-</strong></div>
+      <div><small>거래 횟수</small><strong id="todayTrades">-</strong></div>
+      <div><small>지금 켜진 전략</small><strong id="todayRunning">-</strong></div>
+    </div>
+    <a id="pnlGo" href="pnl.html">수익분석 보기 →</a>
+  </section>
   <p id="notice" role="alert"></p>
   <div id="watchBar">
     <div id="ticker" aria-label="관심종목"></div>
@@ -248,5 +259,16 @@
   <ol id="audit"></ol>
 </dialog>
 <dialog id="memoBox"><form id="memoForm"><label>호가 메모<input id="memoText" maxlength="20"></label><p>비워 두고 저장하면 삭제됩니다.</p><button>저장</button> <button type="button" id="memoClose">닫기</button></form></dialog>
+<dialog id="offReasonBox" aria-labelledby="offReasonTitle">
+  <h2 id="offReasonTitle">전략을 끄는 이유</h2>
+  <p id="offReasonName"></p>
+  <label>이유 고르기
+    <select id="offReason">
+      <option>오늘은 쉬기</option><option>시장이 불안함</option><option>손실 한도에 가까움</option>
+      <option>설정 다시 보기</option><option>기타</option>
+    </select>
+  </label>
+  <div class="bar"><button type="button" id="offReasonCancel">취소</button><button type="button" id="offReasonSave" class="cs-btn cs-btn--primary">끄고 기록하기</button></div>
+</dialog>
 </body>
 </html>

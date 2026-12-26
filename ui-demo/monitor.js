@@ -1,5 +1,19 @@
 "use strict";
 const el = id => document.getElementById(id);
+
+const easyMessage=msg=>{
+  const m=String(msg||"");
+  if(/잔고|증거금|가용|부족/.test(m))return "돈이 부족합니다. 수량을 줄이거나 잔고를 확인해 주세요.";
+  if(/연결|끊김|실패|중단/.test(m))return "연결이 잠시 끊겼습니다. 조금 뒤 다시 확인해 주세요.";
+  if(/거부|차단|막혔/.test(m))return "주문이 받아들여지지 않았습니다. 수량과 가격을 다시 봐 주세요.";
+  if(/한도/.test(m))return "오늘 정한 한도에 가까워졌습니다. 잠시 쉬는 것도 방법입니다.";
+  if(/수량/.test(m))return "수량을 다시 확인해 주세요.";
+  if(/가격|호가/.test(m))return "가격을 다시 확인해 주세요.";
+  return m;
+};
+const offReasonKey="clickquant.offReasons.v1";
+const loadOffReasons=()=>{try{return JSON.parse(localStorage.getItem(offReasonKey))||{}}catch{return{}}};
+let pendingOff=null;
 // 모의 전용 상품 규격. 가격은 정수 호가, 장부는 원 또는 센트로 보관한다.
 const venueLabel=name=>({"한국투자":"한투","NH투자증권":"NH나무","KB증권":"KB"})[name] || name;
 const pendingVenues=["키움","KB증권","NH투자증권"];
@@ -377,19 +391,31 @@ function render(){
     block.append(node("small",label),strong);
     return block;
   }));
+  el("todayPnl").textContent=(book.realized<0?"−":"+")+currency+money(Math.abs(book.realized));
+  el("todayPnl").className=tone(book.realized);
+  el("todayTrades").textContent=book.orders.filter(o=>o.fill).length+"건";
+  el("todayRunning").textContent=strategies.filter(s=>book.running.includes(s.id)).length+"개";
   table("strategies",["상태","전략 · 조건","진입 → 현재","수익률 · 평가손익","수량 / 체결","SL / TP","제어"],strategies.map(s=>{
     const active=book.running.includes(s.id);
     const info=node("div");
     info.append(node("b",s.name),node("small",s.info));
+    const lastOff=loadOffReasons()[s.id];
+    if(!active&&lastOff)info.append(node("small","끈 이유: "+lastOff));
     const controls=node("div");
-    controls.append(button(active ? "일시정지" : "가동",()=>{
+    controls.append(button(active ? "끄기" : "켜기",()=>{
       if (book.stopped) return;
-      book.running = active ? book.running.filter(id=>id!==s.id) : [...book.running,s.id];
-      commit(s.name + (active ? " 일시정지" : " 가동"));
+      if(active){
+        pendingOff=s;
+        el("offReasonName").textContent=s.name+" 전략을 끕니다. 이유를 남기면 나중에 보기 좋습니다.";
+        el("offReasonBox").showModal();
+        return;
+      }
+      book.running=[...book.running,s.id];
+      commit(s.name+" 켜짐");
     },book.stopped),button("설정",()=>{
       modal(s.name,s.info,null);
       el("config").hidden = false;
-      el("config").textContent = s.config ? JSON.stringify(s.config,null,2) : s.params;
+      el("config").textContent = s.config ? Object.entries(s.config).map(([k,v])=>k+": "+v).join("\n") : s.params;
     }));
 
     const name=s.info.split(" · ")[0],p=s.config?null:book.holdings[name];
@@ -417,9 +443,9 @@ function commit(message,category="운영"){
   if(category)log(message,category);
   save();
   render();
-  el("status").textContent=message;
+  el("status").textContent=easyMessage(message);
   showMode();
-  if(category==="차단")el("feedback").textContent="⚠ "+message;
+  if(category==="차단")el("feedback").textContent="⚠ "+easyMessage(message);
 }
 function modal(title,description,callback) {
   pending = callback;
@@ -1814,3 +1840,15 @@ setInterval(()=>{if(playing)stepMarket(Math.random()<.5?-1:1);else pulse();},180
   tickCalendar();
   setInterval(tickCalendar,1000);
 })();
+
+el("offReasonCancel").onclick=()=>{pendingOff=null;el("offReasonBox").close();};
+el("offReasonSave").onclick=()=>{
+  if(!pendingOff)return;
+  const reason=el("offReason").value;
+  const all=loadOffReasons();all[pendingOff.id]=reason;
+  try{localStorage.setItem(offReasonKey,JSON.stringify(all));}catch{}
+  book.running=book.running.filter(id=>id!==pendingOff.id);
+  const name=pendingOff.name;pendingOff=null;
+  el("offReasonBox").close();
+  commit(name+" 꺼짐 · 이유: "+reason);
+};
