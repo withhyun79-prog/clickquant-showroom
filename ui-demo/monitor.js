@@ -361,7 +361,7 @@ function table(id, labels, rows) {
 function ledger() {
   el("notice").textContent = [
     book.stopped ? "긴급 정지 중 · 보유분 청산만 가능합니다. 잠금을 해제해도 전략은 정지 상태로 유지됩니다." : "",
-    book.lossLocked ? "오늘 손실 한도에 닿았습니다 · 신규 진입과 전략 가동이 멈췄고 청산만 가능합니다(다음 거래일에 풀림)." : "",
+    book.lossLocked ? "오늘 손실 한도에 닿았습니다 · 신규 진입과 전략 가동이 멈췄고 청산만 가능합니다(내일 0시 한국 시간에 풀림)." : "",
     persistent ? "" : "저장소 사용 불가 · 이 화면에서만 변경됩니다."
   ].join(" ").trim();
   el("kill").lastChild.textContent = book.stopped ? "정지 잠금 해제" : "긴급 전체 정지";
@@ -1497,11 +1497,22 @@ function storeRisk(){try{localStorage.setItem(riskKey,JSON.stringify(riskPrefs))
 el("dailyLimit").onchange=e=>{
   const v=e.target.valueAsNumber;
   if(!(v>=0.5&&v<=20)){e.target.value=lossLimitPct()||"";return commit("일일 손실 한도는 0.5~20% 사이로 직접 입력하세요.","차단");}
-  if(book.lossLocked){e.target.value=lossLimitPct();return commit("오늘은 이미 한도에 닿아 다음 거래일에 바꿀 수 있습니다.","차단");}
+  if(book.lossLocked){e.target.value=lossLimitPct();return commit("오늘은 이미 한도에 닿아 내일 0시(한국 시간) 이후에 바꿀 수 있습니다.","차단");}
   riskPrefs={dailyLossPct:v,source:"직접 입력"};
   storeRisk();
   commit("일일 손실 한도 "+v+"%로 설정");
 };
+// 손실 한도는 하루(한국 시간 0시 기준) 단위: 날이 바뀌면 그날 시작 평가자산을 새 기준으로 잡고 잠금을 푼다.
+const kstDay=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+function rollDay(){
+  const today=kstDay();
+  if(book.day===today)return;
+  const first=!book.day;
+  book.day=today;
+  book.dayStart=first&&book.lossLocked?base:equity();
+  if(!first&&book.lossLocked){book.lossLocked=false;log("새 날 · 일일 손실 한도 잠금 해제");}
+  save();
+}
 function updateRisk(){
   const count=book.orders.length;
   el("orderCount").textContent="주문 "+count+"/100건";
@@ -1513,7 +1524,8 @@ function updateRisk(){
     calculateRisk();
     return;
   }
-  const limit=base*limitPct/100,loss=Math.max(0,base-equity());
+  rollDay();
+  const limit=base*limitPct/100,loss=Math.max(0,(book.dayStart??base)-equity());
   const left=Math.max(0,Math.round(100*(1-loss/limit)));
   if(!book.lossLocked&&loss>=limit&&!seeding){
     book.lossLocked=true;
@@ -1629,8 +1641,20 @@ el("popTrade").onclick=()=>{
 };
 switchMarket();
 if(viewParams.get("slot")==="2"&&watch[1])selectSymbol(watch[1]);
-setInterval(()=>{if(playing)stepMarket(Math.random()<.5?-1:1);else pulse();},1800);
-setInterval(()=>{stepLiquidations();checkSmart();},1800);
+// 창이 여러 개(운용보드·수동 매매 창 2개)여도 같은 장부를 한 창만 움직이게 한다: 청산 양보·스마트청산과 모의 시세는 담당 창 하나만 돌린다.
+const winId=Math.random().toString(36).slice(2);
+function lead(key){
+  try{
+    const now=Date.now(),cur=JSON.parse(localStorage.getItem(key)||"null");
+    if(cur&&cur.id!==winId&&now-cur.t<5000)return false;
+    localStorage.setItem(key,JSON.stringify({id:winId,t:now}));
+    return true;
+  }catch{return true;}
+}
+const engineKey="clickquant.paper.engine.v1",marketKey="clickquant.paper.market.v1";
+window.addEventListener("pagehide",()=>{for(const k of [engineKey,marketKey]){try{if(JSON.parse(localStorage.getItem(k)||"null")?.id===winId)localStorage.removeItem(k);}catch{}}});
+setInterval(()=>{if(playing&&lead(marketKey))stepMarket(Math.random()<.5?-1:1);else pulse();},1800);
+setInterval(()=>{if(lead(engineKey)){stepLiquidations();checkSmart();}},1800);
 
 // The bridge has a separate ledger. No V11 shortcut or strategy routes to this form.
 (()=>{
