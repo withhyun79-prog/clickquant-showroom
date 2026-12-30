@@ -18,7 +18,7 @@ let pendingOff=null;
 const venueLabel=name=>({"한국투자":"한투","NH투자증권":"NH나무","KB증권":"KB"})[name] || name;
 const pendingVenues=["키움","KB증권","NH투자증권"];
 const planned=["키움","NH투자증권","KB증권"];
-const brokers=["유안타","DB","토스증권","한국투자","키움",...planned];
+const brokers=["DB","유안타","토스증권","한국투자",...planned];
 const exchanges=["업비트","빗썸","코인원"];
 const markets={
   국내주식:{quotes:{삼성전자:73400,현대차:241000,NAVER:185000,기아:102000,카카오:42300,LG전자:95800,SK하이닉스:192000,삼성SDI:230000,셀트리온:162000},
@@ -199,6 +199,8 @@ function log(message,category="운영"){
 }
 
 const best=(s,d)=>quotes[s]+(d==="매수"?tick(s):0);
+// 시장가는 코인 현물 매수(진입)에만 허용한다. 청산은 어떤 경로든 지정가 1틱 양보로만 나간다.
+const marketAllowed=d=>d==="매수"&&market==="KRW 현물";
 
 function reserved(direction, symbol, skip) {
   return book.orders.reduce((sum, o) => {
@@ -217,10 +219,13 @@ function validate(symbol,direction,type,qty,price,close,skip) {
   const quote = quotes[symbol];
   const buy = direction === "매수";
   if (book.stopped && !close) throw Error("긴급 정지 중입니다.");
+  if (type==="시장가" && !marketAllowed(direction)) throw Error("시장가는 코인 매수에만 쓸 수 있습니다. 청산은 지정가 1틱 양보로만 나갑니다.");
+  if (book.lossLocked && !close && buy) throw Error("오늘 손실 한도에 닿아 신규 진입이 멈췄습니다. 청산만 가능합니다.");
   if (!Number.isSafeInteger(qty) || qty < 1) throw Error("수량은 1"+unit+" 이상 정수로 입력하세요.");
   if (!Number.isSafeInteger(price) || price < 1 || Math.abs(price - quote) * 100 > quote * 5)
     throw Error("지정가는 현재가의 ±5% 안에서 입력하세요.");
-  if(!seeding)guard(symbol,qty,price);
+  // 청산은 진입용 수량·거리 보호에 막히지 않는다(가격은 엔진이 현재가 기준으로 정한다).
+  if(!seeding&&!close)guard(symbol,qty,price);
   if(price%tick(symbol))throw Error("호가 단위 "+display(tick(symbol))+"에 맞춰 입력하세요.");
   if (buy && qty * valueAt(symbol,price) > available(skip)) throw Error("주문가능금액을 초과했습니다.");
   if (!buy && qty > sellable(symbol,skip)) throw Error("매도 가능 수량을 초과했습니다. 미체결 매도를 확인하세요.");
@@ -248,7 +253,8 @@ function order(symbol,direction,type,qty,price,close=false,skip=null){
       if (!pos.qty) delete book.holdings[symbol];
     }
   }
-  book.orders.unshift({time:clock(),symbol,side:direction,type,qty,price,fill:fill ? quote : null,state});
+  book.seq=(book.seq||0)+1;
+  book.orders.unshift({id:book.seq,time:clock(),symbol,side:direction,type,qty,price,fill:fill ? quote : null,state});
   const detail=symbol+" "+direction+" "+qty+unit+" × "+priceText(price)+quoteUnit();
   log((skip?"정정 · ":"")+detail,"주문");
   if(fill&&!seeding){
@@ -259,6 +265,49 @@ function order(symbol,direction,type,qty,price,close=false,skip=null){
   if(fill)log(symbol+" "+direction+" "+qty+unit+" × "+priceText(quote)+quoteUnit(),"체결");
   return symbol + " " + direction + " " + qty + unit+" · " + state;
 }
+
+// 청산 엔진: 현재가(매수 1호가)에 지정가로 내고, 체결되지 않으면 1틱씩 양보한다.
+// 정한 틱까지 양보해도 안 되면 멈추고 고객에게 직접 처리하도록 알린다. 시장가는 쓰지 않는다.
+const giveupTicks=()=>Math.max(0,Math.min(10,Math.floor(Number(pro.giveup)||0)));
+function liquidateLimit(name,qty,reason,maxGiveup){
+  if(!Number.isSafeInteger(qty)||qty<1)throw Error("청산 수량을 확인하세요.");
+  const job={name,qty,reason,step:0,max:maxGiveup??giveupTicks(),state:"진행",id:null};
+  const message=placeLiquidation(job);
+  (book.liqs||=[]).unshift(job);
+  if(book.liqs.length>30)book.liqs.length=30;
+  return message;
+}
+function placeLiquidation(job){
+  const price=quotes[job.name]-job.step*tick(job.name);
+  const message=order(job.name,"매도","지정가",job.qty,price,true);
+  const placed=book.orders[0];
+  job.id=placed.id;
+  log(job.name+" "+job.reason+" · 지정가 "+priceText(price)+quoteUnit()+" · 양보 "+job.step+"/"+job.max+"틱","청산");
+  if(placed.fill)job.state="완료";
+  return message+" · "+job.reason+" 지정가";
+}
+function stepLiquidations(){
+  if(!book?.liqs)return;
+  let changed=false;
+  for(const job of book.liqs){
+    if(job.state!=="진행")continue;
+    const placed=book.orders.find(o=>o.id===job.id);
+    if(!placed||placed.state==="체결"){job.state=placed?"완료":"중단";changed=true;continue;}
+    if(placed.state!=="미체결"){job.state="중단";changed=true;continue;}
+    if(job.step>=job.max){
+      job.state="직접 처리 필요";
+      log(job.name+" "+job.reason+" · "+job.max+"틱까지 양보해도 체결되지 않음 · 주문은 그대로 두었습니다. 직접 정정하거나 취소하세요.","차단");
+      changed=true;continue;
+    }
+    placed.state="취소";
+    job.step++;
+    try{placeLiquidation(job);}
+    catch(e){job.state="직접 처리 필요";log(job.name+" 청산 양보 실패 · "+e.message,"차단");}
+    changed=true;
+  }
+  if(changed){save();render();}
+}
+const activeLiquidation=name=>(book.liqs||[]).some(j=>j.name===name&&j.state==="진행");
 
 function initialize() {
   try {
@@ -312,6 +361,7 @@ function table(id, labels, rows) {
 function ledger() {
   el("notice").textContent = [
     book.stopped ? "긴급 정지 중 · 보유분 청산만 가능합니다. 잠금을 해제해도 전략은 정지 상태로 유지됩니다." : "",
+    book.lossLocked ? "오늘 손실 한도에 닿았습니다 · 신규 진입과 전략 가동이 멈췄고 청산만 가능합니다(다음 거래일에 풀림)." : "",
     persistent ? "" : "저장소 사용 불가 · 이 화면에서만 변경됩니다."
   ].join(" ").trim();
   el("kill").lastChild.textContent = book.stopped ? "정지 잠금 해제" : "긴급 전체 정지";
@@ -395,15 +445,21 @@ function render(){
   el("todayPnl").className=tone(book.realized);
   el("todayTrades").textContent=book.orders.filter(o=>o.fill).length+"건";
   el("todayRunning").textContent=strategies.filter(s=>book.running.includes(s.id)).length+"개";
-  table("strategies",["상태","전략 · 조건","진입 → 현재","수익률 · 평가손익","수량 / 체결","SL / TP","제어"],strategies.map(s=>{
+  table("strategies",["상태","전략 · 조건","진입 → 현재","수익률 · 평가손익","수량 / 체결","손절 · 청산","제어"],strategies.map(s=>{
     const active=book.running.includes(s.id);
     const info=node("div");
     info.append(node("b",s.name),node("small",s.info));
     const lastOff=loadOffReasons()[s.id];
     if(!active&&lastOff)info.append(node("small","끈 이유: "+lastOff));
+    const smart=s.config?.smartLiquidation;
+    if(s.config)info.append(node("small",smart?.enabled&&smart.consent?.agreed
+      ?"스마트청산 켜짐 · 평가손실 "+smart.triggerLossPct+"% · 동의 "+smart.consent.agreedAt.replace("T"," ").slice(0,16)+" UTC"
+      :"스마트청산 꺼짐",smart?.enabled?"positive":""));
     const controls=node("div");
     controls.append(button(active ? "끄기" : "켜기",()=>{
       if (book.stopped) return;
+      if(!active&&book.lossLocked)return commit("오늘 손실 한도에 닿아 전략을 켤 수 없습니다.","차단");
+      if(!active&&!lossLimitPct())return commit("일일 손실 한도를 먼저 입력하세요. 오른쪽 아래 한도 칸에서 직접 정합니다.","차단");
       if(active){
         pendingOff=s;
         el("offReasonName").textContent=s.name+" 전략을 끕니다. 이유를 남기면 나중에 보기 좋습니다.";
@@ -426,7 +482,8 @@ function render(){
     const price=node("span",p?priceText(average(name,p))+" → "+priceText(mark):"—");
     const result=node("b",p?pct(rate)+" · "+signed(valueAt(name,mark)*p.qty-p.cost)+suffix:"—",tone(rate));
     const size=p?p.qty+unit+" / "+count+"건":"—";
-    const limits=p?"SL "+pro.sl+" / TP "+pro.tp:"—";
+    const stopRule=s.config?.risk?.stopLoss;
+    const limits=s.config?(stopRule?stopRule.label:"—")+" · 청산 지정가 최대 "+(s.config.execution?.exitOrderPolicy?.maxGiveupTicks??"?")+"틱 양보":p?"SL "+pro.sl+" / TP "+pro.tp:"—";
     if(p)price.title="모의 기준 · 손절 "+priceText(mark-step*pro.sl)+" / 목표 "+priceText(mark+step*pro.tp);
     return [status,info,price,result,size,limits,controls];
   }));
@@ -460,8 +517,8 @@ function modal(title,description,callback) {
 }
 function closePosition(symbol) {
   const max = sellable(symbol);
-  modal(symbol+" 청산", "최대 "+max+unit+" · 미체결 매도 수량 제외. 수량을 줄이면 부분 청산합니다. 현재가로 즉시 체결됩니다.",
-    ()=>commitOrder(order(symbol,"매도","시장가",el("closeQty").valueAsNumber,quotes[symbol],true)));
+  modal(symbol+" 청산", "최대 "+max+unit+" · 미체결 매도 수량 제외. 수량을 줄이면 부분 청산합니다. 현재가에 지정가로 내고, 체결되지 않으면 1틱씩 최대 "+giveupTicks()+"틱 양보합니다. 시장가는 쓰지 않습니다.",
+    ()=>commitOrder(liquidateLimit(symbol,el("closeQty").valueAsNumber,"포지션 청산")));
   el("closeLabel").hidden = el("closeQty").disabled = false;
   el("closeQty").max=max; el("closeQty").value="";
   el("closeQty").required = true;
@@ -508,6 +565,9 @@ function estimate(){
   if(coinView)return;
   el("orderPanel").dataset.side=side;
   const price=el("price");
+  const marketTab=el("kind").children[1];
+  marketTab.disabled=!marketAllowed(side||"매수");
+  marketTab.title=marketTab.disabled?"시장가는 코인 매수에만 쓸 수 있습니다":"";
   price.disabled=kind==="시장가";
   if(price.disabled)price.value=display(best(symbol,side));
   const qty=el("qty").valueAsNumber,value=inputPrice(price);
@@ -994,11 +1054,10 @@ function submitSpeed(direction,limit){
   else execute();
 }
 for(const b of document.querySelectorAll("[data-market]"))speedAction(b,()=>submitSpeed(b.dataset.market));
-el("liquidate").onclick=()=>modal(symbol+" 전량 청산","해당 종목의 미체결 및 대기 조건을 취소하고 보유 전량을 시장가로 매도합니다.",()=>{
-  guard(symbol,book.holdings[symbol].qty,quotes[symbol]);
+el("liquidate").onclick=()=>modal(symbol+" 전량 청산","해당 종목의 미체결 및 대기 조건을 취소하고, 보유 전량을 현재가에 지정가로 냅니다. 체결되지 않으면 1틱씩 최대 "+giveupTicks()+"틱 양보하고, 그래도 안 되면 멈추고 알려 드립니다. 시장가는 쓰지 않습니다.",()=>{
   openOrders().forEach(o=>o.state="취소");
   for(const s of book.stops||[])if(s.symbol===symbol&&s.state==="대기")s.state="취소";
-  commitOrder(order(symbol,"매도","시장가",book.holdings[symbol].qty,quotes[symbol],true));
+  commitOrder(liquidateLimit(symbol,book.holdings[symbol].qty,"전량 청산"));
 });
 
 function drawSpeed(){
@@ -1079,7 +1138,11 @@ function drawSpeed(){
     line.append(node("span",null,"profile"),...cells("매도"),quote,...cells("매수").reverse());
     el("levels").append(line);
   }
-  for(const b of document.querySelectorAll("[data-market]"))b.disabled=book.stopped||!speedReady();
+  for(const b of document.querySelectorAll("[data-market]")){
+    const ok=marketAllowed(b.dataset.market);
+    b.style.visibility=ok?"":"hidden";
+    b.disabled=!ok||book.stopped||!speedReady();
+  }
   paintVolumes();
   paintProfile();
   chart();
@@ -1093,13 +1156,13 @@ function conditional(type){
   if(!Number.isInteger(ticks)||ticks<1||ticks>50)return commit("STOP Ticks 1~50 정수","차단");
   const trigger=quotes[symbol]-ticks*tick(symbol);
   const descriptions={
-    STOP:"하락 시 시장가 매도",
-    OCO:"상승·하락 매도 조건 중 하나가 체결되면 나머지 취소",
-    OSO:"지금 시장가 매수 체결 후 하락 매도 조건 등록"
+    STOP:"하락 시 지정가 1틱 양보 매도",
+    OCO:"상승·하락 매도 조건 중 하나가 체결되면 나머지 취소(지정가 1틱 양보)",
+    OSO:"지금 매도 1호가에 지정가 매수 체결 후 하락 매도 조건 등록"
   };
   modal(type+" · 모의",symbol+" "+qty+unit+" · "+ticks+"틱 · "+descriptions[type]+" (내역에서 수동 발동)",()=>{
-    validate(symbol,direction,"시장가",qty,best(symbol,direction));
-    if(type==="OSO")order(symbol,"매수","시장가",qty,best(symbol,"매수"));
+    validate(symbol,direction,"지정가",qty,best(symbol,direction),direction==="매도");
+    if(type==="OSO")order(symbol,"매수","지정가",qty,best(symbol,"매수"));
     const group=(book.stops||=[]).length;
     const add=price=>book.stops.unshift({symbol,qty,type,price,group,state:"대기"});
     add(trigger);
@@ -1117,9 +1180,9 @@ function historyRows(){
     if(s.state!=="대기")row.append(s.state);
     else row.append(button("발동",()=>{
       try{
-        validate(s.symbol,"매도","시장가",s.qty,quotes[s.symbol]);
+        validate(s.symbol,"매도","지정가",s.qty,quotes[s.symbol],true);
         if(s.atm)cancelGroup(s);
-        const message=order(s.symbol,"매도","시장가",s.qty,quotes[s.symbol]);
+        const message=liquidateLimit(s.symbol,s.qty,s.type+" 발동");
         s.state="체결";
         for(const other of stops)if(other.group===s.group&&other.state==="대기")other.state="취소";
         log(s.type+" 발동 · "+message,"체결");
@@ -1133,8 +1196,8 @@ function historyRows(){
 // 로컬 시연 설정. 오디오는 탭을 열 때마다 명시적으로 켠다.
 const proKey="clickquant.paper.dom.v2";
 const flags={counts:"건수",apq:"APQ",svp:"SVP",memo:"메모",pull:"Pull/Stack"};
-const numbers=["maxQty","slip","whale","recenter","template","tp","sl","ts"];
-let pro={maxQty:0,slip:0,whale:0,recenter:0,template:0,tp:0,sl:0,ts:0,
+const numbers=["maxQty","slip","whale","recenter","template","tp","sl","ts","giveup"];
+let pro={maxQty:0,slip:0,whale:0,recenter:0,template:0,tp:0,sl:0,ts:0,giveup:0,
   counts:true,apq:true,svp:true,memo:true,pull:true,presets:[],keys:["Space","Esc","F","R"]};
 try{Object.assign(pro,JSON.parse(localStorage.getItem(proKey)));}catch{}
 pro.sound=false;
@@ -1238,13 +1301,13 @@ function triggerATM(){
     if(leg.state!=="대기")continue;
     if(leg.type==="TS")leg.price=Math.max(leg.price,mark-leg.ts*tick(symbol));
     if(leg.type==="TP"?mark<leg.price:mark>leg.price)continue;
-    if(sellable(symbol)<leg.qty||leg.qty>pro.maxQty){
+    if(sellable(symbol)<leg.qty){
       if(!leg.warned)log(symbol+" ATM · 매도 가능 수량과 한도 확인","차단");
       leg.warned=true;
       continue;
     }
     cancelGroup(leg);
-    order(symbol,"매도","시장가",leg.qty,mark,true);
+    liquidateLimit(symbol,leg.qty,"ATM "+leg.type);
     leg.state="체결";
     log(symbol+" "+leg.type+" 체결 · 반대 조건 취소","체결");
   }
@@ -1415,15 +1478,74 @@ function chart(){
 new ResizeObserver(chart).observe(el("candles"));
 savePro();
 
-// 한 시연 세션을 하루로 간주한다. 게이지 자체는 주문을 차단하지 않는다.
+// 한 시연 세션을 하루로 간주한다. 일일 손실 한도는 고객이 정한 값을 쓰고, 닿으면 신규 진입을 멈춘다.
+const riskKey="clickquant.paper.risk.v1";
+let riskPrefs={};
+try{riskPrefs=JSON.parse(localStorage.getItem(riskKey))||{};}catch{riskPrefs={};}
+function lossLimitPct(){const v=Number(riskPrefs.dailyLossPct);return v>=0.5&&v<=20?v:0;}
+function strategyLossPct(){
+  const list=strategies.map(s=>Number(s.config?.risk?.dailyMaxLossPct)).filter(v=>v>=0.5&&v<=20);
+  return list.length?Math.min(...list):0;
+}
+function syncLossInput(){
+  if(!riskPrefs.dailyLossPct&&strategyLossPct()){riskPrefs={dailyLossPct:strategyLossPct(),source:"전략 파일"};storeRisk();}
+  const input=el("dailyLimit");
+  if(document.activeElement!==input)input.value=lossLimitPct()||"";
+  el("dailySource").textContent=lossLimitPct()?(riskPrefs.source||"직접 입력"):"미입력";
+}
+function storeRisk(){try{localStorage.setItem(riskKey,JSON.stringify(riskPrefs));}catch{}}
+el("dailyLimit").onchange=e=>{
+  const v=e.target.valueAsNumber;
+  if(!(v>=0.5&&v<=20)){e.target.value=lossLimitPct()||"";return commit("일일 손실 한도는 0.5~20% 사이로 직접 입력하세요.","차단");}
+  if(book.lossLocked){e.target.value=lossLimitPct();return commit("오늘은 이미 한도에 닿아 다음 거래일에 바꿀 수 있습니다.","차단");}
+  riskPrefs={dailyLossPct:v,source:"직접 입력"};
+  storeRisk();
+  commit("일일 손실 한도 "+v+"%로 설정");
+};
 function updateRisk(){
   const count=book.orders.length;
-  const ratio=Math.max((base-equity())/(base*.02),count/100);
-  const left=book.stopped?0:Math.max(0,Math.round(100*(1-ratio)));
   el("orderCount").textContent="주문 "+count+"/100건";
-  el("headroom").value=left;
-  el("remaining").textContent=book.stopped?"전체 정지":"킬스위치 여유 "+left+"%";
+  syncLossInput();
+  const limitPct=lossLimitPct();
+  if(!limitPct){
+    el("headroom").value=0;
+    el("remaining").textContent=book.stopped?"전체 정지":"한도 미입력 · 직접 입력해야 전략을 켤 수 있습니다";
+    calculateRisk();
+    return;
+  }
+  const limit=base*limitPct/100,loss=Math.max(0,base-equity());
+  const left=Math.max(0,Math.round(100*(1-loss/limit)));
+  if(!book.lossLocked&&loss>=limit&&!seeding){
+    book.lossLocked=true;
+    const n=book.running.length;
+    book.running=[];
+    log("일일 손실 한도 "+limitPct+"% 도달 · 신규 진입 정지 · 전략 "+n+"건 정지 · 청산만 가능","차단");
+    save();
+  }
+  el("headroom").value=book.stopped||book.lossLocked?0:left;
+  el("remaining").textContent=book.stopped?"전체 정지":book.lossLocked?"한도 도달 · 오늘은 신규 진입 정지"
+    :"남은 여유 "+currency+money(Math.max(0,Math.round(limit-loss)))+" ("+left+"%)";
   calculateRisk();
+}
+// 스마트청산: 고객이 켜고 동의한 가동 전략만, 정한 손실률에 닿은 보유 종목을 지정가 1틱 양보로 정리한다.
+function checkSmart(){
+  if(!book||coinView)return;
+  for(const s of strategies){
+    const smart=s.config?.smartLiquidation;
+    if(!smart?.enabled||!smart.consent?.agreed||!book.running.includes(s.id))continue;
+    const trigger=Number(smart.triggerLossPct),max=Number(smart.maxGiveupTicks);
+    if(!(trigger>0))continue;
+    for(const [name,p] of Object.entries(book.holdings)){
+      const code=spec.codes[names.indexOf(name)]||"";
+      if(!(s.config.symbols||[]).some(x=>x===name||x===code||String(x).endsWith(name)))continue;
+      const lossPct=(p.cost-valueAt(name,quotes[name])*p.qty)/p.cost*100;
+      if(lossPct<trigger||activeLiquidation(name))continue;
+      const qty=sellable(name);
+      if(qty<1)continue;
+      try{commitOrder(liquidateLimit(name,qty,"스마트청산("+s.name+")",Number.isFinite(max)?max:giveupTicks()));}
+      catch(e){commit(name+" 스마트청산 실패 · "+e.message,"차단");}
+    }
+  }
 }
 function calculateRisk(){
   const [entry,sl,tp]=["entry","loss","target"].map(id=>inputPrice(el(id)));
@@ -1498,8 +1620,17 @@ setUnits("");
 for(const name of [...brokers,...exchanges])el("venue").add(new Option(venueLabel(name)+(pendingVenues.includes(name)?" · 연결 중":""),name));
 el("venue").onchange=e=>{venue=e.target.value;switchMarket();};
 el("market").onchange=e=>{market=e.target.value;switchMarket();};
+// 수동 매매 창: 같은 화면을 매매 전용 보기로 열어 스피드주문 2개를 나란히 둔다(모든 사용자).
+const viewParams=new URLSearchParams(location.search);
+if(viewParams.get("view")==="trade")document.body.classList.add("view-trade");
+el("popTrade").onclick=()=>{
+  const w=window.open("trade.html","clickquant-trade","width=1480,height=900");
+  if(!w)location.href="trade.html";
+};
 switchMarket();
+if(viewParams.get("slot")==="2"&&watch[1])selectSymbol(watch[1]);
 setInterval(()=>{if(playing)stepMarket(Math.random()<.5?-1:1);else pulse();},1800);
+setInterval(()=>{stepLiquidations();checkSmart();},1800);
 
 // The bridge has a separate ledger. No V11 shortcut or strategy routes to this form.
 (()=>{

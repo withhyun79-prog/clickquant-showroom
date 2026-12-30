@@ -677,6 +677,23 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
   /* ============================================================
      Step 6 · 자금관리·리스크·시간청산·트레일링·분할매수·분할청산
      ============================================================ */
+  /* 교과서 기본값: 지표를 만든 사람이 발표했거나 교과서에 가장 널리 실린 값. 추천값이 아니다. */
+  var STD = {
+    ema_cross: { src: '고전 골든크로스 기준(50·200일선)', v: { fast: 50, slow: 200 } },
+    ichimoku: { src: '호소다 고이치 원래 값(9·26·52)', v: { tenkan: 9, kijun: 26, spanB: 52 } },
+    supertrend: { src: '널리 쓰이는 기본값(ATR 10 · 3배)', v: { atrPeriod: 10, mult: 3 } },
+    macd: { src: '제럴드 아펠 원래 값(12·26·9)', v: { fast: 12, slow: 26, signal: 9 } },
+    adx: { src: '웰스 와일더 원래 값(14) · 추세 기준 25', v: { period: 14, diPeriod: 14, threshold: 25 } },
+    donchian: { src: '터틀 트레이딩 시스템1(진입 20 · 청산 10)', v: { entry: 20, exit: 10 } },
+    vol_break: { src: '래리 윌리엄스 변동성 돌파(K 0.5 · 직전 1봉)', v: { k: 0.5, lookback: 1 } },
+    bb_squeeze: { src: '존 볼린저 원래 값(20 · 2σ)', v: { period: 20, mult: 2 } },
+    bb_touch: { src: '존 볼린저 원래 값(20 · 2σ)', v: { period: 20, mult: 2 } },
+    bb_lower: { src: '존 볼린저 원래 값(20 · 2σ)', v: { period: 20, mult: 2 } },
+    stoch: { src: '조지 레인 기본값(14·3·3 · 20/80)', v: { kPeriod: 14, kSmooth: 3, dPeriod: 3, oversold: 20, overbought: 80 } },
+    rsi: { src: '웰스 와일더 원래 값(14 · 30/70)', v: { period: 14, oversold: 30, overbought: 70 } },
+    cci: { src: '도널드 램버트 원래 값(20 · ±100)', v: { period: 20, buy: -100, sell: 100 } },
+    atr_dca: { src: '웰스 와일더 ATR 기본 기간(14)', v: { atrPeriod: 14 } }
+  };
   var S6F = {
     fixedAmountKrw: { label: '고정 주문 금액', unit: '원', def: '', min: 10000, max: 100000000, step: 10000, rule: function(v){ return '매 진입마다 ' + won(v); } },
     accountPct: { label: '자산 비율', unit: '%', def: '', min: 0.5, max: 100, step: 0.5, rule: function(v){ return '자산의 ' + fnum(v) + '%'; } },
@@ -720,6 +737,8 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     maxHoldBars: { label: '최대 보유 봉 수', unit: '봉', def: '', min: 1, max: 2000, step: 1, int: true, rule: function(v){ return '보유 ' + v + '봉을 넘기면 청산'; } },
     maxHoldHours: { label: '최대 보유 시간', unit: '시간', def: '', min: 1, max: 720, step: 1, int: true, rule: function(v){ return '보유 ' + v + '시간을 넘기면 청산'; } },
     sidewaysBars: { label: '횡보 판정 기간', unit: '봉', def: '', min: 3, max: 200, step: 1, int: true, rule: function(v){ return '최근 ' + v + '봉 동안'; } },
+    exitGiveupTicks: { label: '청산 최대 양보 틱', unit: '틱', def: '', min: 1, max: 10, step: 1, int: true, rule: function(v){ return '청산은 지정가로 내고, 체결되지 않으면 1틱씩 최대 ' + v + '틱 양보(시장가 미사용)'; } },
+    smartLiqLossPct: { label: '스마트청산 발동 손실률(진입금액 대비)', unit: '%', def: '', min: 0.5, max: 50, step: 0.5, rule: function(v){ return '평가손실이 진입금액의 ' + fnum(v) + '%에 닿으면 자동 정리 시작'; } },
     sidewaysBandPct: { label: '횡보 수익률 밴드', unit: '±%', def: '', min: 0.1, max: 20, step: 0.1, rule: function(v){ return '수익률이 ±' + fnum(v) + '% 안에 머물면 청산'; } }
   };
   var S6B = {
@@ -733,7 +752,8 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     breakevenEnabled: { label: '본절 이동(브레이크이븐)', def: true },
     maxHoldEnabled: { label: '최대 보유 시간 청산', def: true },
     sidewaysEnabled: { label: '횡보 정체 탈출', def: true },
-    remainderTrailing: { label: '잔량 트레일링 연동', def: true }
+    remainderTrailing: { label: '잔량 트레일링 연동', def: true },
+    smartLiqEnabled: { label: '스마트청산 사용', def: false }
   };
   /* ── 빌더 통합 선택기: 증권사 4곳(시연 기준) + 국내 코인 3사 ──
      근거: 증권사 4곳·코인 3사 연동 어댑터 명세
@@ -952,10 +972,14 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
 
   function s6f(id){ var f = S6F[id]; var raw = lsGet(sk('f_' + id)); if (raw === null || raw === '') return ''; var x = parseFloat(raw); return isFinite(x) ? x : ''; }
   function s6fSet(id, raw){ s('f_' + id, raw); }
-  function s6b(id){ var b = S6B[id]; var v = lsGet(sk('b_' + id)); if (v === null || v === '') return false; return v === '1'; }
+  /* 일일 손실 한도는 필수 항목이다. 값은 고객이 직접 입력한다. */
+  function s6b(id){ if (id === 'dailyLossEnabled') return true; var b = S6B[id]; var v = lsGet(sk('b_' + id)); if (v === null || v === '') return false; return v === '1'; }
   function s6bSet(id, v){ s('b_' + id, v ? '1' : '0'); }
   function s6m(id){ return g('m_' + id, ''); }
   function s6mSet(id, v){ s('m_' + id, v); }
+  var SMART_TEXT = '스마트청산을 켜면, 평가손실이 위 비율에 닿을 때 내 포지션이 지정가로 1틱씩, 정한 틱까지 양보하며 자동 정리된다는 것과, 그래도 체결되지 않으면 직접 처리해야 한다는 것을 이해하고 직접 선택합니다.';
+  function smartConsent(){ try { var c = JSON.parse(g('smart_consent', 'null')); return (c && typeof c.at === 'string') ? c : null; } catch (e) { return null; } }
+  function smartConsentValid(){ var c = smartConsent(); return !!c && c.lossPct === s6f('smartLiqLossPct') && c.giveup === s6f('exitGiveupTicks'); }
 
   function curExchange(){ var id=s6m('exchange'); return VENUE_ORDER.includes(id) ? id : ''; }
   function curVenue(){ return EXCHANGES[curExchange()] || {name:'기관 미설정',group:'',marketOrder:[],markets:{}}; }
@@ -1131,6 +1155,8 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     if (scaleInMode() === 'equal_interval'){
       if (s6f('scaleInFirstPct') >= 100) out.push('분할매수: 1차 투입 비중이 100%면 추가 분할 매수가 불가능합니다. 95% 이하로 낮춰 주세요.');
     }
+    /* 스마트청산은 조건과 별도 동의가 모두 있어야 한다 */
+    if (s6b('smartLiqEnabled') && !smartConsentValid()) out.push('스마트청산: 조건을 입력하고 동의를 직접 체크하세요. 조건을 바꾸면 다시 동의해야 합니다.');
     /* 필터 중 Step6에 연결된 것 */
     ['kimchi','btcRegime','time'].forEach(function(id){
       if (fIsOn(id)) out = out.concat(filterIssues(filterObj(id), fValues(filterObj(id))));
@@ -1164,7 +1190,8 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     if (st === 'fixed_pct') a.push('stopFixedPct');
     else if (st === 'swing_low') a.push('swingLookback','swingBufferPct');
     else if (st === 'atr') a.push('atrPeriod','atrMult');
-    if (s6b('dailyLossEnabled')) a.push('dailyLossPct');
+    a.push('dailyLossPct', 'exitGiveupTicks');
+    if (s6b('smartLiqEnabled')) a.push('smartLiqLossPct');
     if (s6b('mddEnabled')) a.push('mddPct');
     if (s6b('cooldownEnabled')) a.push('cooldownLosses','cooldownHours');
     if (s6b('killEnabled')) a.push('killTtlSec');
@@ -1286,7 +1313,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     var stop = stopBlock();
     var risk = {
       stopLoss: stop,
-      dailyMaxLossPct: s6b('dailyLossEnabled') ? s6f('dailyLossPct') : null,
+      dailyMaxLossPct: s6f('dailyLossPct'),
       maxDrawdownStop: { enabled: s6b('mddEnabled'), maxDrawdownPct: s6b('mddEnabled') ? s6f('mddPct') : null },
       consecutiveLossCooldown: { enabled: s6b('cooldownEnabled'), losses: s6b('cooldownEnabled') ? Math.round(s6f('cooldownLosses')) : null, hours: s6b('cooldownEnabled') ? Math.round(s6f('cooldownHours')) : null },
       killSwitch: { enabled: s6b('killEnabled'), stages: ['신규 주문 차단', '전량 청산'], confirmTtlSec: s6b('killEnabled') ? Math.round(s6f('killTtlSec')) : null },
@@ -1360,6 +1387,8 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       execution: {
         orderType: curOrder(),
         orderTypeLabel: orderLabel(curOrder()),
+        entryOrderType: curOrder(),
+        exitOrderPolicy: { type: 'limit_giveup_1tick', label: '지정가 · 미체결 시 1틱씩 양보', marketOrderAllowed: false, giveupTicksPerStep: 1, maxGiveupTicks: Math.round(s6f('exitGiveupTicks')), whenExhausted: 'stop_and_notify_user' },
         maxSlippagePct: s6b('slippageEnabled') ? s6f('maxSlippagePct') : null
       },
       capitalManagement: capital,
@@ -1368,6 +1397,9 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       trailingStop: trailing,
       scaleIn: scaleIn,
       scaleOut: scaleOut,
+      smartLiquidation: (function(){ var on = s6b('smartLiqEnabled'), c = smartConsent();
+        return { enabled: on, triggerLossPct: on ? s6f('smartLiqLossPct') : null, method: 'limit_giveup_1tick', maxGiveupTicks: on ? Math.round(s6f('exitGiveupTicks')) : null, whenExhausted: 'stop_and_notify_user',
+          consent: on && smartConsentValid() ? { agreed: true, agreedAt: c.at, text: SMART_TEXT } : { agreed: false, agreedAt: null, text: SMART_TEXT } }; })(),
       confirmation: {
         userConfirmed: !!confirmFlag,
         text: '이 전략·파라미터·리스크 설정은 이용자 본인이 직접 선택·확인했으며, 모의 결과는 실거래 성과가 아님을 이해합니다.'
@@ -1448,10 +1480,12 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     }
     var farr = []; FILTERS.forEach(function(f){ if (fIsOn(f.id)) farr.push(fSentence(f)); });
     items.push(['시장 필터', farr.length ? farr.join(' / ') : '추가 시장 필터 없음']);
+    items.push(['청산 주문', '지정가로 내고 체결되지 않으면 1틱씩 최대 ' + (isFinite(s6f('exitGiveupTicks')) && s6f('exitGiveupTicks') !== '' ? Math.round(s6f('exitGiveupTicks')) : '?') + '틱 양보 · 시장가 미사용 · 끝까지 안 되면 직접 처리 안내']);
+    items.push(['스마트청산', s6b('smartLiqEnabled') ? ('켜짐 · 평가손실 ' + fnum(s6f('smartLiqLossPct')) + '% 도달 시 자동 정리' + (smartConsentValid() ? ' · 동의함' : ' · 동의 필요')) : '꺼짐']);
     items.push(['주문 실행', orderLabel(curOrder()) + (mkt.orders.indexOf('market') < 0 ? ' (시장가 구조적 차단 → 지정가만)' : '') + (s6b('slippageEnabled') ? ', 슬리피지 상한 ' + fnum(s6f('maxSlippagePct')) + '%' : '')]);
     items.push(['① 자금관리', sizingSentence()]);
     var riskArr = [stopSentence()];
-    if (s6b('dailyLossEnabled')) riskArr.push('일일 최대 손실 ' + fnum(s6f('dailyLossPct')) + '%');
+    riskArr.push('일일 최대 손실 ' + (s6f('dailyLossPct') === '' ? '미입력' : fnum(s6f('dailyLossPct')) + '%'));
     if (s6b('mddEnabled')) riskArr.push('누적 낙폭 ' + s6f('mddPct') + '% 자동 정지');
     if (s6b('cooldownEnabled')) riskArr.push('연속 ' + Math.round(s6f('cooldownLosses')) + '회 손절 시 ' + Math.round(s6f('cooldownHours')) + '시간 정지');
     if (s6b('killEnabled')) riskArr.push('2단 킬스위치(신규 차단→전량 청산, 확인 토큰 ' + Math.round(s6f('killTtlSec')) + '초)');
@@ -1616,6 +1650,23 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
   }
 
   /* ── Step 4 ── */
+  function stdBarHTML(id){
+    var std = STD[id];
+    if (!std) return '<div class="bld-note" style="margin-top:8px">이 지표는 정해진 교과서 기본값이 없어 직접 입력합니다.</div>';
+    return '<div class="bld-note" style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="bld-btn small blueb" data-act="stdfill">교과서 기본값 채우기</button>' +
+      '<span>' + esc(std.src) + ' · 추천값이 아니라 지표의 일반 정의입니다. 체크한 항목만 채우며, 그대로 쓸지 고칠지는 직접 정하세요.</span></div>';
+  }
+  function stdFill(){
+    var id = curInd(), std = id && STD[id]; if (!std) return;
+    var filled = [], skipped = [];
+    IND[id].params.forEach(function(p){
+      if (!(p.k in std.v)) return;
+      if (pIsChecked(id, p)){ pSetVal(id, p, 'pval_', String(std.v[p.k])); filled.push(p.label + ' ' + std.v[p.k]); }
+      else skipped.push(p.label);
+    });
+    invalidateConfirm(); render();
+    setMsg(filled.length ? '교과서 기본값을 채웠습니다: ' + filled.join(', ') + (skipped.length ? ' · 체크하지 않은 항목(' + skipped.join(', ') + ')은 채우지 않았습니다.' : '') : '체크한 항목 중 교과서 기본값이 있는 항목이 없습니다.', filled.length ? 'ok' : 'err');
+  }
   function step4HTML(){
     var id = curInd();
     if (!id) return '<div class="bld-stephead"><h3><span class="n">STEP 4</span>변수 숫자 입력</h3></div><div class="bld-empty">Step 2에서 지표를 먼저 선택하세요.</div>';
@@ -1637,6 +1688,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     return '<div class="bld-stephead"><h3><span class="n">STEP 4</span>' + esc(ind.label) + ' · 변수 숫자 입력</h3><span class="meta" id="bldPCount">' + keys.length + '개 항목 활성</span></div>' +
       '<p class="bld-lead">Step 3에서 체크한 항목만 입력란이 활성화됩니다. 허용 범위 안에서 직접 입력하세요.</p>' +
       '<div class="bld-fields" id="bldParamFields">' + fields + '</div>' +
+      stdBarHTML(id) +
       '<div class="bld-rule" id="bldRulePreview"><span class="ct">실시간 한 줄 규칙 미리보기</span>' + esc(ruleSentence(id, 'pval_', keys)) + '</div>' +
       '<div id="bldStep4Issues" class="' + (issues.length ? 'bld-issues' : 'bld-issues ok') + '">' + (issues.length ? '<span class="ct">확인이 필요합니다</span><ul>' + issues.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<span class="ct">규칙 충돌 없음 ✓</span>모든 값이 허용 범위 안에 있습니다.') + '</div>' +
       '<div class="bld-nav"><button type="button" class="bld-btn" data-act="prev">← Step 3</button><span class="spacer"></span>' +
@@ -1773,8 +1825,10 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     var riskHTML = '<div class="bld-section"><h4>② 리스크관리</h4><p class="sdesc">손절 방식은 하나만 고릅니다. 고른 방식의 입력란만 열리고, 나머지는 숨겨져 충돌하지 않습니다.</p>' +
       '<div class="bld-subhead"><h5>손절 방식</h5></div>' + radioButtonsHTML('data-s6m="stopMode"', [['fixed_pct','고정 % 손절'],['atr','ATR 배수 손절'],['swing_low','직전 스윙 저점 손절']], stopM) +
       '<div class="bld-fields" style="margin-top:8px">' + stopFields + '</div>' +
-      s6ToggleHTML('dailyLossEnabled', s6b('dailyLossEnabled'), '하루 손실이 한도에 닿으면 그날의 신규 진입을 멈춥니다.') +
-      (s6b('dailyLossEnabled') ? '<div class="bld-fields" style="margin-top:7px">' + fieldHTML('dailyLossPct', s6f('dailyLossPct')) + '</div>' : '') +
+      '<div class="bld-subhead"><h5>일일 손실 한도 (필수 · 직접 입력)</h5></div><p class="sdesc">하루 손실이 이 값에 닿으면 운용보드가 그날 신규 진입을 멈추고 청산만 허용합니다. 비워 두면 전략 파일을 만들 수 없습니다.</p>' +
+      '<div class="bld-fields">' + fieldHTML('dailyLossPct', s6f('dailyLossPct')) + '</div>' +
+      '<div class="bld-subhead"><h5>청산 주문 방식 (필수 · 시장가 사용 안 함)</h5></div><p class="sdesc">손절·익절·전량 청산은 모두 지정가로 냅니다. 체결되지 않으면 1틱씩 양보하고, 정한 틱까지 양보해도 안 되면 멈추고 직접 처리하시도록 알립니다.</p>' +
+      '<div class="bld-fields">' + fieldHTML('exitGiveupTicks', s6f('exitGiveupTicks')) + '</div>' +
       s6ToggleHTML('mddEnabled', s6b('mddEnabled'), '고점 대비 누적 낙폭이 한도에 닿으면 자동으로 정지합니다.') +
       (s6b('mddEnabled') ? '<div class="bld-fields" style="margin-top:7px">' + fieldHTML('mddPct', s6f('mddPct')) + '</div>' : '') +
       s6ToggleHTML('cooldownEnabled', s6b('cooldownEnabled'), '연속 손절이 이어지면 일정 시간 신규 진입을 쉬어 갑니다.') +
@@ -1838,6 +1892,13 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     }
     var scaleOutHTML = '<div class="bld-section"><h4>⑥ 분할청산 (Scale-Out)</h4><p class="sdesc">목표가에 나눠 익절하거나, 과매수·지표 반전 신호에서 일부만 청산합니다. 한 번에 하나의 방식만 고릅니다.</p>' +
       radioButtonsHTML('data-s6m="scaleOutMode"', [['all_at_once','전량 청산'],['multi_tp','다단계 목표 익절'],['signal_partial','과매수/지표 반전 부분 청산']], so) + soBody + '</div>';
+    /* 7 스마트청산 — 기본 꺼짐, 켜려면 조건 입력과 별도 동의 */
+    var smartOn = s6b('smartLiqEnabled'), sc = smartConsent(), scOk = smartConsentValid();
+    var smartHTML = '<div class="bld-section"><h4>⑦ 스마트청산 (선택 · 고객 직접 승인)</h4><p class="sdesc">위험 조건에 닿으면 보유 포지션을 자동으로 정리하는 기능입니다. 기본은 꺼져 있고, 켜려면 조건을 직접 입력하고 아래 내용에 따로 동의해야 합니다. 정리는 위 청산 주문 방식(지정가·1틱 양보)대로만 하며, 끝까지 체결되지 않으면 멈추고 직접 처리하시도록 알립니다.</p>' +
+      s6ToggleHTML('smartLiqEnabled', smartOn, '켜면 발동 조건 입력과 별도 동의가 필요합니다.') +
+      (smartOn ? '<div class="bld-fields" style="margin-top:7px">' + fieldHTML('smartLiqLossPct', s6f('smartLiqLossPct')) + '</div>' +
+        '<label class="bld-check confirm' + (scOk ? ' on' : '') + '" style="margin-top:8px"><input type="checkbox" data-smartconsent' + (scOk ? ' checked' : '') + '><span class="bld-box" aria-hidden="true"></span><span class="tx"><b>' + esc(SMART_TEXT) + '</b><small>' +
+        (scOk ? '동의 시각 ' + esc(sc.at.replace('T', ' ').slice(0, 19)) + ' (UTC · 전략 파일에 기록)' : (sc ? '조건이 바뀌어 다시 동의해야 합니다.' : '체크하면 동의 시각과 그때의 조건이 전략 파일에 기록됩니다.')) + '</small></span></label>' : '') + '</div>';
     /* 확인 · 요약 · 전략 파일 */
     var confirmText = '이 전략·파라미터·리스크 설정은 이용자 본인이 직접 선택·확인했으며, 모의 결과는 실거래 성과가 아님을 이해합니다.';
     var confirmed = !!confirmFlag;
@@ -1858,14 +1919,14 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       '<div class="bld-subhead"><h5>지원 상품</h5><span class="meta">' + esc(venue.name) + ' · ' + venue.marketOrder.length + '개 상품</span></div><div class="bld-seg" role="group" aria-label="지원 상품">' + mktSeg + '</div>' +
       '<div class="bld-fields" style="margin-top:9px">' +
       '<div class="bld-field"><div class="fh"><label>허용 방향</label></div>' + dirSeg + '<div class="bld-hint">' + (mkt.dirs.length === 1 ? '이 상품은 <b>롱 전용</b> — 숏 방향은 자동 차단됩니다.' : '이 상품은 <b>롱/숏 모두 허용</b> — 방향 설정을 전략 파일에 기록합니다. 증권사 Paper 실행은 연결 준비 단계입니다.') + '</div></div>' +
-      '<div class="bld-field"><div class="fh"><label>주문 방식</label></div>' + orderSeg + '<div class="bld-hint">허용 주문: <b>' + esc(mkt.orders.map(orderLabel).join(' / ')) + '</b></div></div></div>' + orderGuardNote +
+      '<div class="bld-field"><div class="fh"><label>진입 주문 방식</label></div>' + orderSeg + '<div class="bld-hint">허용 주문: <b>' + esc(mkt.orders.map(orderLabel).join(' / ')) + '</b> · 청산은 고른 방식과 관계없이 항상 지정가 1틱 양보(시장가 미사용)</div></div></div>' + orderGuardNote +
       '<div class="bld-subhead"><h5>종목 예시</h5><span class="meta">' + esc(mkt.label) + ' · ' + activeSymbolExamples().length + '개 예시 · 1개 이상 선택</span></div><div class="bld-chips" role="group" aria-label="종목 예시">' + symChips + '</div>' +
       '<div class="bld-fields" style="margin-top:9px">' +
       '<div class="bld-field"><div class="fh"><label>봉 주기</label><select class="bld-select" data-tf aria-label="봉 주기">' + tfOpts + '</select></div><div class="bld-hint">현재: <b>' + tfLabel(tf) + '</b></div></div></div></div>' +
       '<div class="bld-section"><h4>① 자금관리 (Position Sizing)</h4><p class="sdesc">한 번의 진입에 얼마를 넣을지 정합니다. 방식을 고르면 그 방식의 입력란만 활성화됩니다.</p>' +
       radioButtonsHTML('data-s6m="sizingMode"', [['fixed_krw','고정 금액(KRW)'],['account_pct','자산 비율(%)'],['risk_pct','손절폭·ATR 기준 리스크 고정(%)']], sm) +
       '<div class="bld-fields" style="margin-top:8px">' + sizingFields + '</div>' + kelly + '</div>' +
-      riskHTML + timeHTML + trailHTML + scaleInHTML + scaleOutHTML +
+      riskHTML + timeHTML + trailHTML + scaleInHTML + scaleOutHTML + smartHTML +
       '<div class="bld-section"><h4>고객 직접 설정 확인</h4>' +
       '<label class="bld-check confirm' + (confirmed ? ' on' : '') + '"><input type="checkbox" data-confirm' + (confirmed ? ' checked' : '') + '><span class="bld-box" aria-hidden="true"></span><span class="tx"><b>' + esc(confirmText) + '</b><small>' + (confirmed ? '확인됨 — 아래 전략 파일 미리보기와 복사·다운로드가 열렸습니다.' : '이 체크박스를 선택해야 전략 파일 복사·다운로드가 열립니다. 설정을 바꾸면 다시 확인받습니다.') + '</small></span></label></div>' +
       '<div class="bld-section"><h4>실시간 전략 설정 요약</h4><div id="bldSummaryText">' + summaryHTML() + '</div></div>' +
@@ -2200,6 +2261,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
   }
   function toggleS6Bool(id, checked){
     if (id === 'remainderTrailing' && !s6b('trailEnabled')){ s6bSet(id, false); render(); return; }
+    if (id === 'smartLiqEnabled' && !checked) d('smart_consent');
     s6bSet(id, checked);
     invalidateConfirm();
     setMsg('');
@@ -2375,6 +2437,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       else if (act === 'exchange'){ setVenue(t.getAttribute('data-exchange')); }
       else if (act === 'market'){ setMarket(t.getAttribute('data-market')); }
       else if (act === 'tpFix'){ tpFix(); }
+      else if (act === 'stdfill'){ stdFill(); }
       else if (act === 'copy'){ copyJson(); }
       else if (act === 'register'){ registerPaper(); }
       else if (act === 'download'){ downloadJson(); }
@@ -2409,6 +2472,12 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
         var panel = document.getElementById('bldPanel');
         if (getStep() === 5) updateStep5Live(panel); else if (getStep() === 6) updateStep6Live(panel);
         return;
+      }
+      if (el.hasAttribute('data-smartconsent')){
+        if (el.checked && isNumIn(S6F.smartLiqLossPct, s6f('smartLiqLossPct')) && isNumIn(S6F.exitGiveupTicks, s6f('exitGiveupTicks')))
+          s('smart_consent', JSON.stringify({ at: new Date().toISOString(), lossPct: s6f('smartLiqLossPct'), giveup: s6f('exitGiveupTicks') }));
+        else { d('smart_consent'); if (el.checked) setMsg('스마트청산 발동 손실률과 청산 최대 양보 틱을 먼저 입력하세요.', 'err'); }
+        invalidateConfirm(); render(); return;
       }
       if (el.id === 'paperScenario'){ clearPaper(); return; }
       if (el.hasAttribute('data-confirm')){

@@ -615,3 +615,20 @@ th+th,td+td{border-left:1px solid var(--line)}
 #offReasonBox label{display:grid;gap:6px;margin:10px 0}
 #offReasonBox select{font:inherit;padding:6px}
 @media(max-width:700px){#todayCards{margin-left:0;width:100%}#todayCards>div{flex:1}}
+
+/* 일일 손실 한도: 고객이 직접 입력한 값으로 표시·정지 */
+#daily{grid-template-columns:1fr auto auto}
+#dailyLabel{display:flex;align-items:center;gap:4px;text-align:left;color:var(--text);font-size:11px}
+#dailyLabel input{width:58px}
+#daily progress{grid-column:1/3}
+#dailySource{color:var(--quiet)}
+
+/* 수동 매매 창(trade.html 안의 매매 전용 보기): 스피드주문·일반주문만 남긴다 */
+body.view-trade .cq-nav,body.view-trade #easyBar,body.view-trade .left,body.view-trade #depth,
+body.view-trade #riskPanel,body.view-trade #rules,body.view-trade #popTrade,body.view-trade #localToggle,
+body.view-trade #calendarBadge,body.view-trade #openAudit,body.view-trade #metrics{display:none!important}
+body.view-trade main.wrap{height:auto;min-height:0;grid-template-rows:auto auto auto}
+body.view-trade #strip{justify-content:flex-end;padding:6px 10px}
+body.view-trade #desk{grid-template-columns:minmax(0,1fr)}
+body.view-trade #speed{height:640px;grid-row:auto}
+body.view-trade aside{grid-template-columns:1fr;grid-template-rows:auto}
