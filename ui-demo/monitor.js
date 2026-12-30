@@ -459,7 +459,7 @@ function render(){
     controls.append(button(active ? "끄기" : "켜기",()=>{
       if (book.stopped) return;
       if(!active&&book.lossLocked)return commit("오늘 손실 한도에 닿아 전략을 켤 수 없습니다.","차단");
-      if(!active&&!lossLimitPct())return commit("일일 손실 한도를 먼저 입력하세요. 오른쪽 아래 한도 칸에서 직접 정합니다.","차단");
+      if(!active&&!lossLimitPct()){el("dailyLimit").focus();return commit("일일 손실 한도를 먼저 입력하세요. 맨 위 줄 '일일 손실 한도' 칸에서 직접 정합니다.","차단");}
       if(active){
         pendingOff=s;
         el("offReasonName").textContent=s.name+" 전략을 끕니다. 이유를 남기면 나중에 보기 좋습니다.";
