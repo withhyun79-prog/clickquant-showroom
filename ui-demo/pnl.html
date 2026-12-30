@@ -253,10 +253,10 @@
       <div>
         <div class="eyebrow">CLICKQUANT · LOCAL PNL</div>
         <h1>수익분석 <span class="arrow">↔</span> 시뮬레이터</h1>
-        <p class="hero-sub">성과 시뮬레이터 · 누적수익곡선·평가지표 — 체결 CSV를 이 브라우저 안에서만 계산합니다 · 외부 전송 0 · 주문 기능 없음</p>
+        <p class="hero-sub">성과 시뮬레이터 · 누적수익곡선·평가지표 — 운용보드 장부 체결을 자동으로 불러오고, 체결 CSV도 이 브라우저 안에서만 계산합니다 · 외부 전송 0 · 주문 기능 없음</p>
       </div>
       <div class="badges">
-        <span id="sampleBadge" class="badge-sample" hidden>샘플(가상 예시)</span>
+        <span id="sampleBadge" class="badge-sample" hidden>예시 데이터 · 샘플(가상 예시)</span>
         <span id="fileBadge" class="badge-file" hidden></span>
       </div>
     </div>
@@ -573,7 +573,7 @@
 
   <footer class="foot">
     모든 계산은 이 브라우저 안에서만 처리됩니다 — CSV는 외부로 전송되지 않습니다. · 주문·전송 기능 없음 · 투자 권유·추천값 없음.<br>
-    샘플 데이터는 실제 시세가 아닌 가상 예시이며, `샘플(가상 예시)` 버튼을 눌렀을 때만 사용합니다.
+    운용보드 장부에 체결이 있으면 그 체결로 그리고, 없을 때만 예시 데이터(샘플·가상 예시)를 표시합니다. 예시 데이터는 실제 시세가 아닙니다.
   </footer>
 </main>
 
@@ -599,14 +599,21 @@
     p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     return (neg ? '-' : '') + p.join('.');
   }
+  /* 표시 통화 단위: 운용보드 장부의 달러 시장만 달러, 그 외(CSV·예시·원 시장)는 원 */
+  function displayUnit() {
+    var d = (typeof state !== 'undefined' && state) ? dataset() : null;
+    return d && d.unit === '달러' ? '달러' : '원';
+  }
   function fmtWon(v, d) {
     if (v === null || v === undefined || !isFinite(v)) return '—';
-    var s = fmtNum(Math.abs(v), d == null ? 0 : d);
-    return (v > 0 ? '+' : (v < 0 ? '-' : '')) + s + '원';
+    var unit = displayUnit();
+    var s = fmtNum(Math.abs(v), d == null ? (unit === '달러' ? 2 : 0) : d);
+    return (v > 0 ? '+' : (v < 0 ? '-' : '')) + (unit === '달러' ? '$' + s : s + '원');
   }
   function fmtCompactWon(v) {
     if (v === null || v === undefined || !isFinite(v)) return '—';
     var a = Math.abs(v), sign = v > 0 ? '+' : (v < 0 ? '-' : '');
+    if (displayUnit() === '달러') return sign + '$' + fmtNum(Math.round(a));
     if (a >= 100000000) return sign + (a / 100000000).toFixed(1) + '억';
     if (a >= 10000) return sign + fmtNum(Math.round(a / 1000) / 10, 1) + '만';
     return sign + fmtNum(Math.round(a));
@@ -641,7 +648,8 @@
   var state = {
     view: 'analytics',
     mode: 'test',
-    datasets: { test: null, live: null },   /* {name, text, parsed, isSample} */
+    datasets: { test: null, live: null },   /* {name, text, parsed, isSample|isLedger, unit, ledger} */
+    beforeSample: null,   /* 예시 데이터로 바꾸기 전 데이터(운용보드 장부·CSV) — 예시를 끄면 되돌린다 */
     oneWay: 'all',
     rollingWindow: null,
     sim: null,          /* simulateWithCosts 결과 */
@@ -713,28 +721,67 @@
     });
   }
 
+  function sampleDataset(auto) {
+    var csv = C.buildSampleCsv();
+    return { name: '예시 데이터', text: csv, parsed: C.parseTrades(csv), isSample: true, autoSample: !!auto, unit: '원' };
+  }
+
   function toggleSample() {
     var d = dataset();
     if (d && d.isSample) {
-      state.datasets[state.mode] = null;
+      /* 예시를 끄면 바꾸기 전 데이터(운용보드 장부 체결·CSV)로 되돌린다. */
+      state.datasets[state.mode] = state.beforeSample;
+      state.beforeSample = null;
       clearSampleInputs();
       state.sim = null; state.wf = null; state.mc = null; state.sens = null; state.stress = null;
       renderAll();
       return;
     }
     if (state.mode !== 'test') setMode('test');
-    var csv = C.buildSampleCsv();
-    var parsed = C.parseTrades(csv);
-    state.datasets[state.mode] = { name: '샘플(가상 예시)', text: csv, parsed: parsed, isSample: true };
+    state.beforeSample = dataset();
+    state.datasets[state.mode] = sampleDataset(false);
     applySampleInputs(true);
     state.sim = null; state.wf = null; state.mc = null; state.sens = null; state.stress = null;
     renderAll();
   }
 
+  /* ── 운용보드 장부 체결 불러오기 ──────────────────────────────
+   * localStorage 키 clickquant.paper.account.v2.input.<기관>.<시장> 를
+   * 모두 읽어 같은 통화 단위끼리 합친다(계산은 PnlSimCore.ledgerToTrades).
+   * 체결(fill)이 하나도 없으면 null — 그때만 예시 데이터를 쓴다.
+   * 장부는 모의 체결이므로 테스트 모드에만 넣는다(실거래 모드와 섞지 않음). */
+  function todayKstMidnightMs() {
+    var kst = new Date(Date.now() + 9 * 3600 * 1000);
+    return Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate()) - 9 * 3600 * 1000;
+  }
+
+  function loadLedgerDataset() {
+    var books = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var parsedKey = C.parseLedgerKey(localStorage.key(i));
+        if (!parsedKey) continue;
+        var saved = null;
+        try { saved = JSON.parse(localStorage.getItem(localStorage.key(i))); } catch (e) { continue; }
+        if (!saved || !Array.isArray(saved.orders)) continue;
+        books.push({ venue: parsedKey.venue, market: parsedKey.market, orders: saved.orders });
+      }
+    } catch (e) { return null; }
+    if (!books.length) return null;
+    var res = C.ledgerToTrades(books, { dateMs: todayKstMidnightMs() });
+    if (!res.totalFillCount) return null;
+    return {
+      name: '운용보드 장부 체결', text: '', isSample: false, isLedger: true,
+      unit: res.unit, ledger: res,
+      parsed: { trades: res.trades, rowsTotal: res.fillCount, skipped: res.skipped, warnings: [] }
+    };
+  }
+
   /* ── 파일 불러오기 ──────────────────────────────────────────── */
   function loadCsvText(name, text, isSample) {
     var parsed = C.parseTrades(text);
-    state.datasets[state.mode] = { name: name || 'CSV', text: text, parsed: parsed, isSample: !!isSample };
+    state.datasets[state.mode] = { name: name || 'CSV', text: text, parsed: parsed, isSample: !!isSample, unit: '원' };
+    state.beforeSample = null;
     if (!isSample) clearSampleInputs();
     state.sim = null; state.wf = null; state.mc = null; state.sens = null; state.stress = null;
     renderAll();
@@ -770,12 +817,12 @@
     var sb = $('#sampleBadge'), fb = $('#fileBadge');
     if (!d) { sb.hidden = true; fb.hidden = true; $('#btnSample').setAttribute('aria-pressed', 'false'); $('#btnSample').classList.remove('btn-primary'); return; }
     if (d.isSample) {
-      sb.hidden = false; sb.textContent = '샘플(가상 예시)';
+      sb.hidden = false; sb.textContent = '예시 데이터 · 샘플(가상 예시)';
       fb.hidden = true;
       $('#btnSample').setAttribute('aria-pressed', 'true'); $('#btnSample').classList.add('btn-primary');
     } else {
       sb.hidden = true;
-      fb.hidden = false; fb.textContent = '📄 ' + d.name;
+      fb.hidden = false; fb.textContent = d.isLedger ? '● 운용보드 장부 체결' : '📄 ' + d.name;
       $('#btnSample').setAttribute('aria-pressed', 'false'); $('#btnSample').classList.remove('btn-primary');
     }
   }
@@ -789,9 +836,22 @@
     }
     var p = d.parsed;
     var parts = [];
-    parts.push('<span>' + (d.isSample ? '<i class="dot-sample"></i>샘플(가상 예시) — 실제 시세 아님' : '<i class="dot-ok"></i>' + esc(d.name)) + '</span>');
-    parts.push('<span>전체 행 <b>' + p.rowsTotal + '</b></span>');
-    parts.push('<span>거래 <b>' + p.trades.length + '</b>건</span>');
+    if (d.isLedger && d.ledger) {
+      var L = d.ledger;
+      var srcText = L.sources.map(function (s) { return s.venue + ' · ' + s.market + ' 체결 ' + s.fillCount + '건'; }).join(' / ');
+      parts.push('<span><i class="dot-ok"></i>출처: <b>운용보드 장부 체결</b> (모의) — ' + esc(srcText) + '</span>');
+      parts.push('<span>실현 거래 <b>' + L.tradeCount + '</b>건</span>');
+      if (L.openCount) parts.push('<span>보유 중(미청산) <b>' + L.openCount + '종목 · ' + fmtNum(L.openQty, 0) + '</b> — 손익 미반영</span>');
+      if (!L.tradeCount) parts.push('<span>아직 청산 체결이 없어 실현 손익이 없습니다 — 매도 체결이 생기면 표시됩니다.</span>');
+      if (L.excluded) parts.push('<span>' + esc(L.excluded.unit) + ' 단위 체결 ' + L.excluded.fillCount + '건은 환산 기준이 없어 제외</span>');
+      parts.push('<span>금액 단위 <b>' + esc(L.unit) + '</b> · 수수료 0 기준 · 날짜는 오늘(KST), 시각은 장부 기록</span>');
+    } else {
+      parts.push('<span>' + (d.isSample
+        ? '<i class="dot-sample"></i>예시 데이터 — 샘플(가상 예시), 실제 시세 아님' + (d.autoSample ? ' (운용보드 장부 체결이 없어 표시 중)' : '')
+        : '<i class="dot-ok"></i>' + esc(d.name)) + '</span>');
+      parts.push('<span>전체 행 <b>' + p.rowsTotal + '</b></span>');
+      parts.push('<span>거래 <b>' + p.trades.length + '</b>건</span>');
+    }
     if (p.skipped) parts.push('<span class="err">건너뜀 ' + p.skipped + '행</span>');
     if (p.warnings && p.warnings.length) parts.push('<span>경고 ' + p.warnings.length + '건</span>');
     var a = C.computeAnalytics(filteredTrades(), { initialCapital: simParams().initialCapital });
@@ -860,7 +920,8 @@
     var box = $('#kpiGrid');
     if (!a || !a.count) {
       var labels = ['순손익', '승률', 'Profit Factor', '기대값', '손익비', '샤프', '소르티노', '칼마', '회복계수', '최대 낙폭', '최대 연속 승', '최대 연속 패', '평균 보유', '총 비용', '원웨이 실패', '총손익(차감 전)'];
-      box.innerHTML = labels.map(function (l) { return kpiCard(l, '—', 'CSV 또는 샘플을 불러오면 표시'); }).join('');
+      var emptySub = dataset() && dataset().isLedger ? '청산 체결이 생기면 표시' : 'CSV 또는 샘플을 불러오면 표시';
+      box.innerHTML = labels.map(function (l) { return kpiCard(l, '—', emptySub); }).join('');
       return;
     }
     var clsNet = a.netPnl > 0 ? 'pos' : (a.netPnl < 0 ? 'neg' : '');
@@ -1063,7 +1124,7 @@
       var t = list[i];
       var cls = t.netPnl > 0 ? 'win' : (t.netPnl < 0 ? 'loss' : '');
       body += '<tr class="' + cls + '"><td>' + (i + 1) + '</td><td>' + esc(t.symbol) + '</td><td>' + esc(t.side || '—') + '</td><td>' + esc(fmtDateTime(t.entryTs)) + '</td><td>' + esc(fmtDateTime(t.exitTs)) + '</td>' +
-        '<td class="num">' + (t.qty === null ? '—' : fmtNum(t.qty, 0)) + '</td><td class="num net">' + esc(fmtWon(t.netPnl, 0)) + '</td>' +
+        '<td class="num">' + (t.qty === null ? '—' : fmtNum(t.qty, 0)) + '</td><td class="num net">' + esc(fmtWon(t.netPnl)) + '</td>' +
         '<td class="num">' + (t.commission === null ? '—' : fmtNum(t.commission, 0)) + '</td><td class="num">' + (t.slippage === null ? '—' : fmtNum(t.slippage, 0)) + '</td><td class="num">' + (t.funding === null ? '—' : fmtNum(t.funding, 0)) + '</td>' +
         '<td class="num">' + (t.mae === null ? '—' : fmtNum(t.mae, 0)) + '</td><td class="num">' + (t.mfe === null ? '—' : fmtNum(t.mfe, 0)) + '</td>' +
         '<td>' + (t.oneWayFail ? '<span class="flag-fail">원웨이 실패</span>' : '—') + '</td><td>' + esc(t.note || '') + '</td></tr>';
@@ -1097,7 +1158,7 @@
     var riskEl = $('#equityRiskList');
     var capLegend = $('#equityCapitalLegend');
     if (!a || !a.count) {
-      chartEl.innerHTML = emptyBox('CSV 또는 샘플을 불러오면 누적 수익곡선과 평가 지표가 함께 표시됩니다.');
+      chartEl.innerHTML = emptyBox(dataset() && dataset().isLedger ? '운용보드 장부에 청산 체결이 생기면 누적 수익곡선과 평가 지표가 함께 표시됩니다.' : 'CSV 또는 샘플을 불러오면 누적 수익곡선과 평가 지표가 함께 표시됩니다.');
       $('#equitySummary').innerHTML = '';
       ddEl.innerHTML = emptyBox('CSV 또는 샘플을 불러오면 낙폭 지속 곡선이 그려집니다.');
       riskEl.innerHTML = '';
@@ -1184,7 +1245,7 @@
     $('#mcRun').disabled = !ready;
     ['stFee', 'stSlip', 'stFund'].forEach(function (id) { document.getElementById(id).disabled = !ready; });
     msg.classList.toggle('ok', ready);
-    if (!hasData) msg.textContent = '데이터 없음 — CSV를 올리거나 샘플(가상 예시)을 누르세요.';
+    if (!hasData) msg.textContent = dataset() && dataset().isLedger ? '운용보드 장부에 청산 체결이 아직 없습니다.' : '데이터 없음 — CSV를 올리거나 샘플(가상 예시)을 누르세요.';
     else if (missing.length) msg.textContent = '직접 입력 필요: ' + missing.join(' · ') + ' (추천값 없음)';
     else msg.textContent = '입력 완료 — 모의 실행이 열렸습니다.';
   }
@@ -1440,6 +1501,12 @@
         view: state.view, mode: state.mode, oneWay: state.oneWay, rollingWindow: state.rollingWindow,
         hasData: tradesAll().length > 0,
         isSample: !!(dataset() && dataset().isSample),
+        isLedger: !!(dataset() && dataset().isLedger),
+        source: dataset() ? dataset().name : null,
+        unit: displayUnit(),
+        tradeCount: tradesAll().length,
+        fillCount: dataset() && dataset().ledger ? dataset().ledger.fillCount : null,
+        netPnl: tradesAll().reduce(function (s, t) { return s + t.netPnl; }, 0),
         simReady: !$('#btnRunSim').disabled,
         mcReady: !$('#mcRun').disabled,
         sim: state.sim && state.sim.ready ? state.sim.summary : null,
@@ -1455,7 +1522,10 @@
     setView: setView
   };
 
-  /* 초기 상태: 데이터 없음 · 모든 파라미터 공란(T-068) */
+  /* 초기 상태: 운용보드 장부에 체결이 있으면 그 체결로, 없을 때만 예시
+   * 데이터로 그린다. 예시 데이터라도 파라미터는 공란에서 시작한다(T-068)
+   * — 샘플 입력값은 샘플 버튼을 직접 눌렀을 때만 채운다. */
+  state.datasets.test = loadLedgerDataset() || sampleDataset(true);
   clearSimOutputs();
   renderAll();
 })();

@@ -904,6 +904,197 @@
       '2026-01-05 09:05:00,2026-01-05 09:35:00,SYMBOL,LONG,1,0,0,0,0,0,0,0,0,0,0,메모\n';
   }
 
+  /* ─────────────────────────────────────────────────────────────
+   * 7. 운용보드(monitor.js) 장부 체결 → 수익분석 거래
+   *    장부 키: clickquant.paper.account.v2.input.<기관>.<시장>
+   *    orders[]: {id, time:'HH:MM:SS', symbol, side:'매수'|'매도', type,
+   *               qty, price, fill: 체결가|null, state}  (최신순 저장)
+   *    fill 이 있는 주문만 체결로 본다. 매수→매도를 평균단가로 짝지어
+   *    실현 거래로 만들고(운용보드 실현손익과 같은 방식), 아직 안 판
+   *    보유분은 손익에 넣지 않고 보유 건수·수량으로만 돌려준다.
+   *    수수료는 운용보드 장부 기준 0이다.
+   *    시장별 가격 단위·승수는 monitor.js markets 규격을 따른다:
+   *      국내주식·KRW 현물: 원, 승수 1
+   *      국내선물옵션: 가격 ×100 저장, 승수 1,000원
+   *      해외주식: 센트 저장(달러), 승수 1
+   *      해외선물: 센트 저장(달러), 승수 5
+   *    여러 기관·시장은 같은 통화 단위(원/달러)끼리 합친다. 원과 달러가
+   *    섞이면 환산 기준이 없으므로 실현 거래가 많은 단위만 쓰고(동률이면
+   *    원), 제외한 쪽은 excluded 로 돌려줘 화면에 표시할 수 있게 한다.
+   * ───────────────────────────────────────────────────────────── */
+  var LEDGER_KEY_PREFIX = 'clickquant.paper.account.v2.input.';
+  var LEDGER_MARKETS = {
+    '국내주식': { unit: '원', point: 1, priceScale: 1 },
+    '국내선물옵션': { unit: '원', point: 1000, priceScale: 100 },
+    '해외주식': { unit: '달러', point: 1, priceScale: 100 },
+    '해외선물': { unit: '달러', point: 5, priceScale: 100 },
+    'KRW 현물': { unit: '원', point: 1, priceScale: 1 }
+  };
+
+  function parseLedgerKey(key) {
+    var s = String(key == null ? '' : key);
+    if (s.indexOf(LEDGER_KEY_PREFIX) !== 0) return null;
+    var rest = s.slice(LEDGER_KEY_PREFIX.length);
+    var dot = rest.lastIndexOf('.');
+    if (dot <= 0 || dot === rest.length - 1) return null;
+    return { venue: rest.slice(0, dot), market: rest.slice(dot + 1) };
+  }
+
+  /* 장부 시각은 'HH:MM:SS'만 있다. 날짜는 호출자가 준 dateMs(KST 자정
+   * epoch ms)에 붙인다. dateMs 가 없거나 시각이 깨졌으면 null. */
+  function ledgerTimeMs(time, dateMs) {
+    if (dateMs === null || dateMs === undefined || !isFinite(dateMs)) return null;
+    var m = String(time == null ? '' : time).trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+    if (!m) return null;
+    var h = +m[1], mi = +m[2], se = m[3] ? +m[3] : 0;
+    if (h > 23 || mi > 59 || se > 59) return null;
+    return dateMs + ((h * 60 + mi) * 60 + se) * 1000;
+  }
+
+  function ledgerToTrades(books, opts) {
+    opts = opts || {};
+    var dateMs = numOrNull(opts.dateMs);
+    var positions = {};   /* 기관|시장|종목 → {qty, costFill, tsWeighted, tsQty} */
+    var allTrades = [];
+    var sources = [];
+    var fillByUnit = { '원': 0, '달러': 0 };
+    var totalFillCount = 0;
+    var skipped = 0;
+    var unmatchedSellQty = 0;
+
+    (books || []).forEach(function (book) {
+      if (!book || !Array.isArray(book.orders)) return;
+      var venue = String(book.venue || '').trim();
+      var market = String(book.market || '').trim();
+      var spec = LEDGER_MARKETS[market];
+      var fills = [];
+      book.orders.forEach(function (o, i) {
+        if (!o || o.fill === null || o.fill === undefined) return; /* 미체결·취소·정정 */
+        var fill = numOrNull(o.fill);
+        var qty = numOrNull(o.qty);
+        var symbol = String(o.symbol || '').trim();
+        if (!spec || fill === null || !(fill > 0) || qty === null || !(qty > 0) ||
+            (o.side !== '매수' && o.side !== '매도') || !symbol) { skipped++; return; }
+        fills.push({ o: o, i: i, fill: fill, qty: qty, symbol: symbol });
+      });
+      if (!fills.length) return;
+      /* 시간순: id(seq)가 있으면 id 오름차순, 없으면 저장 역순(최신순 저장) */
+      fills.sort(function (a, b) {
+        var ai = numOrNull(a.o.id), bi = numOrNull(b.o.id);
+        if (ai !== null && bi !== null && ai !== bi) return ai - bi;
+        return b.i - a.i;
+      });
+      var src = { venue: venue, market: market, unit: spec.unit, fillCount: fills.length, tradeCount: 0 };
+      sources.push(src);
+      totalFillCount += fills.length;
+      fillByUnit[spec.unit] += fills.length;
+
+      fills.forEach(function (f) {
+        var key = venue + '|' + market + '|' + f.symbol;
+        var ts = ledgerTimeMs(f.o.time, dateMs);
+        if (f.o.side === '매수') {
+          var pos = positions[key] || (positions[key] = { qty: 0, costFill: 0, tsWeighted: 0, tsQty: 0, unit: spec.unit, venue: venue, market: market, symbol: f.symbol });
+          pos.qty += f.qty;
+          pos.costFill += f.fill * f.qty;
+          if (ts !== null) { pos.tsWeighted += ts * f.qty; pos.tsQty += f.qty; }
+          return;
+        }
+        var open = positions[key];
+        if (!open || !(open.qty > 0)) { unmatchedSellQty += f.qty; return; }
+        var sellQty = Math.min(f.qty, open.qty);
+        if (f.qty > sellQty) unmatchedSellQty += f.qty - sellQty;
+        var avgBuyFill = open.costFill / open.qty;
+        var pnlLedger = (f.fill - avgBuyFill) * spec.point * sellQty;
+        var pnl = spec.unit === '달러' ? round(pnlLedger / 100, 2) : round(pnlLedger, 0);
+        var entryPrice = round(avgBuyFill / spec.priceScale, 4);
+        var exitPrice = round(f.fill / spec.priceScale, 4);
+        var entryTs = open.tsQty > 0 ? Math.round(open.tsWeighted / open.tsQty) : null;
+        var kp = entryTs !== null ? kstParts(entryTs) : null;
+        allTrades.push({
+          idx: allTrades.length + 1,
+          symbol: f.symbol,
+          side: 'LONG',
+          qty: sellQty,
+          entryPrice: entryPrice,
+          exitPrice: exitPrice,
+          notional: round(entryPrice * sellQty * spec.point, 2),
+          grossPnl: pnl,
+          commission: 0,
+          slippage: 0,
+          funding: 0,
+          netPnl: pnl,
+          mae: null,
+          mfe: null,
+          oneWayFail: false,
+          note: venue + ' · ' + market,
+          entryTs: entryTs,
+          exitTs: ts,
+          sessionKey: sessionKeyOf(entryTs),
+          hour: kp ? kp.h : null,
+          dow: kp ? ((kp.dow0 + 6) % 7) : null,
+          venue: venue,
+          market: market,
+          unit: spec.unit
+        });
+        src.tradeCount++;
+        var remainRatio = (open.qty - sellQty) / open.qty;
+        open.costFill -= avgBuyFill * sellQty;
+        open.tsWeighted *= remainRatio;
+        open.tsQty *= remainRatio;
+        open.qty -= sellQty;
+        if (!(open.qty > 0)) delete positions[key];
+      });
+    });
+
+    /* 통화 단위 선택: 실현 거래 많은 쪽, 동률이면 원. 실현 거래가 없으면 체결 많은 쪽. */
+    var tradesByUnit = { '원': 0, '달러': 0 };
+    allTrades.forEach(function (t) { tradesByUnit[t.unit]++; });
+    var unit;
+    if (tradesByUnit['원'] || tradesByUnit['달러']) {
+      unit = tradesByUnit['달러'] > tradesByUnit['원'] ? '달러' : '원';
+    } else {
+      unit = fillByUnit['달러'] > fillByUnit['원'] ? '달러' : '원';
+    }
+    var otherUnit = unit === '원' ? '달러' : '원';
+    var trades = allTrades.filter(function (t) { return t.unit === unit; });
+    trades.sort(function (a, b) {
+      var ta = a.exitTs !== null ? a.exitTs : (a.entryTs !== null ? a.entryTs : 0);
+      var tb = b.exitTs !== null ? b.exitTs : (b.entryTs !== null ? b.entryTs : 0);
+      return ta - tb || a.idx - b.idx;
+    });
+    trades.forEach(function (t, i) { t.idx = i + 1; });
+
+    var openCount = 0, openQty = 0, openExcludedCount = 0;
+    Object.keys(positions).forEach(function (k) {
+      var p = positions[k];
+      if (!(p.qty > 0)) return;
+      if (p.unit === unit) { openCount++; openQty += p.qty; }
+      else openExcludedCount++;
+    });
+
+    var includedSources = sources.filter(function (s) { return s.unit === unit; });
+    var excludedSources = sources.filter(function (s) { return s.unit !== unit; });
+    return {
+      trades: trades,
+      unit: unit,
+      fillCount: fillByUnit[unit],
+      totalFillCount: totalFillCount,
+      tradeCount: trades.length,
+      openCount: openCount,
+      openQty: openQty,
+      unmatchedSellQty: unmatchedSellQty,
+      skipped: skipped,
+      sources: includedSources,
+      excluded: excludedSources.length ? {
+        unit: otherUnit,
+        fillCount: fillByUnit[otherUnit],
+        tradeCount: tradesByUnit[otherUnit],
+        openCount: openExcludedCount,
+        sources: excludedSources
+      } : null
+    };
+  }
+
   return {
     VERSION: VERSION,
     BLANK: BLANK,
@@ -939,6 +1130,10 @@
     stressTest: stressTest,
     buildSampleCsv: buildSampleCsv,
     buildTemplateCsv: buildTemplateCsv,
+    LEDGER_KEY_PREFIX: LEDGER_KEY_PREFIX,
+    LEDGER_MARKETS: LEDGER_MARKETS,
+    parseLedgerKey: parseLedgerKey,
+    ledgerToTrades: ledgerToTrades,
     SENSITIVITY_MULTIPLIERS: SENSITIVITY_MULTIPLIERS
   };
 });
