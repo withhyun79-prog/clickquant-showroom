@@ -235,9 +235,9 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
   <div class="bld" id="bldApp">
   <div class="bld-head cs-card">
     <h2>클릭 6단계 전략 빌더</h2>
-    <p class="bld-sub">앞 단계에서 고른 전략 유형에 따라 다음 단계에서 고를 수 있는 <b>지표·파라미터가 자동으로 바뀝니다</b>. 6단계에서는 <b>빌더 선택기(증권사 4곳 + 국내 코인 거래소 3사)</b>로 상품·허용 방향·주문 방식·종목 예시를 시연 기준에 맞춰 자동 필터링하고, 자금관리·리스크·시간청산·트레일링·분할매수·분할청산을 설정한 뒤 <b>완성된 전략 파일</b>을 복사하거나 내려받습니다.</p>
+    <p class="bld-sub"><b>1단계에서 기관·상품</b>을 고르고, 고른 전략 유형에 따라 <b>지표·파라미터가 자동으로 바뀝니다</b>. 4단계에서 숫자와 <b>진입·청산 신호</b>를 직접 고른 뒤, 6단계에서 자금관리·리스크·시간청산·트레일링·분할매수·분할청산을 설정하고 <b>완성된 전략 파일</b>을 복사하거나 내려받습니다.</p>
     <div class="bld-badges">
-      <span class="bld-badge okb">운용보드 증권사 7곳 · 국내 코인 3곳</span>
+      <span class="bld-badge okb">증권사 8곳(교보 준비 중) · 국내 코인 3곳</span>
       <span class="bld-badge warnb">코인 3사 KRW 현물 롱 전용 · 공매도/레버리지 자동 차단</span>
       <span class="bld-badge">상품별 허용 방향·주문 방식 자동 가드</span>
       <span class="bld-badge">모의 결과 · 투자 책임은 이용자 본인</span>
@@ -1878,7 +1878,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     function checkLabel(k){
       if (!EXCHANGES[k]) return "직접 선택";
       if (EXCHANGES[k].group === '코인거래소') return '현물 조회·호가';
-      return {dbsec:'국내주식 모의 주문·취소',kis:'국내주식 모의 10호가',yuanta:'실서버 COM 연결 확인',toss:'주식만 · 조회 확인'}[k] || '연결 예정';
+      return {dbsec:'국내주식 모의 주문·취소',kis:'국내주식 모의 10호가',yuanta:'실서버 시세 확인',toss:'주식만 · 조회 확인'}[k] || '연결 예정';
     }
     function venueCard(k){
       var e = EXCHANGES[k];
