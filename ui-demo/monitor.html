@@ -158,9 +158,29 @@
     </section>
     <aside>
       <section id="depth">
-        <div class="bar"><h2 id="instrument"></h2><span id="quote"></span></div>
-        <div class="level labels"><span>매도 잔량</span><span>호가 선택</span><span>매수 잔량</span></div>
-        <div id="ladder"></div>
+        <div class="bar"><h2 id="instrument"></h2>
+          <div class="switch" id="depthTabs" role="group" aria-label="5호가와 이벤트 로그">
+            <button type="button" aria-pressed="true" aria-controls="depthBook">5호가</button>
+            <button type="button" aria-pressed="false" aria-controls="eventLogPanel">이벤트 로그 <span id="eventCount"></span></button>
+          </div>
+          <span id="quote"></span></div>
+        <div id="depthBook">
+          <div class="level labels"><span>매도 잔량</span><span>호가 선택</span><span>매수 잔량</span></div>
+          <div id="ladder"></div>
+        </div>
+        <div id="eventLogPanel" hidden>
+          <div class="bar" id="eventBar">
+            <small>신호 · 접수 · 차단/거부 이유 · 청산 양보를 시간순으로 봅니다</small>
+            <select id="eventFilter" aria-label="이벤트 종류 거르기">
+              <option value="all">전체</option>
+              <option value="signal">신호</option>
+              <option value="order">접수·체결</option>
+              <option value="block">차단·거부</option>
+              <option value="liquidate">청산 양보</option>
+            </select>
+          </div>
+          <ol id="eventLog" aria-live="polite" aria-label="운용 이벤트 로그"></ol>
+        </div>
       </section>
       <section id="orderPanel">
         <div class="bar"><h2>일반주문</h2><span id="buying"></span></div>
