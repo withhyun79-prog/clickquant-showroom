@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex,nofollow">
 <title>클릭퀀트 · 운용보드</title>
 <link rel="stylesheet" href="../design/tokens.css">
-<link rel="stylesheet" href="monitor.css?v=20261230_liq1">
+<link rel="stylesheet" href="monitor.css?v=20261230_liq2">
 <link rel="stylesheet" href="../design/site-nav.css?v=20261223">
-<script defer src="monitor.js?v=20261230_liq1"></script>
+<script defer src="monitor.js?v=20261230_liq2"></script>
 </head>
 <body>
 <header class="cq-nav">
@@ -65,6 +65,9 @@
 <main class="wrap">
   <div id="strip">
     <div id="metrics"></div>
+    <div id="daily" title="고객이 정한 하루 손실 한도입니다. 닿으면 신규 진입과 전략 가동이 멈추고 청산만 가능합니다."><label id="dailyLabel"><b>일일 손실 한도</b><input id="dailyLimit" type="number" min="0.5" max="20" step="0.5" placeholder="직접 입력" aria-label="일일 손실 한도 퍼센트">%</label><small id="dailySource"></small><progress id="headroom" max="100" aria-label="손실 한도까지 남은 여유"></progress>
+          <span id="orderCount"></span><span id="remaining"></span>
+        </div>
     <button id="kill" class="stop">긴급 전체 정지</button>
   </div>
   <section id="easyBar" aria-label="처음 쓰는 사람 안내와 오늘 요약">
@@ -177,9 +180,7 @@
         <div role="status" id="status"></div>
       </section>
       <section id="riskPanel">
-        <div id="daily" title="고객이 정한 하루 손실 한도입니다. 닿으면 신규 진입과 전략 가동이 멈추고 청산만 가능합니다."><label id="dailyLabel"><b>일일 손실 한도</b><input id="dailyLimit" type="number" min="0.5" max="20" step="0.5" placeholder="직접 입력" aria-label="일일 손실 한도 퍼센트">%</label><small id="dailySource"></small><span id="orderCount"></span>
-          <progress id="headroom" max="100" aria-label="손실 한도까지 남은 여유"></progress><span id="remaining"></span>
-        </div>
+        
         <div id="riskTabs" class="switch">
           <button aria-pressed="true" aria-controls="marketTape">시장 체결</button>
           <button aria-pressed="false" aria-controls="ratio">손익비</button>
