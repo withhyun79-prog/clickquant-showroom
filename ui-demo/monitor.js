@@ -825,7 +825,8 @@ el("levels").addEventListener("wheel",e=>{
   drawSpeed();
 },{passive:false});
 document.addEventListener("keydown",e=>{
-  if(coinView||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||dragOrder||
+  // 기본 보기에서는 스피드주문이 숨겨져 있으므로 그 단축키(중앙 정렬·일괄취소·호가고정·방향 반전)도 동작하지 않는다.
+  if(document.body.classList.contains("view-basic")||coinView||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||dragOrder||
     e.target.closest("input,textarea,select,[contenteditable]")||
     document.querySelector("dialog[open],:popover-open"))return;
   const key=e.key===" "?"Space":e.key==="Escape"?"Esc":e.key.toUpperCase();
@@ -1636,10 +1637,56 @@ el("market").onchange=e=>{market=e.target.value;switchMarket();};
 // 수동 매매 창: 같은 화면을 매매 전용 보기로 열어 스피드주문 2개를 나란히 둔다(모든 사용자).
 const viewParams=new URLSearchParams(location.search);
 if(viewParams.get("view")==="trade")document.body.classList.add("view-trade");
-el("popTrade").onclick=()=>{
+// 운용보드 보기: 기본(가동 전략·포지션·일일 손실 한도·이벤트 로그·평가자산) / 프로(기존 전체 화면).
+// 고른 보기는 저장해 새로고침해도 유지하고, 저장값이 없으면 기본 보기로 연다.
+// 수동 매매 창(view=trade)은 스피드주문 전용이라 보기 설정과 무관하게 항상 전체를 보여준다.
+// 숨긴 패널도 DOM에는 그대로 있어 기존 렌더·계산 코드는 보기와 무관하게 같은 방식으로 돈다.
+const viewKey="clickquant.paper.view.v1";
+const tradeView=viewParams.get("view")==="trade";
+let boardView="basic";
+try{ if(localStorage.getItem(viewKey)==="pro")boardView="pro"; }catch{}
+// 이벤트 로그 칸(#eventLog 등)은 별도 작업으로 들어올 수 있다. 프로 전용 패널 안에 들어가면
+// 기본 보기에서 가려지므로, 그 경우에만 기본 영역(왼쪽 열 끝)으로 옮겨 보이게 한다.
+const eventLogSelector="#eventLog,#eventLogPanel,#event-log,.event-log,[data-event-log]";
+function placeEventLog(){
+  const logEl=document.querySelector(eventLogSelector);
+  if(!logEl)return false;
+  if(logEl.closest("#speed,#depth,#orderPanel,#riskPanel,#easyBar,#watchBar,#ledger .pane+.pane"))
+    document.querySelector("#desk .left")?.append(logEl);
+  if(boardView==="basic"&&!tradeView)logEl.hidden=false;
+  return true;
+}
+let eventLogWatch=null;
+function watchEventLog(){
+  if(placeEventLog()||eventLogWatch||typeof MutationObserver==="undefined")return;
+  eventLogWatch=new MutationObserver(()=>{
+    if(placeEventLog()){eventLogWatch.disconnect();eventLogWatch=null;}
+  });
+  eventLogWatch.observe(document.body,{childList:true,subtree:true});
+}
+function applyBoardView(next,saveView=false){
+  boardView=next==="pro"?"pro":"basic";
+  const basic=boardView==="basic"&&!tradeView;
+  document.body.classList.toggle("view-basic",basic);
+  document.body.classList.toggle("view-pro",!basic);
+  el("viewBasic").setAttribute("aria-pressed",String(boardView==="basic"));
+  el("viewPro").setAttribute("aria-pressed",String(boardView==="pro"));
+  if(saveView){try{localStorage.setItem(viewKey,boardView);}catch{}}
+  watchEventLog();
+  // 숨겼던 패널이 다시 보이면 차트 너비가 바뀌므로 평가자산 곡선을 다시 그린다(최초 적용 때는 장부가 아직 없다).
+  if(book)plot();
+}
+el("viewBasic").onclick=()=>applyBoardView("basic",true);
+el("viewPro").onclick=()=>applyBoardView("pro",true);
+applyBoardView(boardView);
+// 스피드주문은 운용보드 안(프로 보기)뿐 아니라 수동 매매 창(trade.html)으로도 연다.
+// 기본 보기에서는 스피드주문이 숨겨져 있으므로 상단 바의 버튼으로 항상 열 수 있게 한다.
+const openTradeWindow=()=>{
   const w=window.open("trade.html","clickquant-trade","width=1480,height=900");
   if(!w)location.href="trade.html";
 };
+el("popTrade").onclick=openTradeWindow;
+el("openTrade").onclick=openTradeWindow;
 switchMarket();
 if(viewParams.get("slot")==="2"&&watch[1])selectSymbol(watch[1]);
 // 창이 여러 개(운용보드·수동 매매 창 2개)여도 같은 장부를 한 창만 움직이게 한다: 청산 양보·스마트청산과 모의 시세는 담당 창 하나만 돌린다.

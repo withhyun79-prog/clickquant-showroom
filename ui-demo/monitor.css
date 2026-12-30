@@ -635,3 +635,58 @@ body.view-trade #strip{justify-content:flex-end;padding:6px 10px}
 body.view-trade #desk{grid-template-columns:minmax(0,1fr)}
 body.view-trade #speed{height:640px;grid-row:auto}
 body.view-trade aside{grid-template-columns:1fr;grid-template-rows:auto}
+
+/* 운용보드 기본 보기 / 프로 보기 (2026-12-30)
+   기본 보기: 가동 전략 · 포지션 · 일일 손실 한도 · 이벤트 로그 · 평가자산만 남긴다.
+   프로 보기(body.view-pro)는 기존 전체 화면 그대로다.
+   수동 매매 창(body.view-trade)은 스피드주문 전용이라 보기 설정과 무관하게 항상 전체를 보여준다. */
+.monitor-bar .wrap{flex-wrap:wrap;height:auto;min-height:44px;padding-block:4px}
+#viewSwitch{gap:0;flex:none;border:1px solid var(--line-strong);border-radius:var(--r-xs);overflow:hidden}
+#viewSwitch button{padding:5px 10px;font-size:12px;white-space:nowrap}
+#openTrade{flex:none;white-space:nowrap;font-size:12px;color:var(--link);padding:5px 8px}
+body.view-trade #viewSwitch,body.view-trade #openTrade{display:none!important}
+/* 일일 손실 한도는 어느 보기에서도 숨기지 않는다. */
+#strip #daily{display:grid!important}
+/* 기본 보기에서 숨기는 프로 전용 영역: 스피드주문(STOP·OCO·ATM 포함) · 호가 · 일반주문 ·
+   체결 테이프(#riskPanel) · 관심종목 · 처음 안내 · 로컬 브릿지 진입 */
+body.view-basic:not(.view-trade) #easyBar,
+body.view-basic:not(.view-trade) #watchBar,
+body.view-basic:not(.view-trade) #speed,
+body.view-basic:not(.view-trade) #depth,
+body.view-basic:not(.view-trade) #orderPanel,
+body.view-basic:not(.view-trade) #riskPanel,
+body.view-basic:not(.view-trade) #localToggle{display:none!important}
+/* 포지션 칸만 남기고 주문 내역 칸은 프로 보기에서만 본다. */
+body.view-basic:not(.view-trade) #ledger{grid-template-columns:minmax(0,1fr)}
+body.view-basic:not(.view-trade) #ledger .pane+.pane{display:none!important}
+/* 상단 숫자는 총 평가자산과 가동 전략만 남긴다(손실 한도는 #daily에서 항상 보인다). */
+body.view-basic:not(.view-trade) #metrics>div:nth-child(2),
+body.view-basic:not(.view-trade) #metrics>div:nth-child(3),
+body.view-basic:not(.view-trade) #metrics>div:nth-child(5),
+body.view-basic:not(.view-trade) #metrics>div:nth-child(6){display:none!important}
+/* 차트는 평가자산 추이만 남긴다. 종목 차트를 보던 중 기본 보기로 바꿔도 평가자산 곡선이 보인다. */
+body.view-basic:not(.view-trade) #views button:last-child,
+body.view-basic:not(.view-trade) #instrumentChart{display:none!important}
+body.view-basic:not(.view-trade) .plots{display:grid!important}
+/* 이벤트 로그 칸(#eventLog 등)은 별도 작업으로 들어올 수 있다. 기본 보기에서는 반드시 보이게 한다.
+   프로 전용 패널 안에 들어간 경우의 이동은 monitor.js의 placeEventLog가 맡는다. */
+body.view-basic:not(.view-trade) #eventLog,
+body.view-basic:not(.view-trade) #eventLogPanel,
+body.view-basic:not(.view-trade) #event-log,
+body.view-basic:not(.view-trade) .event-log,
+body.view-basic:not(.view-trade) [data-event-log]{
+  display:flex!important;flex-direction:column;visibility:visible!important;opacity:1!important;min-height:0}
+/* 기본 보기 배치: 안내·관심종목 줄이 빠진 만큼 데스크가 넓어진다.
+   aside는 이벤트 로그가 그 안에 들어올 수 있어 컨테이너 자체는 숨기지 않는다(빈 aside는 높이 0). */
+body.view-basic:not(.view-trade) main.wrap{grid-template-rows:60px minmax(0,1fr) 16px}
+body.view-basic:not(.view-trade) #desk{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+body.view-basic:not(.view-trade) aside{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+body.view-basic:not(.view-trade) .left{grid-auto-rows:minmax(120px,auto)}
+@media(max-width:1199px){
+  body.view-basic:not(.view-trade) main.wrap{grid-template-rows:auto}
+  body.view-basic:not(.view-trade) #ledger{grid-row:auto}
+  body.view-basic:not(.view-trade) #chart{height:220px}
+}
+@media(max-width:700px){
+  #viewSwitch,#openTrade{order:2}
+}
