@@ -6,11 +6,11 @@
 <meta name="robots" content="noindex,nofollow">
 <title>클릭퀀트 · 운용보드</title>
 <link rel="stylesheet" href="../design/tokens.css">
-<link rel="stylesheet" href="monitor.css?v=20261230_liq2">
+<link rel="stylesheet" href="monitor.css?v=20261230_view1">
 <link rel="stylesheet" href="../design/site-nav.css?v=20261223">
-<script defer src="monitor.js?v=20261230_flow1"></script>
+<script defer src="monitor.js?v=20261230_view1"></script>
 </head>
-<body>
+<body class="view-basic">
 <header class="cq-nav">
   <div class="cq-nav__inner">
     <a class="cq-brand" href="../site/index.html" aria-label="클릭퀀트 메인 홈"><span class="cq-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>클릭퀀트 (ClickQuant)</span></a>
@@ -29,6 +29,11 @@
     <select id="market" aria-label="시장 선택"></select>
   </div>
   <small id="mobileRules"></small>
+  <div class="switch" id="viewSwitch" role="group" aria-label="운용보드 보기 전환">
+    <button type="button" id="viewBasic" aria-pressed="true" title="가동 전략 · 포지션 · 일일 손실 한도 · 이벤트 로그 · 평가자산만 봅니다">기본 보기</button>
+    <button type="button" id="viewPro" aria-pressed="false" title="스피드주문 · STOP · OCO · ATM · 체결 테이프까지 모두 봅니다">프로 보기</button>
+  </div>
+  <button type="button" id="openTrade" title="스피드주문 2개를 나란히 띄우는 수동 매매 창(trade.html)을 엽니다">수동 매매 창 ↗</button>
   <button id="openAudit" aria-haspopup="dialog" aria-controls="auditDrawer">🔒 감사 로그 · <span id="integrity"></span></button>
   <button id="localToggle">시연 모드 | 로컬 브릿지(DB·코인)</button>
   <button id="calendarBadge" popovertarget="calendar" aria-label="이번 주 경제지표 일정">경제지표</button>
