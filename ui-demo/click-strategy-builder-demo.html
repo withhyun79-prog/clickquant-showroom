@@ -213,6 +213,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
 .paper-chart{display:block;width:100%;color:var(--accent);background:var(--surface);border-radius:var(--r-sm)}
 .bld-head,.bld-panel{border:1px solid var(--line)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bld-p34{margin-bottom:8px}.bld-p34 .bld-fields{margin:6px 0 0 30px}
 </style>
 </head>
 <body>
@@ -760,6 +761,15 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
        · markets / supports_short 클래스 선언, 진입·익절 시장가 구조적 차단(MARKET_FORBIDDEN_REASONS),
          지원 시장 매트릭스(2026-12-18). 수수료율은 연동 어댑터에 없어 증권사 계약 조건으로 둔다. */
   var VENUE_ORDER = ['yuanta','dbsec','kis','toss','upbit','bithumb','coinone'];
+  /* 고객용 한 줄 설명 — 메인 페이지 '증권사 8곳' 표와 같은 내용(기술 메모는 전략 파일에만 남김) */
+  var VENUE_CUSTOMER = {
+    yuanta: '실서버 연결로 국내주식·국내선물·해외선물 시세를 확인했습니다. 해외주식은 지원하지 않습니다.',
+    dbsec: '국내주식 모의 주문·취소까지 확인했습니다. 미국주식·국내파생은 시세 확인 단계입니다.',
+    kis: '국내주식 모의 10호가와 국내파생 시세·호가를 확인했습니다.',
+    toss: '국내주식 조회를 확인했습니다. 국내외 파생은 지원하지 않습니다.',
+    kiwoom: '연결을 준비하고 있습니다. 2027-01-19 이후 개설 예정입니다.',
+    upbit: 'KRW 현물 시세·호가를 확인했습니다.', bithumb: 'KRW 현물 시세·호가를 확인했습니다.', coinone: 'KRW 현물 시세·호가를 확인했습니다.'
+  };
   var EXCHANGES = {
     dbsec: {
       id: 'dbsec', group: '증권사', name: 'DB증권',
@@ -807,11 +817,11 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     },
     yuanta: {
       id: 'yuanta', group: '증권사', name: '유안타증권',
-      summary: '국내주식 · 해외주식(미국·대만) · 국내파생 · 해외파생',
+      summary: '국내주식 · 국내파생 · 해외파생 (해외주식 미지원)',
       transport: 'COM 브리지 + 모의 FEP · 연동 어댑터 (국내주식 · 해외주식[미국·대만] · 국내선물옵션 · 해외선물옵션[CME/EUREX])',
       fee: '수수료: 증권사 계약 조건 확인', feeNote: '위탁·거래 수수료 및 거래세는 증권사 계약 조건에 따름(어댑터 실스펙에 수수료율 없음)',
       note: 'COM(YuantaCOM.dll) 기반 · 해외주식은 공식 Open API 지원 상품(미국·대만)이나 주식 채널 스텁(모의·프로파일) 경로라 규격 전에는 추측 전송하지 않습니다. 지정가만(시장가 2차 차단).',
-      marketOrder: ['kr_stock','us_stock','kr_deriv','ov_deriv'],
+      marketOrder: ['kr_stock','kr_deriv','ov_deriv'],
       markets: {
         kr_stock: { label: '국내주식', dirs: ['long'], orders: ['limit_chase_1tick'],
           symbols: [{ code: '005930', label: '005930 삼성전자' }],
@@ -895,13 +905,67 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
   };
   var SIGNAL_TYPES = [['rsi_overbought','RSI 과매수'],['bb_upper','볼린저 상단 터치'],['macd_dead','MACD 데드크로스'],['trend_break','추세 이탈(이평 하향 교차)']];
 
+
+  /* ============================================================
+     진입·청산 신호 (고객이 직접 고름 · 미리 골라 두지 않음)
+     ============================================================ */
+  var SIG_NONE = ['none', '지표 청산 안 씀(손절·익절·시간청산으로만 청산)'];
+  var SIG = {
+    ema_cross: { entry: [['cross_up','단기선이 장기선을 위로 교차할 때(골든크로스)'],['price_up','가격이 장기선 위로 올라설 때']], exit: [['cross_down','단기선이 장기선을 아래로 교차할 때(데드크로스)'],['price_down','가격이 장기선 아래로 내려갈 때']] },
+    ichimoku: { entry: [['tk_up','전환선이 기준선을 위로 교차할 때'],['cloud_up','가격이 구름대 위로 올라설 때']], exit: [['tk_down','전환선이 기준선을 아래로 교차할 때'],['kijun_down','가격이 기준선 아래로 내려갈 때']] },
+    supertrend: { entry: [['flip_up','추세선이 상승으로 바뀔 때']], exit: [['flip_down','추세선이 하락으로 바뀔 때']] },
+    macd: { entry: [['golden','MACD선이 신호선을 위로 교차할 때'],['zero_up','MACD선이 0선을 위로 넘을 때'],['golden_above0','0선 위에서 MACD선이 신호선을 위로 교차할 때만']], exit: [['dead','MACD선이 신호선을 아래로 교차할 때'],['zero_down','MACD선이 0선 아래로 내려갈 때']] },
+    adx: { entry: [['di_up','+DI가 −DI를 위로 교차하고 ADX가 기준값 이상일 때'],['adx_up','ADX가 기준값을 위로 넘고 +DI가 −DI보다 클 때']], exit: [['di_down','+DI가 −DI 아래로 내려갈 때'],['adx_down','ADX가 기준값 아래로 내려갈 때']] },
+    donchian: { entry: [['high_break','최근 진입 기간 최고가를 돌파할 때']], exit: [['low_break','청산 기간 최저가를 이탈할 때']] },
+    vol_break: { entry: [['k_break','시가 + 직전 범위×K를 돌파할 때']], exit: [['next_open','다음 봉 시가에 청산']] },
+    bb_squeeze: { entry: [['upper_break','밴드 수축 뒤 상단 밴드를 돌파할 때']], exit: [['mid_back','중앙선 아래로 돌아올 때']] },
+    prev_hl: { entry: [['prev_high','전일 고가를 돌파할 때']], exit: [['prev_low','전일 저가를 이탈할 때'],['day_close','당일 장 마감 전에 청산']] },
+    grid: { entry: [['grid_down','가격이 한 칸 내려갈 때마다 매수']], exit: [['grid_up','산 칸보다 한 칸 위에서 매도']] },
+    bb_touch: { entry: [['lower_touch','하단 밴드에 닿을 때']], exit: [['mid_touch','중앙선에 닿을 때'],['upper_touch','상단 밴드에 닿을 때']] },
+    stoch: { entry: [['os_up','%K가 과매도선을 위로 벗어날 때'],['kd_up','과매도 구간에서 %K가 %D를 위로 교차할 때']], exit: [['ob_down','%K가 과매수선 아래로 내려올 때'],['kd_down','과매수 구간에서 %K가 %D를 아래로 교차할 때']] },
+    vwap_pivot: { entry: [['band_back','하단 밴드를 벗어났다가 밴드 안으로 돌아올 때']], exit: [['vwap_touch','VWAP에 닿을 때'],['upper_band','상단 밴드에 닿을 때']] },
+    rsi: { entry: [['os_up','RSI가 과매도선을 위로 넘을 때'],['os_in','RSI가 과매도선 아래에 있을 때']], exit: [['ob_down','RSI가 과매수선 아래로 내려올 때'],['ob_in','RSI가 과매수선 위에 닿을 때']] },
+    zscore: { entry: [['z_low','Z가 진입값 아래로 내려갈 때'],['z_back','Z가 진입값 아래에서 다시 올라올 때']], exit: [['z_exit','Z가 청산값 위로 돌아올 때']] },
+    bb_lower: { entry: [['back_in','하단 밴드 아래로 벗어났다가 밴드 안으로 돌아올 때']], exit: [['mid_touch','중앙선에 닿을 때'],['upper_touch','상단 밴드에 닿을 때']] },
+    cci: { entry: [['buy_up','CCI가 매수선을 위로 넘을 때']], exit: [['sell_down','CCI가 매도선 아래로 내려올 때']] },
+    dca_fixed: { entry: [['schedule','정해진 주기마다 같은 금액 매수']], exit: [] },
+    dca_dip: { entry: [['drop_step','고점 대비 하락 폭이 단계에 닿을 때마다 매수']], exit: [] },
+    rebalance: { entry: [['band_out','목표 비중에서 허용 밴드를 벗어날 때 되돌리기']], exit: [] },
+    atr_dca: { entry: [['schedule_atr','정해진 주기마다 매수 · 변동성이 크면 더 많이']], exit: [] }
+  };
+  function sigOpts(indId, kind){ var d = SIG[indId]; if (!d) return []; return kind === 'entry' ? d.entry : d.exit.concat([SIG_NONE]); }
+  function sigGet(indId, kind){ var v = g((kind === 'entry' ? 'sige_' : 'sigx_') + indId, ''); return sigOpts(indId, kind).some(function(o){ return o[0] === v; }) ? v : ''; }
+  function sigLabel(indId, kind){ var v = sigGet(indId, kind); var o = sigOpts(indId, kind).filter(function(x){ return x[0] === v; })[0]; return o ? o[1] : ''; }
+  function sigIssues(indId){
+    var out = []; if (!indId || !SIG[indId]) return out;
+    if (!sigGet(indId, 'entry')) out.push('진입 신호를 직접 고르세요.');
+    if (!sigGet(indId, 'exit')) out.push('청산 신호를 직접 고르세요(지표로 청산하지 않으려면 "지표 청산 안 씀").');
+    return out;
+  }
+  function sigHTML(indId){
+    if (!SIG[indId]) return '';
+    function seg(kind, title){
+      var cur = sigGet(indId, kind);
+      return '<div class="bld-subhead"><h5>' + title + ' (필수 · 직접 선택)</h5></div><div class="bld-seg" role="group" aria-label="' + title + '">' +
+        sigOpts(indId, kind).map(function(o){ return '<button type="button" data-act="sig" data-kind="' + kind + '" data-val="' + o[0] + '" aria-pressed="' + (cur === o[0] ? 'true' : 'false') + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>';
+    }
+    return '<div class="bld-section" id="bldSignals"><h4>진입·청산 신호</h4><p class="sdesc">숫자를 정한 지표를 언제 진입·청산 신호로 쓸지 고릅니다. 미리 골라 둔 값은 없습니다.</p>' +
+      seg('entry', '진입 신호') + seg('exit', '청산 신호') + '</div>';
+  }
+  function selectSignal(kind, val){
+    var id = curInd(); if (!id) return;
+    if (!sigOpts(id, kind).some(function(o){ return o[0] === val; })) return;
+    s((kind === 'entry' ? 'sige_' : 'sigx_') + id, val);
+    invalidateConfirm(); setMsg(''); render();
+  }
+
   /* ============================================================
      상태 접근
      ============================================================ */
-  function getStep(){ return Math.max(1, Math.min(6, parseInt(g('step', '1'), 10) || 1)); }
-  function getMax(){ return Math.max(1, Math.min(6, parseInt(g('max', '1'), 10) || 1)); }
-  function setStep(n){ n = Math.max(1, Math.min(6, n)); s('step', n); }
-  function setMax(n){ n = Math.max(1, Math.min(6, n)); s('max', n); }
+  function getStep(){ var n = parseInt(g('step', '0'), 10); return Math.max(0, Math.min(6, isFinite(n) ? n : 0)); }
+  function getMax(){ var n = parseInt(g('max', '0'), 10); return Math.max(0, Math.min(6, isFinite(n) ? n : 0)); }
+  function setStep(n){ n = Math.max(0, Math.min(6, n)); s('step', n); }
+  function setMax(n){ n = Math.max(0, Math.min(6, n)); s('max', n); }
   function curType(){ var t = g('type', ''); return typeObj(t) ? t : ''; }
   function curInd(){ var id = g('ind', ''); return (IND[id] && IND[id].type === curType()) ? id : ''; }
   function pIsChecked(indId, p){
@@ -939,6 +1003,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     var arr = [];
     keys.forEach(function(k){ var p = paramOf(indId, k); if (p) arr.push(paramText(p, vals[k])); });
     if (!arr.length) return '';
+    if (prefix === 'pval_' && SIG[indId]) return ind.label + ' — ' + arr.join(' · ') + ' · 진입: ' + (sigLabel(indId, 'entry') || '진입 신호 미선택') + (SIG[indId].exit.length || sigGet(indId, 'exit') ? ' · 청산: ' + (sigLabel(indId, 'exit') || '청산 신호 미선택') : '');
     return ind.label + ' — ' + arr.join(' · ') + ' 조건이 충족될 때 진입';
   }
 
@@ -1023,7 +1088,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     if (indId === 'stoch' && has('oversold') && has('overbought') && v.oversold >= v.overbought) out.push('스토캐스틱: 과매도 기준은 과매수 기준보다 낮아야 합니다.');
     if (indId === 'cci' && has('buy') && has('sell') && v.buy >= v.sell) out.push('CCI: 매수 기준은 청산 기준보다 낮아야 합니다.');
     if (indId === 'vwap_pivot' && has('band1') && has('band2') && v.band2 <= v.band1) out.push('VWAP·피벗 밴드: 2차 밴드 폭은 1차 밴드 폭보다 커야 합니다.');
-    if (indId === 'grid' && has('mode') && v.mode === 'geo' && !has('ratio')) out.push('그리드: 등비 방식을 고르면 Step 3에서 등비 배수를 함께 체크해야 합니다.');
+    if (indId === 'grid' && has('mode') && v.mode === 'geo' && !has('ratio')) out.push('그리드: 등비 방식을 고르면 Step 4에서 등비 배수를 함께 체크해야 합니다.');
     if (indId === 'atr_dca' && has('baseAmount') && has('maxAmount') && v.maxAmount < v.baseAmount) out.push('ATR 연동 적립: 최대 회차 금액은 기준 적립 금액 이상이어야 합니다.');
     return out;
   }
@@ -1060,14 +1125,14 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
 
   function getSecondaryKeys(){ return curS2Ind() ? IND[curS2Ind()].core.slice() : []; }
 
-  function step1Issues(){ return curType() ? [] : ['Step 1에서 전략 유형을 선택하세요.']; }
-  function step2Issues(){ return curInd() ? [] : ['Step 2에서 지표를 선택하세요.']; }
+  function step1Issues(){ return curType() ? [] : ['Step 2에서 전략 유형을 선택하세요.']; }
+  function step2Issues(){ return curInd() ? [] : ['Step 3에서 지표를 선택하세요.']; }
   function step3Issues(){
     var ks = curInd() ? activeKeys(curInd()) : [];
-    if (!ks.length) return ['Step 3에서 사용할 항목을 선택하세요.'];
+    if (!ks.length) return ['Step 4에서 사용할 항목을 선택하세요.'];
     return coreKeys(curInd()).every(function(k){ return ks.indexOf(k)>=0; }) ? [] : ['필수 항목을 모두 선택하세요.'];
   }
-  function step4Issues(){ var id = curInd(); if (!id) return ['지표가 선택되지 않았습니다.']; return indicatorIssues(id, 'pval_', activeKeys(id)); }
+  function step4Issues(){ var id = curInd(); if (!id) return ['지표가 선택되지 않았습니다.']; return indicatorIssues(id, 'pval_', activeKeys(id)).concat(sigIssues(id)); }
   function step5Issues(){
     var out = []; var m = curMode();
     if (!m) return ['결합 방식을 직접 선택하세요.'];
@@ -1115,6 +1180,16 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
   function tpSumValid(){ return Math.abs(tpSum() - 100) < 1e-9; }
   function tpOrderValid(){ var t = tpValues(); return t.p1 < t.p2 && t.p2 < t.p3; }
 
+  function step0Issues(){
+    var out = [];
+    if (!curExchange() || !curMarketId()) { out.push('기관과 상품을 직접 선택하세요.'); return out; }
+    var v = curVenue(), m = curMarketSpec();
+    if (curSymbols().length === 0) out.push('종목 예시를 1개 이상 선택하세요.');
+    if (!curTf()) out.push('봉 주기를 직접 선택하세요.');
+    if (m.dirs.indexOf(s6m('direction','long')) < 0) out.push('허용 방향: ' + v.name + ' · ' + m.label + '은(는) ' + m.dirs.map(dirLabel).join(' / ') + ' 방향만 됩니다.');
+    if (m.orders.indexOf(s6m('orderType','limit_chase_1tick')) < 0) out.push('진입 주문 방식: ' + m.orders.map(orderLabel).join(' / ') + '만 됩니다.');
+    return out;
+  }
   function step6Issues(){
     var out = step1Issues().concat(step2Issues(),step3Issues(),step4Issues(),step5Issues());
     if (!curExchange() || !curMarketId()) out.push('기관과 시장을 직접 선택하세요.');
@@ -1248,6 +1323,8 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       indicator: indId,
       indicatorLabel: ind.label,
       params: params,
+      entrySignal: prefix === 'pval_' && sigGet(indId, 'entry') ? { id: sigGet(indId, 'entry'), label: sigLabel(indId, 'entry') } : null,
+      exitSignal: prefix === 'pval_' && sigGet(indId, 'exit') ? { id: sigGet(indId, 'exit'), label: sigLabel(indId, 'exit') } : null,
       rule: ruleSentence(indId, prefix, keys)
     };
   }
@@ -1376,7 +1453,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       direction: dir,
       assetClass: ({crypto_spot:'coin_spot_krw',kr_stock:'kr_stock',us_stock:'us_stock',kr_deriv:'kr_futures_options',ov_deriv:'overseas_futures_options'})[mktId],
       exchange: {
-        id: ex.id, name: ex.name, apiFeeNote: ex.feeNote, note: ex.note
+        id: ex.id, name: ex.name, customerNote: VENUE_CUSTOMER[ex.id] || null, apiFeeNote: ex.feeNote, note: ex.note
       },
       symbols: syms,
       timeframe: tf,
@@ -1466,7 +1543,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       ? '현물 롱 전용(공매도·레버리지 자동 차단)'
       : (mkt.dirs.length === 1 ? '롱 전용(보유 청산 매도만 · 공매도 미사용)' : dirLabel(dir) + ' · 허용 방향 ' + mkt.dirs.map(dirLabel).join(' / '));
     items.push(['기본', ex.name + ' · ' + mkt.label + ' · ' + (syms.length ? syms.join(', ') : '미설정') + ' · ' + tfLabel(tf) + ' 봉 · ' + sideText]);
-    items.push(['기관·상품', ex.name + ' ' + mkt.label + ' — ' + (mkt.note || ex.feeNote)]);
+    items.push(['기관·상품', ex.name + ' ' + mkt.label + ' — ' + (VENUE_CUSTOMER[ex.id] || '확인 범위를 메인 페이지에서 확인하세요.')]);
     if (indId){
       items.push(['전략', typeLabel(curType()) + ' → ' + ruleSentence(indId, 'pval_', activeKeys(indId))]);
     }
@@ -1601,18 +1678,18 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       return '<button type="button" class="bld-opt" data-act="type" data-type="' + t.id + '" aria-pressed="' + (cur === t.id ? 'true' : 'false') + '">' +
         '<span class="ico" aria-hidden="true">' + t.ico + '</span><b>' + esc(t.label) + '</b><small>' + esc(t.desc) + '</small><span class="pick">선택</span></button>';
     }).join('');
-    return '<div class="bld-stephead"><h3><span class="n">STEP 1</span>전략 유형 선택</h3><span class="meta">대전제 · 다음 단계 지표가 자동으로 바뀝니다</span></div>' +
-      '<p class="bld-lead">먼저 이 전략이 무엇을 노리는지 고르세요. 고른 유형에 속한 지표만 Step 2에 나타나고, 지표별 전용 파라미터만 Step 3·4에 활성화됩니다.</p>' +
+    return '<div class="bld-stephead"><h3><span class="n">STEP 2</span>전략 유형 선택</h3><span class="meta">대전제 · 다음 단계 지표가 자동으로 바뀝니다</span></div>' +
+      '<p class="bld-lead">먼저 이 전략이 무엇을 노리는지 고르세요. 고른 유형에 속한 지표만 Step 3에 나타나고, 지표별 전용 파라미터만 Step 4에 활성화됩니다.</p>' +
       '<div class="bld-grid" role="group" aria-label="전략 유형">' + cards + '</div>' +
-      '<div class="bld-nav"><span class="spacer"></span><span class="bld-note">유형을 누르면 Step 2로 넘어갑니다.</span></div>';
+      '<div class="bld-nav"><span class="spacer"></span><span class="bld-note">유형을 누르면 Step 3으로 넘어갑니다.</span></div>';
   }
 
   /* ── Step 2 ── */
   function step2HTML(){
     var t = curType();
     if (!t){
-      return '<div class="bld-stephead"><h3><span class="n">STEP 2</span>지표 선택</h3></div>' +
-        '<div class="bld-empty">Step 1에서 전략 유형을 먼저 선택하세요.<div class="bld-nav"><button type="button" class="bld-btn keyb" data-act="step" data-step="1">Step 1로</button></div></div>';
+      return '<div class="bld-stephead"><h3><span class="n">STEP 3</span>지표 선택</h3></div>' +
+        '<div class="bld-empty">Step 2에서 전략 유형을 먼저 선택하세요.<div class="bld-nav"><button type="button" class="bld-btn keyb" data-act="step" data-step="1">Step 2로</button></div></div>';
     }
     var ids = indsOfType(t);
     var cur = curInd();
@@ -1623,10 +1700,10 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
         '<b>' + esc(ind.label) + '</b><small>' + esc(ind.desc) + '</small><small><b>파라미터:</b> ' + esc(pnames) + '</small><span class="pick">선택</span></button>';
     }).join('');
     var tObj = typeObj(t);
-    return '<div class="bld-stephead"><h3><span class="n">STEP 2</span>지표 선택</h3><span class="meta">' + esc(tObj.label) + ' · 지표 ' + ids.length + '개</span></div>' +
-      '<p class="bld-lead"><b>' + esc(tObj.label) + '</b> 유형에서 쓸 수 있는 지표만 표시했습니다. 다른 유형 지표가 필요하면 Step 1에서 유형을 바꾸세요.</p>' +
+    return '<div class="bld-stephead"><h3><span class="n">STEP 3</span>지표 선택</h3><span class="meta">' + esc(tObj.label) + ' · 지표 ' + ids.length + '개</span></div>' +
+      '<p class="bld-lead"><b>' + esc(tObj.label) + '</b> 유형에서 쓸 수 있는 지표만 표시했습니다. 다른 유형 지표가 필요하면 Step 2에서 유형을 바꾸세요.</p>' +
       '<div class="bld-grid" role="group" aria-label="' + esc(tObj.label) + ' 지표">' + cards + '</div>' +
-      '<div class="bld-nav"><button type="button" class="bld-btn" data-act="prev">← Step 1</button><span class="spacer"></span><span class="bld-note">지표를 누르면 Step 3으로 넘어갑니다.</span></div>';
+      '<div class="bld-nav"><button type="button" class="bld-btn" data-act="prev">← Step 2</button><span class="spacer"></span><span class="bld-note">지표를 누르면 Step 4로 넘어갑니다.</span></div>';
   }
 
   /* ── Step 3 ── */
@@ -1689,6 +1766,32 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       '<p class="bld-lead">Step 3에서 체크한 항목만 입력란이 활성화됩니다. 허용 범위 안에서 직접 입력하세요.</p>' +
       '<div class="bld-fields" id="bldParamFields">' + fields + '</div>' +
       stdBarHTML(id) +
+      '<div class="bld-rule" id="bldRulePreview"><span class="ct">실시간 한 줄 규칙 미리보기</span>' + esc(ruleSentence(id, 'pval_', keys)) + '</div>' +
+      '<div id="bldStep4Issues" class="' + (issues.length ? 'bld-issues' : 'bld-issues ok') + '">' + (issues.length ? '<span class="ct">확인이 필요합니다</span><ul>' + issues.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<span class="ct">규칙 충돌 없음 ✓</span>모든 값이 허용 범위 안에 있습니다.') + '</div>' +
+      '<div class="bld-nav"><button type="button" class="bld-btn" data-act="prev">← Step 3</button><span class="spacer"></span>' +
+      '<button type="button" class="bld-btn keyb' + (issues.length ? ' is-blocked' : '') + '" data-act="next" id="bldStep4Next">다음: 결합·필터 →</button></div>';
+  }
+
+
+  /* ── Step 4: 파라미터 체크 + 숫자 + 신호 (한 화면) ── */
+  function step34HTML(){
+    var id = curInd();
+    if (!id) return '<div class="bld-stephead"><h3><span class="n">STEP 4</span>파라미터·숫자·신호</h3></div><div class="bld-empty">Step 3에서 지표를 먼저 선택하세요.<div class="bld-nav"><button type="button" class="bld-btn keyb" data-act="step" data-step="2">Step 3으로</button></div></div>';
+    var ind = IND[id]; var keys = activeKeys(id);
+    var rows = ind.params.map(function(p){
+      var on = pIsChecked(id, p), core = coreKeys(id).includes(p.k);
+      return '<div class="bld-p34"><label class="bld-prow' + (on ? '' : ' off') + '">' +
+        '<input type="checkbox" data-pchk="' + p.k + '"' + (on ? ' checked' : '') + '>' +
+        '<span class="bld-box" aria-hidden="true"></span>' +
+        '<span class="tx"><b>' + esc(p.label) + (core ? ' (필수)' : '') + (p.unit ? ' <span class="bld-mini">' + esc(p.unit) + '</span>' : '') + '</b><small>' + esc(p.desc) + '</small></span>' +
+        '</label>' + (on ? '<div class="bld-fields">' + paramFieldHTML(id, p, 'pval_') + '</div>' : '') + '</div>';
+    }).join('');
+    var issues = step3Issues().concat(step4Issues());
+    return '<div class="bld-stephead"><h3><span class="n">STEP 4</span>' + esc(ind.label) + ' · 파라미터·숫자·신호</h3><span class="meta" id="bldPCount">' + keys.length + '/' + ind.params.length + ' 선택</span></div>' +
+      '<p class="bld-lead">쓸 항목을 체크하면 바로 아래에 숫자 칸이 열립니다. 필수 항목은 처음부터 켜져 있습니다. 숫자를 넣은 뒤 진입·청산 신호를 직접 고르세요.</p>' +
+      '<div id="bldParamList">' + rows + '</div>' +
+      (keys.length ? stdBarHTML(id) : '') +
+      sigHTML(id) +
       '<div class="bld-rule" id="bldRulePreview"><span class="ct">실시간 한 줄 규칙 미리보기</span>' + esc(ruleSentence(id, 'pval_', keys)) + '</div>' +
       '<div id="bldStep4Issues" class="' + (issues.length ? 'bld-issues' : 'bld-issues ok') + '">' + (issues.length ? '<span class="ct">확인이 필요합니다</span><ul>' + issues.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<span class="ct">규칙 충돌 없음 ✓</span>모든 값이 허용 범위 안에 있습니다.') + '</div>' +
       '<div class="bld-nav"><button type="button" class="bld-btn" data-act="prev">← Step 3</button><span class="spacer"></span>' +
@@ -1765,7 +1868,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     var b = S6B[id];
     return '<label class="bld-prow"><input type="checkbox" data-sb="' + id + '"' + (checked ? ' checked' : '') + '><span class="bld-box" aria-hidden="true"></span><span class="tx"><b>' + esc(b.label) + '</b>' + (desc ? '<small>' + esc(desc) + '</small>' : '') + '</span></label>';
   }
-  function step6HTML(){
+  function step6HTML(part){
     var exId = curExchange(), venue = curVenue(), mkt = curMarketSpec(), mktId = curMarketId(), dir = curDirection();
     var syms = curSymbols();
     var tf = curTf();
@@ -1784,7 +1887,9 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     }
     var secIds = VENUE_ORDER.filter(function(k){ return EXCHANGES[k].group === '증권사'; });
     var coinIds = VENUE_ORDER.filter(function(k){ return EXCHANGES[k].group === '코인거래소'; });
-    var secCards = secIds.map(venueCard).join('');
+    var secList = secIds.map(venueCard);
+    secList.splice(Math.max(0, secIds.indexOf('yuanta')) + 1, 0, '<button type="button" class="bld-opt" disabled aria-disabled="true" title="장중 테스트 전이라 아직 연결되지 않았습니다"><b>교보증권</b><small>연결 준비 중</small></button>');
+    var secCards = secList.join('');
     var coinCards = coinIds.map(venueCard).join('');
     var mktSeg = venue.marketOrder.map(function(mid){
       var mm = venue.markets[mid];
@@ -1910,10 +2015,9 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     var issuesHTML = '<div id="bldS6Issues" class="' + (issues.length ? 'bld-issues' : 'bld-issues ok') + '">' + (issues.length ? '<span class="ct">전략 파일 복사 전 확인 — 막는 오류 ' + issues.length + '건</span><ul>' + issues.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<span class="ct">검증 통과 ✓</span>현재 설정에서 막는 오류가 없습니다.') + '</div>' +
       (warnings.length ? '<div class="bld-warnbox" id="bldS6Warn"><span class="ct">주의하면 좋은 점</span><ul style="margin:0;padding-left:17px">' + warnings.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '<div id="bldS6Warn"></div>');
     var buttonsBlocked = (!confirmed || issues.length) ? ' is-blocked' : '';
-    return '<div class="bld-stephead"><h3><span class="n">STEP 6</span>리스크·안전장치 · 확인 · 전략 파일 출력</h3><span class="meta">미리보기·복사·다운로드</span></div>' +
-      '<p class="bld-lead">거래소·종목·봉 주기와 <b>자금관리·리스크·시간청산·트레일링·분할매수·분할청산</b>을 설정하세요. 서로 충돌하는 조합은 입력란이 숨겨지거나 경고로 막힙니다.</p>' +
-      '<div class="bld-section"><h4>기관·상품 · 방향 · 종목 · 봉 주기 · 주문 방식</h4><p class="sdesc"><b>빌더 선택기(증권사 4곳 + 국내 코인 거래소 3사)</b>입니다. 기관을 고르면 그 기관이 실제로 여는 상품(국내주식·해외주식·국내파생·해외파생·코인 현물)만 표시되고, 상품을 고르면 <b>허용 방향·주문 방식·종목 예시</b>가 시연 기준에 맞춰 자동으로 필터링·가드됩니다.</p>' +
-      '<div class="bld-subhead"><h5>증권사 4곳</h5><span class="meta">국내주식 · 한투 모의 10호가 · DB 모의 주문·취소</span></div><div class="bld-grid">' + secCards + '</div><p class="sdesc">한투·DB 국내파생 호가 및 HKE 무료 시세 확인 · 토스 국내주식 조회 6/6 · 토스·한투·DB 미국주식 시세 확인 · 유안타 해외주식 가능 · 현재 연결 유안타·DB·한투·토스(토스는 주식만) · 키움·NH·KB 연결 예정</p>' +
+    var venueHTML =
+      '<div class="bld-section"><h4>기관·상품 · 방향 · 종목 · 봉 주기 · 주문 방식</h4><p class="sdesc"><b>증권사 4곳(교보 연결 준비 중) + 국내 코인 거래소 3곳</b>에서 고릅니다. 기관을 고르면 그 기관이 실제로 여는 상품(국내주식·해외주식·국내파생·해외파생·코인 현물)만 표시되고, 상품을 고르면 <b>허용 방향·주문 방식·종목 예시</b>가 시연 기준에 맞춰 자동으로 필터링·가드됩니다.</p>' +
+      '<div class="bld-subhead"><h5>증권사</h5><span class="meta">선택 가능 4곳 · 교보 연결 준비 중 · 키움·KB·NH 2027-01-19 이후</span></div><div class="bld-grid">' + secCards + '</div><p class="sdesc">' + esc(VENUE_CUSTOMER[exId] || '기관을 고르면 확인한 범위가 여기에 나옵니다.') + ' 실제 주문은 아직 연결되지 않았고, 전략 설정은 모의 기준입니다.</p>' +
       '<div class="bld-subhead"><h5>국내 코인 거래소 3사</h5><span class="meta">KRW 현물 롱 전용 · 공매도/레버리지 자동 차단</span></div><div class="bld-grid">' + coinCards + '</div>' +
       '<div class="bld-fee' + feeClass + '"><b>' + esc(venue.name) + ' · ' + esc(mkt.label) + '</b><br>' + esc(venue.group === '증권사' && mktId !== 'kr_stock' ? '연결 중' : checkLabel(exId)) + '<br><span class="bld-note">전략 설정 예시 · 실제 주문은 전송되지 않습니다.' + '</span></div>' + guardBadges +
       '<div class="bld-subhead"><h5>지원 상품</h5><span class="meta">' + esc(venue.name) + ' · ' + venue.marketOrder.length + '개 상품</span></div><div class="bld-seg" role="group" aria-label="지원 상품">' + mktSeg + '</div>' +
@@ -1922,7 +2026,18 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       '<div class="bld-field"><div class="fh"><label>진입 주문 방식</label></div>' + orderSeg + '<div class="bld-hint">허용 주문: <b>' + esc(mkt.orders.map(orderLabel).join(' / ')) + '</b> · 청산은 고른 방식과 관계없이 항상 지정가 1틱 양보(시장가 미사용)</div></div></div>' + orderGuardNote +
       '<div class="bld-subhead"><h5>종목 예시</h5><span class="meta">' + esc(mkt.label) + ' · ' + activeSymbolExamples().length + '개 예시 · 1개 이상 선택</span></div><div class="bld-chips" role="group" aria-label="종목 예시">' + symChips + '</div>' +
       '<div class="bld-fields" style="margin-top:9px">' +
-      '<div class="bld-field"><div class="fh"><label>봉 주기</label><select class="bld-select" data-tf aria-label="봉 주기">' + tfOpts + '</select></div><div class="bld-hint">현재: <b>' + tfLabel(tf) + '</b></div></div></div></div>' +
+      '<div class="bld-field"><div class="fh"><label>봉 주기</label><select class="bld-select" data-tf aria-label="봉 주기">' + tfOpts + '</select></div><div class="bld-hint">현재: <b>' + tfLabel(tf) + '</b></div></div></div></div>';
+    if (part === 'venue'){
+      var vIssues = step0Issues();
+      return '<div class="bld-stephead"><h3><span class="n">STEP 1</span>기관·상품 · 방향 · 종목 · 봉 주기</h3><span class="meta">무엇을 어디서 거래할지 먼저 정합니다</span></div>' +
+        '<p class="bld-lead">먼저 기관과 상품을 고르세요. 상품이 허용 방향·주문 방식·쓸 수 있는 필터를 정하므로, 지표보다 먼저 정해야 뒤 설정이 상품에 맞습니다.</p>' +
+        venueHTML +
+        (vIssues.length ? '<div class="bld-issues"><span class="ct">확인이 필요합니다</span><ul>' + vIssues.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+        '<div class="bld-nav"><span class="spacer"></span><button type="button" class="bld-btn keyb' + (vIssues.length ? ' is-blocked' : '') + '" data-act="next">다음: 전략 유형 →</button></div>';
+    }
+    return '<div class="bld-stephead"><h3><span class="n">STEP 6</span>리스크·안전장치 · 확인 · 전략 파일 출력</h3><span class="meta">미리보기·복사·다운로드</span></div>' +
+      '<p class="bld-lead"><b>자금관리·리스크·시간청산·트레일링·분할매수·분할청산</b>을 설정하세요. 서로 충돌하는 조합은 입력란이 숨겨지거나 경고로 막힙니다.</p>' +
+      '<div class="bld-section"><h4>기관·상품</h4><p class="sdesc"><b>' + esc(venue.name) + ' · ' + esc(mkt.label) + '</b> · ' + esc(syms.length ? syms.join(', ') : '종목 미선택') + ' · ' + esc(tfLabel(tf)) + ' 봉 · ' + esc(dirLabel(dir)) + ' · 진입 주문 ' + esc(orderLabel(order)) + ' <button type="button" class="bld-btn small" data-act="step" data-step="0">Step 1에서 바꾸기</button></p></div>' +
       '<div class="bld-section"><h4>① 자금관리 (Position Sizing)</h4><p class="sdesc">한 번의 진입에 얼마를 넣을지 정합니다. 방식을 고르면 그 방식의 입력란만 활성화됩니다.</p>' +
       radioButtonsHTML('data-s6m="sizingMode"', [['fixed_krw','고정 금액(KRW)'],['account_pct','자산 비율(%)'],['risk_pct','손절폭·ATR 기준 리스크 고정(%)']], sm) +
       '<div class="bld-fields" style="margin-top:8px">' + sizingFields + '</div>' + kelly + '</div>' +
@@ -2088,13 +2203,15 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
   function renderSteps(){
     var el = document.getElementById('bldSteps'); if (!el) return;
     var step = getStep(), max = getMax();
-    var labels = ['전략 유형','지표 선택','파라미터','숫자 입력','결합·필터','리스크·전략 파일'];
+    var labels = ['기관·상품','전략 유형','지표 선택','파라미터·신호','결합·필터','리스크·전략 파일'];
+    var ids = [0, 1, 2, 3, 5, 6];
     var html = '';
     for (var i = 0; i < 6; i++){
-      var n = i + 1;
-      var cls = n === step ? 'current' : (n <= max ? 'done' : 'locked');
-      html += '<button type="button" class="bld-stepbtn ' + cls + '" data-act="step" data-step="' + n + '"' + (n > max ? ' disabled' : '') + (n === step ? ' aria-current="step"' : '') + '>' +
-        '<span class="n" aria-hidden="true">' + (n <= max && n !== step ? '✓' : n) + '</span><span class="t">' + labels[i] + '</span></button>';
+      var n = ids[i];
+      var cur = n === step || (n === 3 && step === 4);
+      var cls = cur ? 'current' : (n <= max ? 'done' : 'locked');
+      html += '<button type="button" class="bld-stepbtn ' + cls + '" data-act="step" data-step="' + n + '"' + (n > max ? ' disabled' : '') + (cur ? ' aria-current="step"' : '') + '>' +
+        '<span class="n" aria-hidden="true">' + (n <= max && !cur ? '✓' : i + 1) + '</span><span class="t">' + labels[i] + '</span></button>';
     }
     el.innerHTML = html;
   }
@@ -2106,14 +2223,14 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     var step = getStep();
     renderSteps();
     var html = '';
-    if (step === 1) html = step1HTML();
+    if (step === 0) html = step6HTML('venue');
+    else if (step === 1) html = step1HTML();
     else if (step === 2) html = step2HTML();
-    else if (step === 3) html = step3HTML();
-    else if (step === 4) html = step4HTML();
+    else if (step === 3 || step === 4) html = step34HTML();
     else if (step === 5) html = step5HTML();
     else html = step6HTML();
     panel.innerHTML = html;
-    if (step === 4) updateParamFieldPreview(panel, curInd(), 'pval_', activeKeys(curInd()));
+    if (step === 3 || step === 4) updateParamFieldPreview(panel, curInd(), 'pval_', activeKeys(curInd()));
     if (step === 5) updateStep5Live(panel);
     if (step === 6) updateStep6Live(panel);
   }
@@ -2154,12 +2271,12 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
   function validateAndNext(){
     var step = getStep();
     var issues = [];
-    if (step === 1) issues = step1Issues();
+    if (step === 0) issues = step0Issues();
+    else if (step === 1) issues = step1Issues();
     else if (step === 2) issues = step2Issues();
-    else if (step === 3) issues = step3Issues();
-    else if (step === 4){
-      sanitizeIndicator(curInd(), 'pval_', activeKeys(curInd()));
-      issues = step4Issues();
+    else if (step === 3 || step === 4){
+      issues = step3Issues();
+      if (!issues.length){ sanitizeIndicator(curInd(), 'pval_', activeKeys(curInd())); issues = step4Issues(); }
     } else if (step === 5){
       if (curS2Ind()) sanitizeIndicator(curS2Ind(), 's2val_', getSecondaryKeys());
       FILTERS.forEach(function(f){ if (fIsOn(f.id)) sanitizeFilter(f); });
@@ -2167,8 +2284,9 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     }
     if (issues.length){ setMsg(issues[0], 'err'); render(); return; }
     if (step < 6){
-      setMax(Math.max(getMax(), step + 1));
-      setStep(step + 1);
+      var nextStep = (step === 3 || step === 4) ? 5 : step + 1;
+      setMax(Math.max(getMax(), nextStep));
+      setStep(nextStep);
       setMsg('');
       render();
     }
@@ -2191,6 +2309,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     if (!IND[id] || IND[id].type !== curType()) return;
     var changed = curInd() !== id;
     s('ind', id);
+    if (changed) coreKeys(id).forEach(function(k){ var p = paramOf(id, k); var raw = lsGet(sk('pchk_' + id + '_' + k)); if (p && (raw === null || raw === undefined || raw === '')) pSetChecked(id, p, true); });
     if (changed) setMax(3); else setMax(Math.max(getMax(), 3));
     setStep(3);
     invalidateConfirm();
@@ -2370,7 +2489,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       keys.forEach(function(k){ lsDel(k); });
     } catch(e){}
     confirmFlag = false;
-    /* 삭제 후에는 step·max 모두 첫 단계(1)으로 읽힌다 — 초기 키를 다시 쓰지 않는다 */
+    /* 삭제 후에는 step·max 모두 첫 단계(기관·상품, 내부 0)로 읽힌다 — 초기 키를 다시 쓰지 않는다 */
     setMsg('빌더를 초기화했습니다. Step 1부터 다시 선택하세요.', 'ok');
     render();
   }
@@ -2428,7 +2547,8 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       if (!t) return;
       var act = t.getAttribute('data-act');
       if (act === 'step'){ goStep(parseInt(t.getAttribute('data-step'), 10)); }
-      else if (act === 'prev'){ if (getStep() > 1) goStep(getStep() - 1); }
+      else if (act === 'prev'){ var st = getStep(); if (st > 0) goStep(st === 5 ? 3 : (st === 4 ? 2 : st - 1)); }
+      else if (act === 'sig'){ selectSignal(t.getAttribute('data-kind'), t.getAttribute('data-val')); }
       else if (act === 'next'){ validateAndNext(); }
       else if (act === 'type'){ selectType(t.getAttribute('data-type')); }
       else if (act === 'ind'){ selectIndicator(t.getAttribute('data-ind')); }
@@ -2496,7 +2616,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       if (el.hasAttribute('data-pval')){
         var id = curInd(), p = paramOf(id, el.getAttribute('data-pval')); if (!p) return;
         pSetVal(id, p, 'pval_', el.value); invalidateConfirm();
-        var step = getStep(); if (step === 4) updateParamFieldPreview(document.getElementById('bldPanel'), id, 'pval_', activeKeys(id));
+        var step = getStep(); if (step === 3 || step === 4) updateParamFieldPreview(document.getElementById('bldPanel'), id, 'pval_', activeKeys(id));
         return;
       }
       if (el.hasAttribute('data-s2pval')){
@@ -2603,7 +2723,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
         activeParams: curInd() ? activeKeys(curInd()) : []
       };
     },
-    step1Issues: step1Issues, step2Issues: step2Issues, step3Issues: step3Issues, step4Issues: step4Issues, step5Issues: step5Issues, step6Issues: step6Issues, step6Warnings: step6Warnings,
+    step0Issues: step0Issues, selectSignal: selectSignal, sigOpts: sigOpts, step1Issues: step1Issues, step2Issues: step2Issues, step3Issues: step3Issues, step4Issues: step4Issues, step5Issues: step5Issues, step6Issues: step6Issues, step6Warnings: step6Warnings,
     buildConfig: function(){ return buildConfig(); },
     summaryHTML: function(){ return summaryHTML(); },
     selectType: function(id){ selectType(id); },
