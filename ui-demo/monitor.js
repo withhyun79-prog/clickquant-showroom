@@ -165,10 +165,48 @@ el("openAudit").onclick=()=>el("auditDrawer").showModal();
 function audit(){
   el("audit").replaceChildren(...book.log.slice().reverse().map(e=>{
     const row=node("li");
-    row.append(node("time",e.time),node("b",e.category,e.category==="차단"?"negative":"positive"),
+    row.append(node("time",e.time),node("b",e.category,["차단","거부"].includes(e.category)?"negative":"positive"),
       node("span",e.message),node("code",e.hash?.slice(0,8)||"…"));
     return row;
   }));
+  renderEvents();
+}
+// 운용보드 이벤트 로그: 감사 로그와 같은 book.log를 시간순(오래된 것부터)으로 보여준다.
+// 종류는 신호·접수·체결·차단·거부·청산 양보로 나눠 표시하고, 차단/거부는 이유를 붙인다.
+function eventKind(e){
+  if(e.category==="신호")return "신호";
+  if(e.category==="청산")return "청산 양보";
+  if(e.category==="차단"||e.category==="거부")return e.category;
+  if(e.category==="주문")return /취소/.test(e.message)?"취소":"접수";
+  if(e.category==="체결")return "체결";
+  return "운영";
+}
+function blockReason(e){
+  const m=e.message;
+  if(/손실 한도|손실한도/.test(m))return "손실한도";
+  if(/±5%|허용 거리|가격 범위/.test(m))return "가격 범위";
+  if(/최대 수량|주문가능금액|금액 캡/.test(m))return "금액 캡";
+  if(/긴급 정지|전체 정지/.test(m))return "긴급 정지";
+  if(/시장가/.test(m))return "시장가 규칙";
+  return "";
+}
+function renderEvents(){
+  const list=el("eventLog");
+  if(!list||!book)return;
+  const filter=el("eventFilter")?.value||"all";
+  const groups={signal:["신호"],order:["접수","체결","취소"],block:["차단","거부"],liquidate:["청산 양보"]};
+  const rows=book.log.filter(e=>filter==="all"||groups[filter]?.includes(eventKind(e))).slice(-200);
+  const nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<48;
+  list.replaceChildren(...(rows.length?rows.map(e=>{
+    const kind=eventKind(e),reason=["차단","거부"].includes(kind)?blockReason(e):"";
+    const row=node("li",null,"event-"+kind.replace(" ","-"));
+    row.append(node("time",e.time),
+      node("b",kind+(reason?" · "+reason:""),["차단","거부"].includes(kind)?"negative":kind==="신호"?"event-signal":"positive"),
+      node("span",e.message));
+    return row;
+  }):[node("li","아직 이벤트가 없습니다. 신호·주문 접수·차단·청산 양보가 생기면 시간순으로 쌓입니다.","event-empty")]));
+  el("eventCount").textContent=book.log.length?"("+book.log.length+")":"";
+  if(nearBottom&&!el("eventLogPanel").hidden)list.scrollTop=list.scrollHeight;
 }
 // 저장 시점에 해시가 계산 중이면 재진입 시 미완료 꼬리만 이어 쓴다.
 function seal(start=0){
@@ -196,7 +234,35 @@ function seal(start=0){
 let broken=false;
 function log(message,category="운영"){
   book.log.push({time:clock(),category,message,hash:null});
+  renderEvents();
   if(!broken)seal(book.log.length-1);
+}
+// 차단(보호 규칙이 접수 전에 막음)과 거부(잔고·수량 등 검증에서 받아들여지지 않음)를 나눠 기록한다.
+function orderError(message,kind="차단"){
+  const error=Error(message);
+  error.kind=kind;
+  return error;
+}
+function commitError(error){
+  commit(error.message,error.kind||"차단");
+}
+// 종목이 가동 중 전략의 종목인지 찾는다. 전략 파일 종목은 코드·이름 어느 쪽으로 적혀 있어도 맞춘다.
+function runningStrategyFor(name){
+  const code=spec.codes[names.indexOf(name)]||"";
+  return strategies.find(s=>book.running.includes(s.id)&&(
+    s.config?(s.config.symbols||[]).some(x=>x===name||x===code||String(x).endsWith(name))
+            :s.info.split(" · ")[0]===name));
+}
+// 주문 접수 시점의 출처: 가동 전략 종목이면 그 전략 이름, 아니면 수동.
+// 정정·미체결 체결로 이어지는 주문은 원래 주문 출처를, 매도는 보유 포지션 출처를 이어받는다.
+function orderOrigin(symbol,direction,close,skip){
+  if(skip?.origin)return skip.origin;
+  if(direction==="매도"&&book.holdings[symbol]?.origin)return book.holdings[symbol].origin;
+  if(close)return "수동";
+  return runningStrategyFor(symbol)?.name||"수동";
+}
+function positionOrigin(name,p){
+  return p.origin||[...book.orders].reverse().find(o=>o.symbol===name&&o.side==="매수"&&o.fill&&o.origin)?.origin||"수동";
 }
 
 const best=(s,d)=>quotes[s]+(d==="매수"?tick(s):0);
@@ -216,26 +282,27 @@ const sellable = (symbol,skip) => (book.holdings[symbol]?.qty || 0) - reserved("
 // 원·센트 단위 장부. 부분 매도 시 반올림 잔액은 마지막 청산에서 모두 반영한다.
 function validate(symbol,direction,type,qty,price,close,skip) {
   if(!close&&!skip&&(!instrumentChosen || !direction || !type))
-    throw Error("관심종목을 누르고 방향과 주문 유형을 선택하세요.");
+    throw orderError("관심종목을 누르고 방향과 주문 유형을 선택하세요.","거부");
   const quote = quotes[symbol];
   const buy = direction === "매수";
-  if (book.stopped && !close) throw Error("긴급 정지 중입니다.");
-  if (type==="시장가" && !marketAllowed(direction)) throw Error("시장가는 코인 매수에만 쓸 수 있습니다. 청산은 지정가 1틱 양보로만 나갑니다.");
-  if (book.lossLocked && !close && buy) throw Error("오늘 손실 한도에 닿아 신규 진입이 멈췄습니다. 청산만 가능합니다.");
-  if (!Number.isSafeInteger(qty) || qty < 1) throw Error("수량은 1"+unit+" 이상 정수로 입력하세요.");
+  if (book.stopped && !close) throw orderError("긴급 정지 중입니다.");
+  if (type==="시장가" && !marketAllowed(direction)) throw orderError("시장가는 코인 매수에만 쓸 수 있습니다. 청산은 지정가 1틱 양보로만 나갑니다.");
+  if (book.lossLocked && !close && buy) throw orderError("오늘 손실 한도에 닿아 신규 진입이 멈췄습니다. 청산만 가능합니다.");
+  if (!Number.isSafeInteger(qty) || qty < 1) throw orderError("수량은 1"+unit+" 이상 정수로 입력하세요.","거부");
   if (!Number.isSafeInteger(price) || price < 1 || Math.abs(price - quote) * 100 > quote * 5)
-    throw Error("지정가는 현재가의 ±5% 안에서 입력하세요.");
+    throw orderError("지정가는 현재가의 ±5% 안에서 입력하세요.");
   // 청산은 진입용 수량·거리 보호에 막히지 않는다(가격은 엔진이 현재가 기준으로 정한다).
   if(!seeding&&!close)guard(symbol,qty,price);
-  if(price%tick(symbol))throw Error("호가 단위 "+display(tick(symbol))+"에 맞춰 입력하세요.");
-  if (buy && qty * valueAt(symbol,price) > available(skip)) throw Error("주문가능금액을 초과했습니다.");
-  if (!buy && qty > sellable(symbol,skip)) throw Error("매도 가능 수량을 초과했습니다. 미체결 매도를 확인하세요.");
+  if(price%tick(symbol))throw orderError("호가 단위 "+display(tick(symbol))+"에 맞춰 입력하세요.","거부");
+  if (buy && qty * valueAt(symbol,price) > available(skip)) throw orderError("주문가능금액을 초과했습니다.");
+  if (!buy && qty > sellable(symbol,skip)) throw orderError("매도 가능 수량을 초과했습니다. 미체결 매도를 확인하세요.","거부");
 }
 function order(symbol,direction,type,qty,price,close=false,skip=null){
   validate(symbol,direction,type,qty,price,close,skip);
   if(skip)skip.state="정정";
   const quote=best(symbol,direction);
   const buy=direction==="매수";
+  const origin=orderOrigin(symbol,direction,close,skip);
   const fill = type === "시장가" || (buy ? price >= quote : price <= quote);
   const state = fill ? "체결" : "미체결";
   if (fill) {
@@ -243,6 +310,10 @@ function order(symbol,direction,type,qty,price,close=false,skip=null){
     const amount = valueAt(symbol,quote) * qty;
     if (buy) {
       book.cash -= amount;
+      // 출처가 다른 매수가 한 포지션에 섞이면 둘 다 남겨 표시한다.
+      if(pos.qty>0&&pos.origin&&pos.origin!==origin&&!pos.origin.split(" + ").includes(origin))
+        pos.origin=pos.origin+" + "+origin;
+      else if(!pos.origin)pos.origin=origin;
       pos.cost += amount;
       pos.qty += qty;
     } else {
@@ -255,9 +326,9 @@ function order(symbol,direction,type,qty,price,close=false,skip=null){
     }
   }
   book.seq=(book.seq||0)+1;
-  book.orders.unshift({id:book.seq,time:clock(),symbol,side:direction,type,qty,price,fill:fill ? quote : null,state});
+  book.orders.unshift({id:book.seq,time:clock(),symbol,side:direction,type,qty,price,fill:fill ? quote : null,state,origin});
   const detail=symbol+" "+direction+" "+qty+unit+" × "+priceText(price)+quoteUnit();
-  log((skip?"정정 · ":"")+detail,"주문");
+  log((skip?"정정 · ":"")+detail+" · 출처 "+origin,"주문");
   if(fill&&!seeding){
     soundTick(640);
     if(buy)attachATM(symbol,qty,quote);
@@ -375,14 +446,17 @@ function ledger() {
     const gain=valueAt(name,quotes[name])*p.qty-p.cost;
     const label=node("span",name);
     label.title="평단 "+priceText(average(name,p))+" · 현재가 "+priceText(quotes[name]);
-    return [label,p.qty,node("b",signed(gain),tone(gain)),pct(gain/p.cost),button("청산",()=>closePosition(name),!sellable(name))];
+    const origin=positionOrigin(name,p);
+    const originBadge=node("span",origin,"origin"+(origin==="수동"?"":" origin-strategy"));
+    originBadge.title=origin==="수동"?"수동 주문으로 열린 포지션":"주문 접수 시점 가동 전략: "+origin;
+    return [label,originBadge,p.qty,node("b",signed(gain),tone(gain)),pct(gain/p.cost),button("청산",()=>closePosition(name),!sellable(name))];
   });
   const open=book.orders.filter(o=>o.state==="미체결");
   const trades=book.orders.filter(o=>o.fill);
   el("orders").children[0].textContent="미체결 주문 "+open.length;
   el("orders").children[1].textContent="체결 내역 "+trades.length;
   if(!balances){
-    table("positions",["종목","수량","평가손익","수익률","관리"],positions);
+    table("positions",["종목","출처","수량","평가손익","수익률","관리"],positions);
     const total=node("div",null,"total");
     total.append("합계 ",node("b",signed(pnl)+suffix,tone(pnl)),node("span",pct(cost?pnl/cost:0)),
       "보유 비중 "+(equity()?100*value/equity():0).toFixed(1)+"%");
@@ -468,7 +542,7 @@ function render(){
         return;
       }
       book.running=[...book.running,s.id];
-      commit(s.name+" 켜짐");
+      commit(s.name+" 켜짐 · 신호 감시 시작","신호");
     },book.stopped),button("설정",()=>{
       modal(s.name,s.info,null);
       el("config").hidden = false;
@@ -503,7 +577,7 @@ function commit(message,category="운영"){
   render();
   el("status").textContent=easyMessage(message);
   showMode();
-  if(category==="차단")el("feedback").textContent="⚠ "+easyMessage(message);
+  if(category==="차단"||category==="거부")el("feedback").textContent="⚠ "+easyMessage(message);
 }
 function modal(title,description,callback) {
   pending = callback;
@@ -516,6 +590,23 @@ function modal(title,description,callback) {
   el("approve").classList.toggle("stop",title==="긴급 전체 정지");
   el("modal").showModal();
 }
+// 자동 가동 전략 종목에 수동 주문을 넣을 때는 확인창을 거친다. 가동 전략이 없으면 바로 실행한다.
+function confirmManualOrder(name,detail,execute){
+  const strategy=runningStrategyFor(name);
+  if(!strategy){execute();return;}
+  modal("자동 가동 종목 · 수동 주문 확인",
+    name+"은(는) '"+strategy.name+"' 전략이 가동 중입니다. 수동 주문 "+detail+
+    "을(를) 접수하면 전략 운용과 섞일 수 있습니다. 그래도 접수하시겠습니까?",execute);
+}
+// 5호가 패널 자리에서 5호가와 이벤트 로그를 탭으로 바꿔 본다.
+for(const tab of el("depthTabs").children)tab.onclick=()=>{
+  for(const other of el("depthTabs").children)other.setAttribute("aria-pressed",String(other===tab));
+  const showEvents=tab.getAttribute("aria-controls")==="eventLogPanel";
+  el("depthBook").hidden=showEvents;
+  el("eventLogPanel").hidden=!showEvents;
+  if(showEvents){renderEvents();el("eventLog").scrollTop=el("eventLog").scrollHeight;}
+};
+el("eventFilter").onchange=renderEvents;
 function closePosition(symbol) {
   const max = sellable(symbol);
   modal(symbol+" 청산", "최대 "+max+unit+" · 미체결 매도 수량 제외. 수량을 줄이면 부분 청산합니다. 현재가에 지정가로 내고, 체결되지 않으면 1틱씩 최대 "+giveupTicks()+"틱 양보합니다. 시장가는 쓰지 않습니다.",
@@ -539,7 +630,7 @@ for(const dialog of document.querySelectorAll("dialog")){
 el("action").onsubmit = e=>{
   e.preventDefault();
   el("modal").close();
-  try { pending?.(); } catch (error) { commit(error.message,"차단"); }
+  try { pending?.(); } catch (error) { commitError(error); }
 };
 el("kill").onclick = ()=>{
   if (book.stopped) {
@@ -587,8 +678,11 @@ function estimate(){
 el("pad").oninput=()=>{el("status").textContent="";estimate();};
 el("pad").onsubmit=e=>{
   e.preventDefault();
-  try{commitOrder(order(symbol,side,kind,el("qty").valueAsNumber,inputPrice(el("price"))));}
-  catch(error){commit(error.message,"차단");}
+  const qty=el("qty").valueAsNumber,price=inputPrice(el("price"));
+  confirmManualOrder(symbol,symbol+" "+side+" "+qty+unit+" · "+kind+" "+priceText(price)+quoteUnit(),()=>{
+    try{commitOrder(order(symbol,side,kind,qty,price));}
+    catch(error){commitError(error);}
+  });
 };
 for(const id of ["assets","orders","kind","side"]){
   const buttons=el(id).querySelectorAll("button");
@@ -887,7 +981,7 @@ function enableDrop(line,price){
     if(!o||!openOrders().includes(o)||price===o.price)return;
     try{
       commitOrder(order(symbol,o.side,o.type,o.qty,price,false,o));
-    }catch(error){commit(error.message,"차단");}
+    }catch(error){commitError(error);}
   };
 }
 const defaults={qty:"",fixed:false,rows:21,oco:false,oso:false};
@@ -1048,10 +1142,12 @@ function submitSpeed(direction,limit){
   const price=limit??best(symbol,direction);
   const execute=()=>{
     try{commitOrder(order(symbol,direction,limit?"지정가":"시장가",qty,price));}
-    catch(e){commit(e.message,"차단");}
+    catch(e){commitError(e);}
   };
-  try{guard(symbol,qty,price);}catch(e){commit(e.message,"차단");return;}
-  if(orderMode==="confirm")modal("모의 주문 확인",symbol+" "+direction+" "+qty+unit+" · "+(limit?"지정가 ":"시장가 예상 ")+priceText(price)+quoteUnit(),execute);
+  try{guard(symbol,qty,price);}catch(e){commitError(e);return;}
+  const detail=symbol+" "+direction+" "+qty+unit+" · "+(limit?"지정가 ":"시장가 예상 ")+priceText(price)+quoteUnit();
+  if(runningStrategyFor(symbol))confirmManualOrder(symbol,detail,execute);
+  else if(orderMode==="confirm")modal("모의 주문 확인",detail,execute);
   else execute();
 }
 for(const b of document.querySelectorAll("[data-market]"))speedAction(b,()=>submitSpeed(b.dataset.market));
@@ -1183,12 +1279,13 @@ function historyRows(){
       try{
         validate(s.symbol,"매도","지정가",s.qty,quotes[s.symbol],true);
         if(s.atm)cancelGroup(s);
+        log(s.symbol+" "+s.type+" 발동 신호 · 기준가 "+priceText(s.price)+quoteUnit(),"신호");
         const message=liquidateLimit(s.symbol,s.qty,s.type+" 발동");
         s.state="체결";
         for(const other of stops)if(other.group===s.group&&other.state==="대기")other.state="취소";
         log(s.type+" 발동 · "+message,"체결");
         commitOrder(message);
-      }catch(e){commit(e.message,"차단");}
+      }catch(e){commitError(e);}
     }),button("취소",()=>{if(s.atm)cancelGroup(s);s.state="취소";commit(s.symbol+" "+s.type+" 취소","주문");}));
     return row;
   }));
@@ -1255,9 +1352,9 @@ function soundTick(hz){
   osc.stop(audio.currentTime+.08);
 }
 function guard(name,qty,price){
-  if(!pro.maxQty||!pro.slip)throw Error("설정에서 최대 수량과 허용 거리를 입력하세요.");
-  if(qty>pro.maxQty)throw Error("차단 · 최대 수량 "+pro.maxQty+unit);
-  if(Math.abs(price-quotes[name])>tick(name)*pro.slip)throw Error("차단 · 허용 거리 ±"+pro.slip+"틱");
+  if(!pro.maxQty||!pro.slip)throw orderError("설정에서 최대 수량과 허용 거리를 입력하세요.");
+  if(qty>pro.maxQty)throw orderError("차단 · 최대 수량 "+pro.maxQty+unit);
+  if(Math.abs(price-quotes[name])>tick(name)*pro.slip)throw orderError("차단 · 허용 거리 ±"+pro.slip+"틱");
 }
 el("atm").onclick=()=>{
   if(!pro.tp||!pro.sl||!pro.ts){el("prefs").showPopover();return;}
@@ -1308,6 +1405,7 @@ function triggerATM(){
       continue;
     }
     cancelGroup(leg);
+    log(symbol+" ATM "+leg.type+" 신호 · 현재가 "+priceText(mark)+quoteUnit(),"신호");
     liquidateLimit(symbol,leg.qty,"ATM "+leg.type);
     leg.state="체결";
     log(symbol+" "+leg.type+" 체결 · 반대 조건 취소","체결");
@@ -1425,7 +1523,7 @@ function stepMarket(direction){
   for(const o of openOrders()){
     if(o.side==="매수"?o.price<best(symbol,o.side):o.price>next)continue;
     try{order(symbol,o.side,o.type,o.qty,o.price,false,o);}
-    catch(e){o.state="취소";log(e.message,"차단");}
+    catch(e){o.state="취소";log(e.message,e.kind||"차단");}
   }
   triggerATM();
   save();
@@ -1555,8 +1653,9 @@ function checkSmart(){
       if(lossPct<trigger||activeLiquidation(name))continue;
       const qty=sellable(name);
       if(qty<1)continue;
+      log(name+" 스마트청산 신호 · "+s.name+" · 평가손실 "+lossPct.toFixed(2)+"% ≥ "+trigger+"%","신호");
       try{commitOrder(liquidateLimit(name,qty,"스마트청산("+s.name+")",Number.isFinite(max)?max:giveupTicks()));}
-      catch(e){commit(name+" 스마트청산 실패 · "+e.message,"차단");}
+      catch(e){commit(name+" 스마트청산 실패 · "+e.message,e.kind||"차단");}
     }
   }
 }
@@ -1687,6 +1786,7 @@ setInterval(()=>{if(lead(engineKey)){stepLiquidations();checkSmart();}},1800);
     document.body.classList.toggle("coin-view",active);
     for(const id of ["speed","orderPanel","venueBar","watchTools"])el(id).inert=active;
     label.textContent=active?"호가":"호가 선택";
+    if(active)el("depthTabs").children[0].click(); // 코인 실시간 호가는 5호가 탭에서 보여준다
     if(active){
       columnsEl.replaceChildren(node("span","매도 잔량"),node("span","호가 (KRW)"),node("span","매수 잔량"));
       savedPad={qty:el("qty").value,status:el("status").textContent};

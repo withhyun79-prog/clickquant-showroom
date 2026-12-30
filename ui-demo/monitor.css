@@ -635,3 +635,19 @@ body.view-trade #strip{justify-content:flex-end;padding:6px 10px}
 body.view-trade #desk{grid-template-columns:minmax(0,1fr)}
 body.view-trade #speed{height:640px;grid-row:auto}
 body.view-trade aside{grid-template-columns:1fr;grid-template-rows:auto}
+
+/* 운용보드 이벤트 로그: 5호가 패널 자리 탭, 신호·접수·차단/거부·청산 양보 시간순 */
+#depthTabs{gap:0}
+#depthTabs button{padding:3px 7px;font-size:11px;white-space:nowrap}
+#depthBook{display:flex;flex-direction:column;flex:1;min-height:0}
+#eventLogPanel{display:flex;flex-direction:column;flex:1;min-height:0}
+#eventBar{padding:3px 8px;gap:6px}
+#eventBar small{font-size:11px}
+#eventFilter{font-size:11px;padding:2px 4px}
+#eventLog{flex:1;overflow:auto;min-height:0;padding:0 8px}
+#eventLog li{grid-template-columns:64px auto minmax(0,1fr);gap:6px;font-size:11px;align-items:start}
+#eventLog li b{white-space:nowrap}
+#eventLog .event-signal{color:var(--info)}
+#eventLog .event-empty{display:block;color:var(--quiet);padding:10px 2px}
+.origin{display:inline-block;padding:1px 6px;border:1px solid var(--line-strong);border-radius:999px;font-size:11px;white-space:nowrap;color:var(--quiet)}
+.origin-strategy{color:var(--accent);border-color:var(--accent)}
