@@ -15,10 +15,11 @@ const offReasonKey="clickquant.offReasons.v1";
 const loadOffReasons=()=>{try{return JSON.parse(localStorage.getItem(offReasonKey))||{}}catch{return{}}};
 let pendingOff=null;
 // 모의 전용 상품 규격. 가격은 정수 호가, 장부는 원 또는 센트로 보관한다.
-const venueLabel=name=>({"한국투자":"한투","NH투자증권":"NH나무","KB증권":"KB"})[name] || name;
-const pendingVenues=["키움","KB증권","NH투자증권"];
-const planned=["키움","NH투자증권","KB증권"];
-const brokers=["DB","유안타","토스증권","한국투자",...planned];
+const venueLabel=name=>({"교보증권":"교보","한국투자":"한투","NH투자증권":"NH나무","KB증권":"KB"})[name] || name;
+// 기관 순서는 메인 페이지 '증권사 8곳' 표와 같게(유안타·교보·DB·한투·토스 → 연결 예정). 클릭퀀트 1차는 DB라 기본 기관은 DB.
+const pendingVenues=["교보증권","키움","KB증권","NH투자증권"];
+const planned=["교보증권","키움","NH투자증권","KB증권"];
+const brokers=["유안타","교보증권","DB","한국투자","토스증권","키움","NH투자증권","KB증권"];
 const exchanges=["업비트","빗썸","코인원"];
 const markets={
   국내주식:{quotes:{삼성전자:73400,현대차:241000,NAVER:185000,기아:102000,카카오:42300,LG전자:95800,SK하이닉스:192000,삼성SDI:230000,셀트리온:162000},
@@ -40,7 +41,7 @@ const markets={
 };
 const venueKey="clickquant.paper.venue.v1";
 const legacyKey="clickquant.paper.account.v2";
-let venue=brokers[0],market="국내주식",locked=false;
+let venue="DB",market="국내주식",locked=false;
 try{
   const saved=JSON.parse(localStorage.getItem(venueKey));
   if(saved && [...brokers,...exchanges].includes(saved.venue)){
@@ -78,15 +79,15 @@ function storeVenue(){
 function switchMarket(){
   const coin=exchanges.includes(venue);
   const choices=Object.keys(markets).filter(m=>(m==="KRW 현물")===coin &&
-    (venue==="토스증권" ? m.endsWith("주식") : !planned.includes(venue)||m.endsWith("주식")));
+    (venue==="토스증권"||venue==="교보증권" ? m==="국내주식"||(venue==="토스증권"&&m.endsWith("주식")) : venue==="유안타" ? m!=="해외주식" : !planned.includes(venue)||m.endsWith("주식")));
   if(!choices.includes(market))market=choices[0];
   const checks={
     국내주식:{DB:"모의 주문·취소",토스증권:"조회 6/6",한국투자:"모의 10호가"},
-    해외주식:{유안타:"해외주식 가능",DB:"시세·5호가 확인",토스증권:"시세·환율 확인",한국투자:"시세 확인"},
+    해외주식:{DB:"시세·5호가 확인",토스증권:"시세·환율 확인",한국투자:"시세 확인"},
     국내선물옵션:{DB:"시세·5호가 확인",한국투자:"시세·호가 확인"},
     해외선물:{DB:"HKE 무료 시세 확인",한국투자:"HKE 무료 시세 확인"}
   };
-  const status=coin ? "조회·호가" : planned.includes(venue) ? "연결 예정" : venue==="유안타" ? (market==="해외주식" ? "해외주식 가능" : "실서버 COM 연결 확인") : checks[market]?.[venue] || "연결 확인";
+  const status=coin ? "조회·호가" : venue==="교보증권" ? "연결 준비 중" : planned.includes(venue) ? "연결 예정" : venue==="유안타" ? "실서버 시세 확인" : checks[market]?.[venue] || "연결 확인";
   el("paper").textContent="시연 · "+status;
   el("venue").value=venue;
   el("market").replaceChildren(...choices.map(m=>new Option(m,m)));

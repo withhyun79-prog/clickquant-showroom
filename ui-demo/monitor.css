@@ -608,6 +608,7 @@ th+th,td+td{border-left:1px solid var(--line)}
 #easySteps{display:flex;gap:6px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
 #easySteps li{background:var(--accent-soft);border-radius:999px;padding:3px 10px;font-weight:700}
 #easySteps b{color:var(--accent)}
+#easySteps a{color:inherit;text-decoration:none}#easySteps a:hover{text-decoration:underline}
 #todayCards{display:flex;gap:8px;margin-left:auto}
 #todayCards>div{border:1px solid var(--line);border-radius:var(--r-xs);padding:3px 12px;text-align:center}
 #todayCards strong{display:block;font-size:15px}
