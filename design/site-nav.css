@@ -10,7 +10,7 @@
      우선하도록 모든 규칙을 .cq-nav 범위로 한정한다.
    ========================================================================== */
 .cq-nav{
-  position:relative;z-index:60;display:block;width:100%;
+  position:sticky;top:0;z-index:60;display:block;width:100%;
   margin:0;padding:0;background:var(--bg-elev);color:var(--text);
   border-bottom:1px solid var(--line);
   font-family:var(--font-ui);line-height:1.2;text-align:left;
