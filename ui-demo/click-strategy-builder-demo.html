@@ -214,6 +214,15 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
 .bld-head,.bld-panel{border:1px solid var(--line)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .bld-p34{margin-bottom:8px}.bld-p34 .bld-fields{margin:6px 0 0 30px}
+
+.cq-flow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0}
+.cq-flow div{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 6px;text-align:center;font-size:12px;line-height:1.35}
+.cq-flow b{display:block;font-size:18px;color:var(--accent)}
+.cq-flow span{color:var(--quiet)}
+@media(max-width:700px){.cq-flow{grid-template-columns:repeat(3,1fr)}}
+.cq-more{margin:8px 0;font-size:13px;color:var(--quiet)}
+.cq-more summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.bld-panel .bld-sub,.bld-panel p{font-size:13px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -236,7 +245,15 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
   <div class="bld" id="bldApp">
   <div class="bld-head cs-card">
     <h2>클릭 6단계 전략 빌더</h2>
-    <p class="bld-sub"><b>1단계에서 기관·상품</b>을 고르고, 고른 전략 유형에 따라 <b>지표·파라미터가 자동으로 바뀝니다</b>. 4단계에서 숫자와 <b>진입·청산 신호</b>를 직접 고른 뒤, 6단계에서 자금관리·리스크·시간청산·트레일링·분할매수·분할청산을 설정하고 <b>완성된 전략 파일</b>을 복사하거나 내려받습니다.</p>
+    <div class="cq-flow" aria-label="6단계 흐름">
+      <div><b>1</b>기관·상품<span><br>방향·종목·봉</span></div>
+      <div><b>2</b>전략 유형<span><br>자동으로 지표 변경</span></div>
+      <div><b>3</b>지표 선택<span><br>파라미터 체크</span></div>
+      <div><b>4</b>숫자·신호<span><br>진입·청산 직접 선택</span></div>
+      <div><b>5</b>결합·필터<span><br>선택 사항</span></div>
+      <div><b>6</b>리스크·파일<span><br>복사·내려받기</span></div>
+    </div>
+    <details class="cq-more"><summary>자세히 보기</summary><p class="bld-sub"><b>1단계에서 기관·상품</b>을 고르고, 고른 전략 유형에 따라 <b>지표·파라미터가 자동으로 바뀝니다</b>. 4단계에서 숫자와 <b>진입·청산 신호</b>를 직접 고른 뒤, 6단계에서 자금관리·리스크·시간청산·트레일링·분할매수·분할청산을 설정하고 <b>완성된 전략 파일</b>을 복사하거나 내려받습니다.</p></details>
     <div class="bld-badges">
       <span class="bld-badge okb">증권사 8곳(교보 준비 중) · 국내 코인 3곳</span>
       <span class="bld-badge warnb">코인 3사 KRW 현물 롱 전용 · 공매도/레버리지 자동 차단</span>
@@ -250,7 +267,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
   <div class="bld-msg" id="bldMsg" role="status" aria-live="polite"></div>
 </div>
 
-  <p class="demo-foot">현재는 별도 설치 없는 독립 웹 시연이며 파트너사 운영 서버·인증·주문과 연결되지 않았습니다. 외부 스크립트·폰트·네트워크를 쓰지 않으며, 설정은 이 브라우저의 로컬 저장소에만 저장됩니다(브라우저가 저장을 막으면 이 창에서만 유지됩니다).<br>모의 결과이며 투자 판단과 책임은 이용자 본인에게 있습니다.</p>
+  <details class="cq-more"><summary>시연 안내</summary><p class="demo-foot">현재는 별도 설치 없는 독립 웹 시연이며 파트너사 운영 서버·인증·주문과 연결되지 않았습니다. 외부 스크립트·폰트·네트워크를 쓰지 않으며, 설정은 이 브라우저의 로컬 저장소에만 저장됩니다(브라우저가 저장을 막으면 이 창에서만 유지됩니다).<br>모의 결과이며 투자 판단과 책임은 이용자 본인에게 있습니다.</p></details>
 </div>
 <script>
 (function(){
