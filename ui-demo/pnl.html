@@ -312,7 +312,7 @@
       
       <div class="dz-text">
         <b>CSV 파일을 여기로 드래그&amp;드롭</b>
-        <span>또는 버튼으로 선택 — 모든 계산은 이 브라우저 안에서만 처리합니다 (외부 전송 0).</span>
+        <span>또는 버튼으로 선택하세요.</span>
       </div>
       <div class="dz-actions">
         <button type="button" id="btnPick" class="btn btn-primary">CSV 파일 선택</button>
@@ -818,7 +818,7 @@
       $('#btnSample').setAttribute('aria-pressed', 'true'); $('#btnSample').classList.add('btn-primary');
     } else {
       sb.hidden = true;
-      fb.hidden = false; fb.textContent = '📄 ' + d.name;
+      fb.hidden = false; fb.textContent = d.name;
       $('#btnSample').setAttribute('aria-pressed', 'false'); $('#btnSample').classList.remove('btn-primary');
     }
   }
