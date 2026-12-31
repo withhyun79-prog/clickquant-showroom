@@ -11,7 +11,7 @@ body { margin:auto; max-width:1180px; padding:0 5vw; background:var(--bg); color
   font:clamp(16px,1.5vw,21px)/1.55 var(--font-ui); word-break:keep-all; }
 header,footer,nav { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
 header,footer { justify-content:space-between; padding:20px 0 }
-header { border-bottom:1px solid var(--line-strong) }
+header { position:sticky; top:0; z-index:60; background:var(--bg); border-bottom:1px solid var(--line-strong) }
 a { color:var(--accent); text-decoration:none; font-size:16px }
 main { min-height:65vh; display:grid; align-items:center }
 section { padding:4vh 0 }
