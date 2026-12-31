@@ -267,7 +267,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
   <div class="bld-msg" id="bldMsg" role="status" aria-live="polite"></div>
 </div>
 
-  <details class="cq-more"><summary>시연 안내</summary><p class="demo-foot">현재는 별도 설치 없는 독립 웹 시연이며 파트너사 운영 서버·인증·주문과 연결되지 않았습니다. 외부 스크립트·폰트·네트워크를 쓰지 않으며, 설정은 이 브라우저의 로컬 저장소에만 저장됩니다(브라우저가 저장을 막으면 이 창에서만 유지됩니다).<br>모의 결과이며 투자 판단과 책임은 이용자 본인에게 있습니다.</p></details>
+  <details class="cq-more"><summary>시연 안내</summary><p class="demo-foot">현재는 별도 설치 없는 독립 웹 시연이며 파트너사 운영 서버·인증·주문과 연결되지 않았습니다. 외부 스크립트·폰트·네트워크를 쓰지 않으며, 설정은 이 브라우저의 로컬 저장소에만 저장됩니다(브라우저가 저장을 막으면 이 창에서만 유지됩니다).</p></details>
 </div>
 <script>
 (function(){
@@ -1694,7 +1694,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     var cur = curType();
     var cards = TYPES.map(function(t){
       return '<button type="button" class="bld-opt" data-act="type" data-type="' + t.id + '" aria-pressed="' + (cur === t.id ? 'true' : 'false') + '">' +
-        '<span class="ico" aria-hidden="true">' + t.ico + '</span><b>' + esc(t.label) + '</b><small>' + esc(t.desc) + '</small><span class="pick">선택</span></button>';
+        '<b>' + esc(t.label) + '</b><small>' + esc(t.desc) + '</small><span class="pick">선택</span></button>';
     }).join('');
     return '<div class="bld-stephead"><h3><span class="n">STEP 2</span>전략 유형 선택</h3><span class="meta">대전제 · 다음 단계 지표가 자동으로 바뀝니다</span></div>' +
       '<p class="bld-lead">먼저 이 전략이 무엇을 노리는지 고르세요. 고른 유형에 속한 지표만 Step 3에 나타나고, 지표별 전용 파라미터만 Step 4에 활성화됩니다.</p>' +
@@ -2033,18 +2033,25 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     var issuesHTML = '<div id="bldS6Issues" class="' + (issues.length ? 'bld-issues' : 'bld-issues ok') + '">' + (issues.length ? '<span class="ct">전략 파일 복사 전 확인 — 막는 오류 ' + issues.length + '건</span><ul>' + issues.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<span class="ct">검증 통과 ✓</span>현재 설정에서 막는 오류가 없습니다.') + '</div>' +
       (warnings.length ? '<div class="bld-warnbox" id="bldS6Warn"><span class="ct">주의하면 좋은 점</span><ul style="margin:0;padding-left:17px">' + warnings.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '<div id="bldS6Warn"></div>');
     var buttonsBlocked = (!confirmed || issues.length) ? ' is-blocked' : '';
+    /* 단계별 점진 표시: 기관 선택 전에는 아래 선택지를 숨기고, 하나를 고를 때마다 다음 선택만 연다 */
+    var dirChosen = !!mktId && mkt.dirs.indexOf(dir) >= 0;
+    var orderChosen = dirChosen && mkt.orders.indexOf(order) >= 0;
+    var symChosen = orderChosen && curSymbols().length > 0;
     var venueHTML =
-      '<div class="bld-section"><h4>기관·상품 · 방향 · 종목 · 봉 주기 · 주문 방식</h4><p class="sdesc"><b>증권사 4곳(교보 연결 준비 중) + 국내 코인 거래소 3곳</b>에서 고릅니다. 기관을 고르면 그 기관이 실제로 여는 상품(국내주식·해외주식·국내파생·해외파생·코인 현물)만 표시되고, 상품을 고르면 <b>허용 방향·주문 방식·종목 예시</b>가 시연 기준에 맞춰 자동으로 필터링·가드됩니다.</p>' +
-      '<div class="bld-subhead"><h5>증권사</h5><span class="meta">선택 가능 4곳 · 교보 연결 준비 중 · 키움·KB·NH 2027-01-19 이후</span></div><div class="bld-grid">' + secCards + '</div><p class="sdesc">' + esc(VENUE_CUSTOMER[exId] || '기관을 고르면 확인한 범위가 여기에 나옵니다.') + ' 실제 주문은 아직 연결되지 않았고, 전략 설정은 모의 기준입니다.</p>' +
+      '<div class="bld-section"><h4>기관·상품 · 방향 · 종목 · 봉 주기 · 주문 방식</h4><p class="sdesc">먼저 <b>기관</b>을 고르세요. 기관을 고르면 지원 상품이, 상품을 고르면 방향·주문 방식·종목·봉 주기가 차례로 나옵니다.</p>' +
+      '<div class="bld-subhead"><h5>증권사</h5><span class="meta">선택 가능 4곳 · 교보 연결 준비 중 · 키움·KB·NH 2027-01-19 이후</span></div><div class="bld-grid">' + secCards + '</div>' +
       '<div class="bld-subhead"><h5>국내 코인 거래소 3사</h5><span class="meta">KRW 현물 롱 전용 · 공매도/레버리지 자동 차단</span></div><div class="bld-grid">' + coinCards + '</div>' +
-      '<div class="bld-fee' + feeClass + '"><b>' + esc(venue.name) + ' · ' + esc(mkt.label) + '</b><br>' + esc(venue.group === '증권사' && mktId !== 'kr_stock' ? '연결 중' : checkLabel(exId)) + '<br><span class="bld-note">전략 설정 예시 · 실제 주문은 전송되지 않습니다.' + '</span></div>' + guardBadges +
-      '<div class="bld-subhead"><h5>지원 상품</h5><span class="meta">' + esc(venue.name) + ' · ' + venue.marketOrder.length + '개 상품</span></div><div class="bld-seg" role="group" aria-label="지원 상품">' + mktSeg + '</div>' +
+      (exId ? '<p class="sdesc">' + esc(VENUE_CUSTOMER[exId] || '기관을 고르면 확인한 범위가 여기에 나옵니다.') + ' 실제 주문은 아직 연결되지 않았고, 전략 설정은 모의 기준입니다.</p>' +
+      '<div class="bld-subhead"><h5>지원 상품</h5><span class="meta">' + esc(venue.name) + ' · ' + venue.marketOrder.length + '개 상품</span></div><div class="bld-seg" role="group" aria-label="지원 상품">' + mktSeg + '</div>' : '') +
+      (mktId ? '<div class="bld-fee' + feeClass + '"><b>' + esc(venue.name) + ' · ' + esc(mkt.label) + '</b><br>' + esc(venue.group === '증권사' && mktId !== 'kr_stock' ? '연결 중' : checkLabel(exId)) + '<br><span class="bld-note">전략 설정 예시 · 실제 주문은 전송되지 않습니다.' + '</span></div>' + guardBadges +
       '<div class="bld-fields" style="margin-top:9px">' +
       '<div class="bld-field"><div class="fh"><label>허용 방향</label></div>' + dirSeg + '<div class="bld-hint">' + (mkt.dirs.length === 1 ? '이 상품은 <b>롱 전용</b> — 숏 방향은 자동 차단됩니다.' : '이 상품은 <b>롱/숏 모두 허용</b> — 방향 설정을 전략 파일에 기록합니다. 증권사 Paper 실행은 연결 준비 단계입니다.') + '</div></div>' +
-      '<div class="bld-field"><div class="fh"><label>진입 주문 방식</label></div>' + orderSeg + '<div class="bld-hint">허용 주문: <b>' + esc(mkt.orders.map(orderLabel).join(' / ')) + '</b> · 청산은 고른 방식과 관계없이 항상 지정가 1틱 양보(시장가 미사용)</div></div></div>' + orderGuardNote +
-      '<div class="bld-subhead"><h5>종목 예시</h5><span class="meta">' + esc(mkt.label) + ' · ' + activeSymbolExamples().length + '개 예시 · 1개 이상 선택</span></div><div class="bld-chips" role="group" aria-label="종목 예시">' + symChips + '</div>' +
-      '<div class="bld-fields" style="margin-top:9px">' +
-      '<div class="bld-field"><div class="fh"><label>봉 주기</label><select class="bld-select" data-tf aria-label="봉 주기">' + tfOpts + '</select></div><div class="bld-hint">현재: <b>' + tfLabel(tf) + '</b></div></div></div></div>';
+      (dirChosen ? '<div class="bld-field"><div class="fh"><label>진입 주문 방식</label></div>' + orderSeg + '<div class="bld-hint">허용 주문: <b>' + esc(mkt.orders.map(orderLabel).join(' / ')) + '</b> · 청산은 고른 방식과 관계없이 항상 지정가 1틱 양보(시장가 미사용)</div></div>' : '') +
+      '</div>' + (dirChosen ? orderGuardNote : '') : '') +
+      (orderChosen ? '<div class="bld-subhead"><h5>종목 예시</h5><span class="meta">' + esc(mkt.label) + ' · ' + activeSymbolExamples().length + '개 예시 · 1개 이상 선택</span></div><div class="bld-chips" role="group" aria-label="종목 예시">' + symChips + '</div>' : '') +
+      (symChosen ? '<div class="bld-fields" style="margin-top:9px">' +
+      '<div class="bld-field"><div class="fh"><label>봉 주기</label><select class="bld-select" data-tf aria-label="봉 주기">' + tfOpts + '</select></div><div class="bld-hint">현재: <b>' + tfLabel(tf) + '</b></div></div></div>' : '') +
+      '</div>';
     if (part === 'venue'){
       var vIssues = step0Issues();
       return '<div class="bld-stephead"><h3><span class="n">STEP 1</span>기관·상품 · 방향 · 종목 · 봉 주기</h3><span class="meta">무엇을 어디서 거래할지 먼저 정합니다</span></div>' +
