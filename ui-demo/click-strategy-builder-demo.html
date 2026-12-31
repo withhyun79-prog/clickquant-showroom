@@ -82,6 +82,10 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
 .bld-opt[aria-pressed="true"] small{color:var(--text)}
 .bld-opt .pick{margin-top:auto;font-size:10.5px;font-weight:800;color:var(--accent);letter-spacing:.02em}
 .bld-opt[aria-pressed="true"] .pick::after{content:" ✓"}
+.bld-custom{margin-top:8px;padding:11px 12px;border-radius:var(--r-md);background:var(--surface-2);border:1.5px solid var(--accent)}
+.bld-custom label{display:block;font-size:13.5px;font-weight:800;margin-bottom:6px}
+.bld-custom textarea{width:100%;min-height:84px;resize:vertical;border:1px solid var(--quiet);border-radius:var(--r-sm);padding:9px 10px;font:inherit;font-size:13px;line-height:1.5;background:var(--surface);color:var(--text);box-sizing:border-box}
+.bld-custom small{display:block;margin-top:6px;font-size:11.5px;line-height:1.45;color:var(--quiet)}
 
 .bld-prow{display:flex;align-items:flex-start;gap:11px;min-height:52px;margin-top:7px;padding:10px 11px 11px;border-radius:var(--r-md);background:var(--surface-2);cursor:pointer;transition:transform 110ms ease-out}
 .bld-prow:active{transform:scale(.995)}
@@ -344,7 +348,8 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     { id: 'breakout', ico: '🚀', label: '돌파', desc: '박스·전고점을 뚫는 순간 진입하는 전략' },
     { id: 'range',    ico: '↔️', label: '레인지(박스권)', desc: '박스 안의 오르내림을 반복 매매하는 전략' },
     { id: 'meanrev',  ico: '🧲', label: '평균회귀(Mean Reversion)', desc: '평균에서 과하게 벗어난 가격의 되돌림을 노리는 전략' },
-    { id: 'dca',      ico: '📆', label: '적립·분할(DCA·리밸런싱)', desc: '시간·하락 폭·변동성에 따라 나눠 사고 비중을 맞추는 전략' }
+    { id: 'dca',      ico: '📆', label: '적립·분할(DCA·리밸런싱)', desc: '시간·하락 폭·변동성에 따라 나눠 사고 비중을 맞추는 전략' },
+    { id: 'custom',   label: '기타 요청', desc: '원하는 전략을 직접 적어 요청하는 방식' }
   ];
   function typeObj(id){ for (var i = 0; i < TYPES.length; i++) if (TYPES[i].id === id) return TYPES[i]; return null; }
   function typeLabel(id){ var t = typeObj(id); return t ? t.label : ''; }
@@ -587,8 +592,16 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
         P('maxAmount', '최대 회차 금액', 300000, 10000, 10000000, 10000, [100000, 500000], '원', '한 회차에 적립할 수 있는 최대 금액', function(v){ return '최대 회차 금액은 ' + won(v); })
       ]
     }
+    ,
+    custom_request: {
+      type: 'custom', label: '기타 요청 직접 입력', desc: '적어 주신 요청 내용을 그대로 전략 파일에 담습니다.',
+      core: ['requestKind'],
+      params: [
+        S('requestKind', '요청 종류', 'entry_exit', [['entry_exit','진입·청산 조건'],['indicator','새 지표·조건'],['other','그 밖의 요청']], '요청이 어떤 종류인지 골라 주세요', function(lbl){ return '요청 종류는 ' + lbl; })
+      ]
+    }
   };
-  var IND_ORDER = ['ema_cross','ichimoku','supertrend','macd','adx','donchian','vol_break','bb_squeeze','prev_hl','grid','bb_touch','stoch','vwap_pivot','rsi','zscore','bb_lower','cci','dca_fixed','dca_dip','rebalance','atr_dca'];
+  var IND_ORDER = ['ema_cross','ichimoku','supertrend','macd','adx','donchian','vol_break','bb_squeeze','prev_hl','grid','bb_touch','stoch','vwap_pivot','rsi','zscore','bb_lower','cci','dca_fixed','dca_dip','rebalance','atr_dca','custom_request'];
 
   function indsOfType(t){ return IND_ORDER.filter(function(id){ return IND[id].type === t; }); }
   function paramOf(indId, key){
@@ -929,6 +942,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
      ============================================================ */
   var SIG_NONE = ['none', '지표 청산 안 씀(손절·익절·시간청산으로만 청산)'];
   var SIG = {
+    custom_request: { entry: [['custom_entry','적어 주신 진입 조건대로']], exit: [['custom_exit','적어 주신 청산 조건대로']] },
     ema_cross: { entry: [['cross_up','단기선이 장기선을 위로 교차할 때(골든크로스)'],['price_up','가격이 장기선 위로 올라설 때']], exit: [['cross_down','단기선이 장기선을 아래로 교차할 때(데드크로스)'],['price_down','가격이 장기선 아래로 내려갈 때']] },
     ichimoku: { entry: [['tk_up','전환선이 기준선을 위로 교차할 때'],['cloud_up','가격이 구름대 위로 올라설 때']], exit: [['tk_down','전환선이 기준선을 아래로 교차할 때'],['kijun_down','가격이 기준선 아래로 내려갈 때']] },
     supertrend: { entry: [['flip_up','추세선이 상승으로 바뀔 때']], exit: [['flip_down','추세선이 하락으로 바뀔 때']] },
@@ -1144,7 +1158,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
   function getSecondaryKeys(){ return curS2Ind() ? IND[curS2Ind()].core.slice() : []; }
 
   function step1Issues(){ return curType() ? [] : ['Step 2에서 전략 유형을 선택하세요.']; }
-  function step2Issues(){ return curInd() ? [] : ['Step 3에서 지표를 선택하세요.']; }
+  function step2Issues(){ var out = curInd() ? [] : ['Step 3에서 지표를 선택하세요.']; if (curType() === 'custom' && !String(g('custom_request','')).trim()) out.push('기타 요청 내용을 적어 주세요.'); return out; }
   function step3Issues(){
     var ks = curInd() ? activeKeys(curInd()) : [];
     if (!ks.length) return ['Step 4에서 사용할 항목을 선택하세요.'];
@@ -1344,7 +1358,8 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       params: params,
       entrySignal: prefix === 'pval_' && sigGet(indId, 'entry') ? { id: sigGet(indId, 'entry'), label: sigLabel(indId, 'entry') } : null,
       exitSignal: prefix === 'pval_' && sigGet(indId, 'exit') ? { id: sigGet(indId, 'exit'), label: sigLabel(indId, 'exit') } : null,
-      rule: ruleSentence(indId, prefix, keys)
+      customRequest: indId === 'custom_request' ? String(g('custom_request','')).trim() : null,
+      rule: indId === 'custom_request' ? '기타 요청 — ' + String(g('custom_request','')).trim() : ruleSentence(indId, prefix, keys)
     };
   }
   function filterJson(){
@@ -1690,6 +1705,11 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
       body + '</div>';
   }
 
+  function customRequestHTML(){
+    return '<div class="bld-custom"><label for="bldCustomRequest">기타 요청 내용</label>' +
+      '<textarea id="bldCustomRequest" data-custom-request rows="4" placeholder="원하는 전략을 적어 주세요. 예: 어떤 조건에서 사고, 어떤 조건에서 팔지">' + esc(g('custom_request', '')) + '</textarea>' +
+      '<small>적어 주신 내용은 이 브라우저에 저장되고 전략 파일에 함께 담깁니다.</small></div>';
+  }
   /* ── Step 1 ── */
   function step1HTML(){
     var cur = curType();
@@ -1700,6 +1720,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     return '<div class="bld-stephead"><h3><span class="n">STEP 2</span>전략 유형 선택</h3><span class="meta">대전제 · 다음 단계 지표가 자동으로 바뀝니다</span></div>' +
       '<p class="bld-lead">먼저 이 전략이 무엇을 노리는지 고르세요. 고른 유형에 속한 지표만 Step 3에 나타나고, 지표별 전용 파라미터만 Step 4에 활성화됩니다.</p>' +
       '<div class="bld-grid" role="group" aria-label="전략 유형">' + cards + '</div>' +
+      (cur === 'custom' ? customRequestHTML() : '') +
       '<div class="bld-nav"><span class="spacer"></span><span class="bld-note">유형을 누르면 Step 3으로 넘어갑니다.</span></div>';
   }
 
@@ -1721,6 +1742,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     var tObj = typeObj(t);
     return '<div class="bld-stephead"><h3><span class="n">STEP 3</span>지표 선택</h3><span class="meta">' + esc(tObj.label) + ' · 지표 ' + ids.length + '개</span></div>' +
       '<p class="bld-lead"><b>' + esc(tObj.label) + '</b> 유형에서 쓸 수 있는 지표만 표시했습니다. 다른 유형 지표가 필요하면 Step 2에서 유형을 바꾸세요.</p>' +
+      (t === 'custom' ? customRequestHTML() : '') +
       '<div class="bld-grid" role="group" aria-label="' + esc(tObj.label) + ' 지표">' + cards + '</div>' +
       '<div class="bld-nav"><button type="button" class="bld-btn" data-act="prev">← Step 2</button><span class="spacer"></span><span class="bld-note">지표를 누르면 Step 4로 넘어갑니다.</span></div>';
   }
@@ -2332,6 +2354,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
   }
   function selectIndicator(id){
     if (!IND[id] || IND[id].type !== curType()) return;
+    if (curType() === 'custom' && !String(g('custom_request','')).trim()){ setMsg('기타 요청 내용을 먼저 적어 주세요.', 'err'); return; }
     var changed = curInd() !== id;
     s('ind', id);
     if (changed) coreKeys(id).forEach(function(k){ var p = paramOf(id, k); var raw = lsGet(sk('pchk_' + id + '_' + k)); if (p && (raw === null || raw === undefined || raw === '')) pSetChecked(id, p, true); });
@@ -2657,6 +2680,7 @@ code{font-family:var(--font-num);font-size:.9em;background:var(--accent-soft);co
     });
     root.addEventListener('input', function(ev){
       var el = ev.target; if (!el || !el.getAttribute) return;
+      if (el.hasAttribute('data-custom-request')){ s('custom_request', el.value); invalidateConfirm(); return; }
       if (el.hasAttribute('data-pval')){
         var id = curInd(), p = paramOf(id, el.getAttribute('data-pval')); if (!p) return;
         if (p.type === 'number'){ if (el.value === '') return; pSetVal(id, p, 'pval_', el.value); invalidateConfirm(); updateParamFieldPreview(document.getElementById('bldPanel'), id, 'pval_', activeKeys(id)); }
