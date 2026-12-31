@@ -30,6 +30,7 @@
 .timeline th{background:var(--bg-elev)}
 .bar{height:14px;border-radius:7px;background:var(--accent);min-width:14px}
 .bar.alt{background:#f59e0b}.bar.soft{background:#94a3b8}
+.easy{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chip{padding:7px 12px;border-radius:999px;background:var(--bg-elev);border:1px solid var(--line);font-weight:700;font-size:.92rem}.key{font-size:1.05rem;font-weight:800}.warn{color:#b45309;font-weight:800}.mini{width:100%;border-collapse:collapse;margin:10px 0}.mini th,.mini td{border:1px solid var(--line);padding:9px 12px;text-align:left}.mini th{background:var(--bg-elev);white-space:nowrap;width:150px}
 .guard{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:12px 0}
 .guard .box{flex:1 1 140px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg-elev);text-align:center;font-weight:700}
 .guard .box small{display:block;color:var(--text-2);font-weight:500;margin-top:4px}
@@ -74,35 +75,36 @@
     </tbody>
   </table>
   <ol class="start-steps">
-    <li class="cs-card"><h2><span class="num">1</span>기관·상품 선정 <span class="when">1일차</span></h2>
-      <p>전략클릭 1단계에서 거래할 증권사(또는 코인 거래소), 상품, 종목, 봉 주기를 먼저 고릅니다. 상품에 따라 쓸 수 있는 방향과 주문 방식이 정해지기 때문입니다.</p>
-      <p>지금 모의 주문·취소까지 확인한 곳은 DB증권 국내주식입니다. 다른 기관이 확인한 범위는 <a href="index.html#venues">메인의 증권사 표</a>에 있습니다.</p>
+    <li class="cs-card"><h2><span class="num">1</span>🏦 기관·상품 선정 <span class="when">1일차</span></h2>
+      <div class="easy"><span class="chip">증권사·코인 거래소</span><span class="chip">상품</span><span class="chip">종목</span><span class="chip">봉 주기</span></div>
+      <p class="key">상품마다 방향·주문 방식이 달라 먼저 고릅니다.</p>
+      <p>모의 주문·취소 확인: <b>DB증권 국내주식</b> · 다른 기관 범위는 <a href="index.html#venues">메인 증권사 표</a></p>
       <div class="actions"><a class="cs-btn cs-btn--primary" href="../ui-demo/click-strategy-builder-demo.html">전략클릭 열기</a></div></li>
-    <li class="cs-card"><h2><span class="num">2</span>손실한도 설정 <span class="when">1일차</span></h2>
-      <p>하루에 잃어도 되는 최대치를 %로 직접 정합니다. 빈칸으로는 전략을 켤 수 없습니다.</p>
-      <p>한도에 닿으면 운용보드가 그날 신규 진입을 멈추고 청산만 허용합니다. 잠금은 다음 날 0시(한국 시간)에 풀립니다.</p>
+    <li class="cs-card"><h2><span class="num">2</span>🛡️ 손실한도 설정 <span class="when">1일차</span></h2>
+      <p class="key">하루 최대 손실 %를 직접 입력합니다.</p>
+      <p class="warn">⚠️ 빈칸이면 전략을 켤 수 없습니다.</p>
       <div class="guard" role="img" aria-label="손실 한도 동작: 한도 도달, 신규 진입 중단, 청산만 허용, 다음 날 0시 해제">
         <div class="box">한도 도달<small>정한 %에 닿음</small></div><div class="arrow">→</div>
         <div class="box">신규 진입 중단<small>그날 더 사지 않음</small></div><div class="arrow">→</div>
         <div class="box">청산만 허용<small>빠져나오기만 가능</small></div><div class="arrow">→</div>
         <div class="box">다음 날 0시 해제<small>한국 시간 기준</small></div>
-      </div>
-</li>
-    <li class="cs-card"><h2><span class="num">3</span>첫 전략 만들기 <span class="when">1일차</span></h2>
-      <p>전략 유형 → 지표 → 숫자와 진입·청산 신호를 직접 고릅니다. 미리 골라 둔 신호는 없습니다.</p>
-      <p>숫자가 막막하면 '교과서 기본값 채우기'로 지표의 일반 정의값(예: MACD 12·26·9)을 넣고 고칠 수 있습니다. 추천값이 아니며, 쓸지 고칠지는 직접 정합니다.</p></li>
-    <li class="cs-card"><h2><span class="num">4</span>운용보드에서 모의로 돌리기 <span class="when">1~7일차</span></h2>
-      <p>만든 전략을 운용보드에 모의 등록하고 켭니다. 가상 시세라 실제 주문은 나가지 않습니다. 하루 한 번 손익과 주문 기록을 확인해 보세요.</p>
+      </div></li>
+    <li class="cs-card"><h2><span class="num">3</span>🎯 첫 전략 만들기 <span class="when">1일차</span></h2>
+      <div class="easy"><span class="chip">전략 유형</span><span class="chip">→ 지표</span><span class="chip">→ 숫자</span><span class="chip">→ 진입·청산 신호</span></div>
+      <p class="key">미리 골라 둔 신호는 없습니다. 직접 고릅니다.</p>
+      <p>막막하면 <b>교과서 기본값 채우기</b> (예: MACD 12·26·9) → 고쳐 쓰기. 추천값은 아닙니다.</p></li>
+    <li class="cs-card"><h2><span class="num">4</span>▶️ 모의 운용 <span class="when">1~7일차</span></h2>
+      <div class="easy"><span class="chip">가상 시세</span><span class="chip">실제 주문 없음</span><span class="chip">하루 1번 확인</span></div>
+      <p class="key">운용보드에 등록하고 켠 뒤, 손익·주문 기록만 확인합니다.</p>
       <div class="actions"><a class="cs-btn cs-btn--secondary" href="../ui-demo/monitor.html">운용보드 열기</a><a class="cs-btn cs-btn--secondary" href="../ui-demo/pnl.html">수익분석 보기</a></div></li>
-    <li class="cs-card" id="live"><h2><span class="num">5</span>실전 전환 체크 <span class="when">7일차 이후</span></h2>
-      <p>실제 주문으로 바꾸기 전에 아래를 확인합니다.</p>
-      <ul>
-        <li>일일 손실 한도가 원하는 값인지</li>
-        <li>청산 방식: 손절·익절·전량 청산은 모두 지정가로 나가고, 체결되지 않으면 1틱씩 양보합니다. 정한 최대 양보 틱까지 가도 안 되면 고객에게 넘깁니다.</li>
-        <li>스마트청산을 쓴다면 발동 조건과 동의 기록(기본은 꺼짐)</li>
-        <li>증권사 계좌 연결과 실제 시작 버튼은 고객이 직접 누릅니다</li>
-        <li>모의 결과는 실거래 성과가 아닙니다</li>
-      </ul>
+    <li class="cs-card" id="live"><h2><span class="num">5</span>✅ 실전 전환 체크 <span class="when">7일차 이후</span></h2>
+      <table class="mini" aria-label="실전 전환 체크표">
+        <tr><th>🛡️ 손실한도</th><td>원하는 값인지 확인</td></tr>
+        <tr><th>🚪 청산</th><td>지정가로 나가고, 안 되면 <b>1틱씩 양보</b>. 최대 양보까지 가도 안 되면 고객에게 넘김</td></tr>
+        <tr><th>🤖 스마트청산</th><td>쓴다면 발동 조건·동의 기록 확인 (기본 꺼짐)</td></tr>
+        <tr><th>👤 시작</th><td>계좌 연결과 실제 시작 버튼은 <b>고객이 직접</b></td></tr>
+        <tr><th>⚠️ 주의</th><td>모의 결과는 실거래 성과가 아닙니다</td></tr>
+      </table>
       <p class="start-note">실서버 주문 연결은 기관별로 준비 중입니다. 열리는 기관은 메인 증권사 표에 먼저 표시합니다.</p>
       <div class="actions"><a class="cs-btn cs-btn--primary" href="mailto:clickquant.help@gmail.com">상담 문의하기</a></div></li>
   </ol>
