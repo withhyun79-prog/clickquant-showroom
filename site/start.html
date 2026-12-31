@@ -59,6 +59,33 @@
  .chip{font-size:.85rem;padding:6px 10px}
  .actions .cs-btn{flex:1 1 140px;white-space:normal;text-align:center}
 }
+
+/* 컴팩트·공간 채우기 (2026-12-31 대표님): 카드 2열 그리드, 여백 축소 */
+.wrap.section{padding-top:18px;padding-bottom:18px}
+h1{margin:8px 0 6px}
+.lead{margin:0 0 6px}
+.flow{margin:14px 0 6px;gap:6px}
+.flow .box{padding:10px 8px}
+.timeline{margin:12px 0 4px}
+.timeline th,.timeline td{padding:7px 10px}
+.start-steps{margin:14px 0 0;gap:12px;grid-template-columns:1fr 1fr;align-items:stretch}
+.start-steps>li{padding:16px 18px;display:flex;flex-direction:column}
+.start-steps>li:last-child{grid-column:1/-1}
+.start-steps .actions{margin-top:auto;padding-top:10px}
+.start-steps p{margin:4px 0}
+.easy{margin:8px 0 6px;gap:6px}
+.chip{padding:6px 10px}
+.guard{margin:10px 0 0;gap:6px}
+.guard .box{flex:1 1 42%;padding:10px 8px}
+.guard .arrow{display:none}
+.mini{margin:8px 0}
+.mini th,.mini td{padding:7px 10px}
+@media(max-width:760px){
+ .start-steps{grid-template-columns:1fr;gap:10px}
+ .start-steps>li{padding:14px}
+ .guard .box{flex:none;width:100%}
+ .guard .arrow{display:block}
+}
 </style>
 </head>
 <body>
