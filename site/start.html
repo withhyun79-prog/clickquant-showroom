@@ -35,7 +35,30 @@
 .guard .box{flex:1 1 140px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg-elev);text-align:center;font-weight:700}
 .guard .box small{display:block;color:var(--text-2);font-weight:500;margin-top:4px}
 .guard .arrow{align-self:center;color:var(--accent);font-weight:800}
-@media(max-width:760px){.flow .arrow,.guard .arrow{transform:rotate(90deg);margin:0 auto}.flow,.guard{flex-direction:column}}
+/* 모바일 폭: 공용 site.css의 table{min-width:800px}가 이 페이지 표를 밀어내지 않게 한다 */
+.timeline,.mini{min-width:0;table-layout:fixed}
+.timeline th,.timeline td,.mini th,.mini td{overflow-wrap:break-word;word-break:keep-all}
+.flow .box,.guard .box{min-width:0}
+.chip{max-width:100%;overflow-wrap:break-word}
+.start-steps>li{min-width:0}
+@media(max-width:760px){
+ html,body{overflow-x:hidden}
+ .wrap{width:calc(100% - 32px)}
+ h1{font-size:30px}
+ .flow,.guard{flex-direction:column}
+ .flow .box,.guard .box{flex:none;width:100%}
+ .flow .arrow,.guard .arrow{transform:rotate(90deg);margin:0 auto}
+ .timeline{font-size:.82rem}
+ .timeline th,.timeline td{padding:8px 6px}
+ .timeline th:nth-child(1),.timeline td:nth-child(1){width:30%}
+ .timeline th:nth-child(2),.timeline td:nth-child(2){width:18%}
+ .timeline th:nth-child(3),.timeline td:nth-child(3){width:16%}
+ .mini th{width:32%;white-space:normal}
+ .mini th,.mini td{padding:8px}
+ .start-steps>li{padding:16px}
+ .chip{font-size:.85rem;padding:6px 10px}
+ .actions .cs-btn{flex:1 1 140px;white-space:normal;text-align:center}
+}
 </style>
 </head>
 <body>
