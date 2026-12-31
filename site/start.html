@@ -57,19 +57,19 @@
   <p class="lead">이 순서대로 하면 첫 전략을 모의로 돌려 볼 수 있습니다. 실제 주문은 모의 1주 뒤, 마지막 확인을 마친 다음에 고객이 직접 켭니다.</p>
 
   <div class="flow" role="img" aria-label="시작 순서 흐름도: 기관과 상품 고르기, 일일 손실 한도 정하기, 첫 전략 만들기, 모의로 돌리기, 실전 전환 체크">
-    <div class="box"><b>1 · 기관·상품</b><span>증권사·종목·봉 주기</span></div><div class="arrow">→</div>
-    <div class="box"><b>2 · 손실 한도</b><span>하루 최대 % 직접 입력</span></div><div class="arrow">→</div>
-    <div class="box"><b>3 · 첫 전략</b><span>지표·진입·청산 신호</span></div><div class="arrow">→</div>
-    <div class="box"><b>4 · 모의 운용</b><span>가상 시세로 1주 확인</span></div><div class="arrow">→</div>
-    <div class="box"><b>5 · 실전 체크</b><span>고객이 직접 시작</span></div>
+    <div class="box"><b>1 · 기관·상품</b><span>1일차 · 증권사·종목·봉 주기</span></div><div class="arrow">→</div>
+    <div class="box"><b>2 · 손실 한도</b><span>1일차 · 하루 최대 % 직접 입력</span></div><div class="arrow">→</div>
+    <div class="box"><b>3 · 첫 전략</b><span>1일차 · 지표·진입·청산 신호</span></div><div class="arrow">→</div>
+    <div class="box"><b>4 · 모의 운용</b><span>1~7일차 · 가상 시세로 1주 확인</span></div><div class="arrow">→</div>
+    <div class="box"><b>5 · 실전 체크</b><span>7일차 이후 · 고객이 직접 시작</span></div>
   </div>
   <table class="timeline" aria-label="첫 7일 일정표">
     <thead><tr><th>단계</th><th>언제</th><th>기간</th><th>하는 일</th></tr></thead>
     <tbody>
       <tr><td>1 기관·상품</td><td>1일차</td><td><div class="bar" style="width:14%"></div></td><td>거래할 곳과 상품 고르기</td></tr>
       <tr><td>2 손실 한도</td><td>1일차</td><td><div class="bar alt" style="width:14%"></div></td><td>하루 손실 최대치 정하기</td></tr>
-      <tr><td>3 첫 전략</td><td>1~2일차</td><td><div class="bar" style="width:28%"></div></td><td>지표와 신호 고르기</td></tr>
-      <tr><td>4 모의 운용</td><td>2~7일차</td><td><div class="bar soft" style="width:86%"></div></td><td>손익·주문 기록 확인</td></tr>
+      <tr><td>3 첫 전략</td><td>1일차</td><td><div class="bar" style="width:14%"></div></td><td>지표와 신호 고르기</td></tr>
+      <tr><td>4 모의 운용</td><td>1~7일차</td><td><div class="bar soft" style="width:100%"></div></td><td>손익·주문 기록 확인</td></tr>
       <tr><td>5 실전 체크</td><td>7일차 이후</td><td><div class="bar alt" style="width:100%"></div></td><td>확인 후 고객이 직접 전환</td></tr>
     </tbody>
   </table>
@@ -88,10 +88,10 @@
         <div class="box">다음 날 0시 해제<small>한국 시간 기준</small></div>
       </div>
 </li>
-    <li class="cs-card"><h2><span class="num">3</span>첫 전략 만들기 <span class="when">1~2일차</span></h2>
+    <li class="cs-card"><h2><span class="num">3</span>첫 전략 만들기 <span class="when">1일차</span></h2>
       <p>전략 유형 → 지표 → 숫자와 진입·청산 신호를 직접 고릅니다. 미리 골라 둔 신호는 없습니다.</p>
       <p>숫자가 막막하면 '교과서 기본값 채우기'로 지표의 일반 정의값(예: MACD 12·26·9)을 넣고 고칠 수 있습니다. 추천값이 아니며, 쓸지 고칠지는 직접 정합니다.</p></li>
-    <li class="cs-card"><h2><span class="num">4</span>운용보드에서 모의로 돌리기 <span class="when">2~7일차</span></h2>
+    <li class="cs-card"><h2><span class="num">4</span>운용보드에서 모의로 돌리기 <span class="when">1~7일차</span></h2>
       <p>만든 전략을 운용보드에 모의 등록하고 켭니다. 가상 시세라 실제 주문은 나가지 않습니다. 하루 한 번 손익과 주문 기록을 확인해 보세요.</p>
       <div class="actions"><a class="cs-btn cs-btn--secondary" href="../ui-demo/monitor.html">운용보드 열기</a><a class="cs-btn cs-btn--secondary" href="../ui-demo/pnl.html">수익분석 보기</a></div></li>
     <li class="cs-card" id="live"><h2><span class="num">5</span>실전 전환 체크 <span class="when">7일차 이후</span></h2>
